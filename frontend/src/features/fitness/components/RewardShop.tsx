@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { useI18n } from '../../../shared/i18n/I18nProvider'
-import { PixelSprite } from '../sprites/PixelSprite'
-import { coin } from '../sprites/sprites'
+import { PixelSprite } from '../../../shared/pixel/PixelSprite'
+import { coin } from '../../../shared/pixel/sprites'
 import type { Reward } from '../types'
 import { rewardSprites } from './rewardSprites'
 

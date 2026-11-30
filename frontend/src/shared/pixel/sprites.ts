@@ -1,12 +1,4 @@
-/**
- * Pixel-art sprites drawn as character maps. Each character is one pixel and
- * maps to a palette colour; `.` is transparent. Rows of one sprite must have
- * equal width (enforced by sprites.test.ts).
- */
-export type Sprite = {
-  rows: ReadonlyArray<string>
-  palette: Readonly<Record<string, string>>
-}
+import type { Sprite } from './sprite'
 
 const coinPalette = { o: '#7a3f0c', y: '#f7c234', l: '#fff0b0', d: '#d9861b' }
 
@@ -173,4 +165,175 @@ export const fieldTiles: ReadonlyArray<Sprite> = [
 export const sparkle: Sprite = {
   palette: { w: '#ffffff', y: '#ffe066' },
   rows: ['...y...', '...w...', '.y.w.y.', 'ywwwwwy', '.y.w.y.', '...w...', '...y...'],
+}
+
+/** Contact / passing / opposite contact / passing; the passing poses rise 1 px. */
+export const heroRun: ReadonlyArray<Sprite> = [
+  {
+    palette: heroPalette,
+    rows: [
+      '..............',
+      '......hhhhh...',
+      '.....hhhhhhh..',
+      '....bbbbbbbb..',
+      '...b.hsssssos.',
+      '.....hsssssss.',
+      '......ssrss...',
+      '......Tttt....',
+      '....sstttTs...',
+      '...ss.TttTss..',
+      '......tttT....',
+      '.....ppppp....',
+      '....pp...pp...',
+      '...ss.....ss..',
+      '..ss.......s..',
+      '..ooo......ooo',
+    ],
+  },
+  {
+    palette: heroPalette,
+    rows: [
+      '......hhhhh...',
+      '.....hhhhhhh..',
+      '....bbbbbbbb..',
+      '...b.hsssssos.',
+      '.....hsssssss.',
+      '......ssrss...',
+      '......Tttt....',
+      '.....TtttTs...',
+      '.....TtssTss..',
+      '......tsst....',
+      '......pppp....',
+      '......pp.pp...',
+      '......ss..ss..',
+      '.....ss..oo...',
+      '.....ss.......',
+      '.....ooo......',
+    ],
+  },
+  {
+    palette: heroPalette,
+    rows: [
+      '..............',
+      '......hhhhh...',
+      '.....hhhhhhh..',
+      '....bbbbbbbb..',
+      '...b.hsssssos.',
+      '.....hsssssss.',
+      '......ssrss...',
+      '......Tttt....',
+      '.....sTttT.ss.',
+      '....ssTttssss.',
+      '......tttT....',
+      '.....ppppp....',
+      '....pp...pp...',
+      '...ss.....ss..',
+      '..s........ss.',
+      '.ooo.......ooo',
+    ],
+  },
+  {
+    palette: heroPalette,
+    rows: [
+      '......hhhhh...',
+      '.....hhhhhhh..',
+      '....bbbbbbbb..',
+      '...b.hsssssos.',
+      '.....hsssssss.',
+      '......ssrss...',
+      '......Tttt....',
+      '.....sTttT....',
+      '.....sTtss....',
+      '......ttss....',
+      '......pppp....',
+      '.....pp.pp....',
+      '....ss..ss....',
+      '....soo.ss....',
+      '........ss....',
+      '........ooo...',
+    ],
+  },
+]
+
+// Airborne poses keep the same foot anchor so the renderer can use one baseline.
+export const heroJump: Sprite = {
+  palette: heroPalette,
+  rows: [
+    '......hhhhh...',
+    '.....hhhhhhh..',
+    '..ssbbbbbbbb..',
+    '..ss.hsssssos.',
+    '...s.hsssssss.',
+    '...ss.ssrss.ss',
+    '....stTtttsss.',
+    '.....tTttts...',
+    '......TttT....',
+    '......tttT....',
+    '......pppp....',
+    '.....pppppss..',
+    '.....pss..ss..',
+    '......ss.ss...',
+    '.....ooo.s....',
+    '........ooo...',
+  ],
+}
+
+export const heroFall: Sprite = {
+  palette: heroPalette,
+  rows: [
+    '......hhhhh...',
+    '.....hhhhhhh..',
+    '....bbbbbbbb..',
+    '...b.hsssssos.',
+    '.....hsssssss.',
+    '......ssrss...',
+    '...sstTtttss..',
+    '.sss.tTttt.sss',
+    '.....tTttT....',
+    '......tttT....',
+    '......pppp....',
+    '......pppp....',
+    '......pp.pp...',
+    '......ss.ss...',
+    '......ss..ss..',
+    '......ooo.ooo.',
+  ],
+}
+
+export const heroDuck: Sprite = {
+  palette: heroPalette,
+  rows: [
+    '.........hhhhh..',
+    '........hhhhhhh.',
+    '.......bbbbbbbb.',
+    '......b.hsssssos',
+    '....tttThsssssss',
+    '...tTttT.ssrss..',
+    '..ppptttTss.....',
+    '.ppppp...sssss..',
+    '.ss..ssssssss...',
+    '.ooo........oooo',
+  ],
+}
+
+export const heroHurt: Sprite = {
+  palette: heroPalette,
+  rows: [
+    '..............',
+    '..hhhhh.......',
+    '.hhhhhhh......',
+    'bbbbbbbb......',
+    '.hssssoos.....',
+    '.hssssssss....',
+    '..ssrss..ss...',
+    '...Ttttsss....',
+    '..sTtttT......',
+    '.ss.TtttT.....',
+    '.....ttttT....',
+    '......pppp....',
+    '......pp.pp...',
+    '.....ss...ss..',
+    '....ss.....ss.',
+    '....ooo....ooo',
+  ],
 }

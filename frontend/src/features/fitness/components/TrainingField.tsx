@@ -1,8 +1,8 @@
 import { useId, useMemo, useState } from 'react'
 import { useI18n } from '../../../shared/i18n/I18nProvider'
 import { buildField, dayKey, type FieldDay } from '../domain/field'
-import { PixelSprite } from '../sprites/PixelSprite'
-import { fieldTiles } from '../sprites/sprites'
+import { PixelSprite } from '../../../shared/pixel/PixelSprite'
+import { fieldTiles } from '../../../shared/pixel/sprites'
 import type { Workout } from '../types'
 import { formatDay, formatDuration, formatMonth, formatTime, formatWeekday } from './format'
 

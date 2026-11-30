@@ -9,6 +9,9 @@ export default {
         paper: '#f4f1ea',
         signal: '#d46b45',
         moss: '#68735f',
+        'moss-accessible': '#626d59',
+        'signal-accessible': '#b34e33',
+        focus: '#2457c5',
       },
       fontFamily: {
         display: ['Georgia', 'serif'],

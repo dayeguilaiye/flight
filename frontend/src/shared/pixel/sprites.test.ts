@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { spriteRuns } from './PixelSprite'
+import { spriteRuns, type Sprite } from './sprite'
 import * as sprites from './sprites'
-import type { Sprite } from './sprites'
 
 function allSprites(): Array<[string, Sprite]> {
   const entries: Array<[string, Sprite]> = []

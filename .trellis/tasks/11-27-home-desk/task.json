@@ -1,0 +1,32 @@
+{
+  "id": "home-desk",
+  "name": "home-desk",
+  "title": "Desk home page",
+  "description": "Replace the home page with an interactive 3D desk; works are entered through unified Flight stickers",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P1",
+  "creator": "dayeguilaiye",
+  "assignee": "dayeguilaiye",
+  "createdAt": "2026-11-27",
+  "completedAt": null,
+  "branch": "feat-home-desk",
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "11-27-home-desk-foundation",
+    "11-27-home-desk-notebook-keyboard",
+    "11-27-home-desk-console-game",
+    "11-27-home-desk-toys-ambience",
+    "11-27-home-desk-polish-launch"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}

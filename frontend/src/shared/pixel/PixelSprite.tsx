@@ -1,24 +1,5 @@
 import { useMemo } from 'react'
-import type { Sprite } from './sprites'
-
-type Run = { x: number; y: number; width: number; color: string }
-
-/** Merges horizontal runs of equal colour so each sprite renders few rects. */
-export function spriteRuns(sprite: Sprite): Run[] {
-  const runs: Run[] = []
-  sprite.rows.forEach((row, y) => {
-    let x = 0
-    while (x < row.length) {
-      const key = row[x]
-      const color = sprite.palette[key]
-      let end = x + 1
-      while (end < row.length && row[end] === key) end += 1
-      if (color) runs.push({ x, y, width: end - x, color })
-      x = end
-    }
-  })
-  return runs
-}
+import { spriteRuns, type Sprite } from './sprite'
 
 type PixelSpriteProps = {
   sprite: Sprite
