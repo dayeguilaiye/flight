@@ -84,6 +84,17 @@ function localStorageOrNull() {
   }
 }
 
+/**
+ * One console for the whole visit: a run put down mid-game is still there after a trip to a work page,
+ * and the boot plays once. Its events go to whichever console component is mounted.
+ */
+const listener: { current: (event: HandheldEvent) => void } = { current: () => {} }
+let shared: Handheld | null = null
+function sharedHandheld() {
+  shared ??= new Handheld({ storage: localStorageOrNull(), onEvent: (event) => listener.current(event) })
+  return shared
+}
+
 const noRaycast = () => {}
 const ONE = new Vector3(1, 1, 1)
 const UP = new Vector3(0, 1, 0)
@@ -138,9 +149,8 @@ export function HandheldConsole() {
   const [announcement, setAnnouncement] = useState('')
 
   // Events arrive synchronously, inside the press that caused them: the start sound then unlocks audio on iOS.
-  const onEvent = useRef<(event: HandheldEvent) => void>(() => {})
   useLayoutEffect(() => {
-    onEvent.current = (event) => {
+    listener.current = (event) => {
       const effect = soundFor(event)
       if (effect) sound.play((synth) => playSound(synth, effect))
       if (event.kind === 'hit') navigator.vibrate?.(40)
@@ -163,7 +173,13 @@ export function HandheldConsole() {
       }
     }
   })
-  const handheld = useMemo(() => new Handheld({ storage: localStorageOrNull(), onEvent: (event) => onEvent.current(event) }), [])
+  useEffect(
+    () => () => {
+      listener.current = () => {}
+    },
+    [],
+  )
+  const handheld = sharedHandheld()
   const music = useMemo(() => new MusicLoop(), [])
   const musicPlaying = useRef(false)
   const gamepad = useRef(new Map<string, boolean>())
@@ -238,6 +254,9 @@ export function HandheldConsole() {
     const onDown = (event: KeyboardEvent) => {
       const button = KEYS[event.code]
       if (!button || event.metaKey || event.ctrlKey || event.altKey) return
+      // Keys aimed at a focused control or an open dialog (the sticker book) belong to them.
+      const target = event.target instanceof Element ? event.target : null
+      if (target?.closest('button:not(:disabled), a, input, textarea, select, dialog[open]')) return
       event.preventDefault()
       if (!event.repeat) press(`key:${event.code}`, button, true)
     }
@@ -265,17 +284,31 @@ export function HandheldConsole() {
     const onVisibility = () => {
       if (document.hidden) stop()
     }
+    // So does opening the sticker book over it.
+    const onFocusIn = (event: FocusEvent) => {
+      if (event.target instanceof Element && event.target.closest('dialog[open]')) stop()
+    }
     window.addEventListener('blur', stop)
     document.addEventListener('visibilitychange', onVisibility)
+    document.addEventListener('focusin', onFocusIn)
     return () => {
       window.removeEventListener('blur', stop)
       document.removeEventListener('visibilitychange', onVisibility)
+      document.removeEventListener('focusin', onFocusIn)
     }
   }, [handheld])
 
   /** Standard-mapping gamepads: A or d-pad up jumps, B, d-pad down or the stick ducks, START pauses. */
   const pollGamepads = () => {
-    for (const pad of navigator.getGamepads?.() ?? []) {
+    const pads = navigator.getGamepads?.() ?? []
+    // A pad that drops out (asleep, flat battery) lets go of whatever it held.
+    for (const [source, down] of gamepad.current) {
+      if (down && !pads[Number(source.split(':')[1])]) {
+        gamepad.current.set(source, false)
+        release(source)
+      }
+    }
+    for (const pad of pads) {
       if (!pad) continue
       const states: Array<[Button, boolean]> = [
         ['a', Boolean(pad.buttons[0]?.pressed || pad.buttons[12]?.pressed)],
@@ -320,10 +353,11 @@ export function HandheldConsole() {
       spring.value = goal
       spring.velocity = 0
     } else {
-      const wasUp = spring.value > 0.002
+      const wasMoving = spring.value > 0
       stepSpring(spring, goal, LIFT.frequency, focused ? LIFT.damping.up : LIFT.damping.down, delta)
-      if (!focused && spring.value <= 0) {
-        if (wasUp) sound.play((synth) => synth.keyClick())
+      // Critically damped, it only creeps toward 0, so settle once it is within a hair of the desk.
+      if (!focused && spring.value < 0.002) {
+        if (wasMoving) sound.play((synth) => synth.keyClick())
         spring.value = 0
         spring.velocity = 0
       }

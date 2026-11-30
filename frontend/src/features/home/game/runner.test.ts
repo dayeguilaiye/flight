@@ -139,6 +139,19 @@ describe('Runner clearances', () => {
     expect(GROUND_Y - 10 - (bar!.y + 4)).toBe(2)
   })
 
+  it('keeps single dumbbells in the mix between 14 and 25 seconds', () => {
+    const seen = new Set<ObstacleKind>()
+    for (const seed of [1, 2, 3, 4]) {
+      const runner = new Runner(seed)
+      while (runner.state !== 'over' && runner.time < 25) {
+        runner.tick(autopilot(runner))
+        // Only those still off screen: spawned after 12 s, not left over from before (they can wait off screen for a moment).
+        if (runner.time >= 14) for (const hazard of runner.obstacles) if (hazard.x > SCREEN_WIDTH) seen.add(hazard.kind)
+      }
+    }
+    expect([...seen].sort()).toEqual(['bar', 'dumbbell', 'kettlebell'])
+  })
+
   it.each<ObstacleKind>(['dumbbell', 'kettlebell'])('a tap over a moving %s respects its height', (kind) => {
     const runner = new Runner(1)
     runner.obstacles.push(obstacle(kind, HERO_X + 10.5))
