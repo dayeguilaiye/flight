@@ -7,7 +7,7 @@ import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
 import { useDeskStage } from '../../stage'
 import { createNoiseTexture } from '../../textures'
-import { A11yProxy, useHoverCursor } from '../interaction'
+import { A11yProxy, isTap, useHoverCursor } from '../interaction'
 
 const HEIGHT = 0.095
 const RADIUS = 0.04
@@ -119,6 +119,7 @@ export function Mug() {
   const coffee = useRef<Mesh>(null)
   const level = useRef(left)
   const gesture = useRef<{ kind: 'sip' | 'refill'; start: number } | null>(null)
+  const daylight = useRef<number>(STEAM_LIGHT[time])
   const puff = useRef(0)
   const clockTime = useRef(0)
 
@@ -133,7 +134,7 @@ export function Mug() {
   const onClick = (event: ThreeEvent<MouseEvent>) => {
     if (look) return
     event.stopPropagation()
-    drink()
+    if (isTap(event)) drink()
   }
 
   useFrame(({ clock }, delta) => {
@@ -164,7 +165,9 @@ export function Mug() {
     const hot = left > 0 || current?.kind === 'refill' ? 1 : 0
     const uniforms = steam.uniforms
     uniforms.time.value = clock.elapsedTime
-    const light = STEAM_LIGHT[time] + stage.lamp.level * 0.35
+    // The room's light eases between times of day, and so does the steam's.
+    daylight.current = MathUtils.damp(daylight.current, STEAM_LIGHT[time], 1.1, delta)
+    const light = daylight.current + stage.lamp.level * 0.35
     uniforms.strength.value = MathUtils.damp(uniforms.strength.value, reducedMotion ? 0 : hot * (0.32 + 0.45 * puff.current) * Math.min(1, light * 1.4), 3, delta)
     const warm = stage.sun.color
     uniforms.color.value = [MathUtils.lerp(1, warm.r, 0.35) * light, MathUtils.lerp(1, warm.g, 0.35) * light, MathUtils.lerp(1, warm.b, 0.35) * light]

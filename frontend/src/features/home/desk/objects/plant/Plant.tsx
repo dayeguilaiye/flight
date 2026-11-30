@@ -5,7 +5,7 @@ import { useI18n } from '../../../../../shared/i18n/I18nProvider'
 import { useDesk } from '../../DeskContext'
 import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
-import { A11yProxy, useHoverCursor } from '../interaction'
+import { A11yProxy, isTap, useHoverCursor } from '../interaction'
 import { countVisit, leavesForVisits, MAX_LEAVES } from './growth'
 
 const POT_TOP = 0.078
@@ -104,7 +104,7 @@ export function Plant() {
   const onClick = (event: ThreeEvent<MouseEvent>) => {
     if (look) return
     event.stopPropagation()
-    wiggle()
+    if (isTap(event)) wiggle()
   }
 
   useFrame(({ clock }, delta) => {

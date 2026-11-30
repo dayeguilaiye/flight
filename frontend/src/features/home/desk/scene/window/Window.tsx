@@ -6,11 +6,11 @@ import { useI18n } from '../../../../../shared/i18n/I18nProvider'
 import { layouts } from '../../../domain/layout'
 import type { TimeOfDay } from '../../../domain/timeOfDay'
 import { useDesk, useDeskLayout } from '../../DeskContext'
-import { A11yProxy, useHoverCursor } from '../../objects/interaction'
+import { A11yProxy, isTap, useHoverCursor } from '../../objects/interaction'
 import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
 import { useDeskStage } from '../../stage'
-import { BLINDS, GLASS_Z, SCENERY, TRANSOM_Y, WALL_THICKNESS, WALL_Z, WINDOW, WINDOW_COLUMNS } from '../roomLayout'
+import { BLIND_RAIL, BLINDS, GLASS_Z, SCENERY, SLAT_PITCH, TRANSOM_Y, WALL_THICKNESS, WALL_Z, WINDOW, WINDOW_COLUMNS } from '../roomLayout'
 import dayView from './views/day.jpg'
 import duskView from './views/dusk.jpg'
 import nightView from './views/night.jpg'
@@ -63,7 +63,7 @@ function Boards({ boards }: { boards: ReadonlyArray<Board> }) {
 
 /** The painted view, cross-fading to the next time of day. */
 function Scenery() {
-  const { time } = useDesk()
+  const { time, reducedMotion } = useDesk()
   const textures = useTexture(views, (loaded) => {
     for (const texture of Array.isArray(loaded) ? loaded : [loaded]) texture.colorSpace = SRGBColorSpace
   }) as Record<TimeOfDay, Texture>
@@ -107,8 +107,8 @@ function Scenery() {
 
   useFrame((_, delta) => {
     const uniforms = material.uniforms
-    uniforms.progress.value = MathUtils.damp(uniforms.progress.value, 1, FADE_RATE * 2, delta)
-    uniforms.exposure.value = MathUtils.damp(uniforms.exposure.value, exposure[time], FADE_RATE, delta)
+    uniforms.progress.value = reducedMotion ? 1 : MathUtils.damp(uniforms.progress.value, 1, FADE_RATE * 2, delta)
+    uniforms.exposure.value = reducedMotion ? exposure[time] : MathUtils.damp(uniforms.exposure.value, exposure[time], FADE_RATE, delta)
   })
 
   const height = (SCENERY.width * 941) / 1672
@@ -190,9 +190,6 @@ function PassingPlane() {
 }
 
 const SLAT_LENGTH = WIDTH - 0.012
-const RAIL_DOWN = WINDOW.bottom + 0.012
-const RAIL_UP = WINDOW.top - BLINDS.headrail - (BLINDS.slats + 1) * BLINDS.stacked
-const PITCH = (WINDOW.top - BLINDS.headrail - RAIL_DOWN) / (BLINDS.slats + 1)
 const BLINDS_RATE = 2.6
 
 /** Venetian blinds: lowered, the slats tilt open and the sun comes through in stripes. */
@@ -212,13 +209,13 @@ function Blinds() {
     if (Math.abs(eased.current - goal) < 0.0005) eased.current = goal
     const lowered = eased.current
     stage.blinds = lowered
-    const railY = MathUtils.lerp(RAIL_UP, RAIL_DOWN, lowered)
+    const railY = MathUtils.lerp(BLIND_RAIL.up, BLIND_RAIL.down, lowered)
     // The wand turns the slats once the blind is nearly down.
     const tilt = BLINDS.open * MathUtils.smoothstep(lowered, 0.7, 1)
     const mesh = slats.current
     if (!mesh) return
     for (let index = 0; index < BLINDS.slats; index += 1) {
-      const hanging = WINDOW.top - BLINDS.headrail - (index + 1) * PITCH
+      const hanging = WINDOW.top - BLINDS.headrail - (index + 1) * SLAT_PITCH
       const stacked = railY + (BLINDS.slats - index) * BLINDS.stacked
       const deployed = hanging > stacked
       dummy.position.set(MID_X, Math.max(hanging, stacked), BLINDS.z)
@@ -264,6 +261,7 @@ export function Window() {
   }
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation()
+    if (!isTap(event)) return
     if (look) onExit()
     else pull()
   }
@@ -290,7 +288,8 @@ export function Window() {
       <A11yProxy
         label={t(blindsDown ? 'home.desk.window.raise' : 'home.desk.window.lower')}
         onActivate={pull}
-        position={[MID_X, MID_Y, WALL_Z]}
+        // Just above the sill: the landscape overview shows only the bottom of the window.
+        position={[MID_X, WINDOW.bottom + 0.08, WALL_Z]}
         tabbable={look === null && leaving === null && layout === layouts.landscape}
       />
     </group>

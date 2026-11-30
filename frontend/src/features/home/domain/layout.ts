@@ -58,10 +58,11 @@ export const MAT_THICKNESS = 0.003
 const onMat = (x: number, z: number, yaw: number): Placement => ({ position: [x, MAT_THICKNESS, z], yaw })
 const onDesk = (x: number, z: number, yaw: number): Placement => ({ position: [x, 0, z], yaw })
 
-const spot = (id: FocusableId, x: number, y: number, z: number, yawDegrees: number): PlaneSpot<FocusableId> => ({
+const spot = (id: FocusableId, x: number, y: number, z: number, yawDegrees: number, spreadDegrees: number): PlaneSpot<FocusableId> => ({
   id,
   position: [x, y, z],
   yaw: (yawDegrees * Math.PI) / 180,
+  spread: (spreadDegrees * Math.PI) / 180,
 })
 const restingOn = ({ position, yaw }: PlaneSpot<FocusableId>): Placement => ({ position, yaw: (yaw * 180) / Math.PI })
 
@@ -80,10 +81,11 @@ function closeUps(placements: Record<DeskObjectId, Placement>, shots: Record<Foc
   return aimed
 }
 
+/** Each spot leaves room for the plane (16 cm nose to tail, 9 cm across) at any yaw within its spread. */
 const landscapeSpots = [
-  spot('console', 0.53, 0, 0.08, 30),
-  spot('notebook', -0.43, MAT_THICKNESS, -0.06, -75),
-  spot('keyboard', -0.37, MAT_THICKNESS, 0.25, -80),
+  spot('console', 0.53, 0, 0.08, 20, 30),
+  spot('notebook', -0.47, MAT_THICKNESS, -0.07, 180, 30),
+  spot('keyboard', -0.39, MAT_THICKNESS, 0.25, 180, 8),
 ]
 
 /** Landscape: the mat spans x ∈ [−0.48, 0.44], z ∈ [−0.28, 0.34]. */
@@ -103,9 +105,9 @@ const landscapePlacements: Record<DeskObjectId, Placement> = {
 }
 
 const portraitSpots = [
-  spot('notebook', -0.03, MAT_THICKNESS, 0.04, 28),
-  spot('console', 0.13, MAT_THICKNESS, -0.33, 10),
-  spot('keyboard', 0.2, MAT_THICKNESS, 0.22, -10),
+  spot('notebook', -0.05, MAT_THICKNESS, 0.035, -95, 15),
+  spot('console', 0.148, MAT_THICKNESS, -0.33, 90, 10),
+  spot('keyboard', 0.15, MAT_THICKNESS, 0.22, 0, 8),
 ]
 
 /** Portrait: the mat is turned a quarter and spans x ∈ [−0.31, 0.31], z ∈ [−0.46, 0.46]. */
@@ -131,7 +133,7 @@ export const layouts: Record<LayoutId, DeskLayout> = {
     placements: landscapePlacements,
     keyboardPan: null,
     planeSpots: landscapeSpots,
-    planeLoop: { center: [0.02, 0.42, 0.03], radii: [0.58, 0.27] },
+    planeLoop: { center: [0.02, 0.42, 0.03], radii: [0.58, 0.27], bounds: { x: [-0.68, 0.66], z: [-0.35, 0.45] }, pace: 1 },
     closeUps: closeUps(landscapePlacements, {
       notebook: { azimuth: 6, elevation: 68, frame: [0.36, 0.25], fov: 30 },
       keyboard: { azimuth: 2, elevation: 42, frame: [0.52, 0.22], fov: 30, offset: [0, 0.01, 0] },
@@ -145,7 +147,7 @@ export const layouts: Record<LayoutId, DeskLayout> = {
     keyboardPan: { initial: -0.07, min: -0.135, max: 0.135 },
     planeSpots: portraitSpots,
     // Tight enough that the plane stays on a phone's screen while it circles closer to the camera.
-    planeLoop: { center: [0.02, 0.32, 0.03], radii: [0.17, 0.3] },
+    planeLoop: { center: [0.02, 0.32, 0.03], radii: [0.17, 0.3], bounds: { x: [-0.22, 0.25], z: [-0.36, 0.42] }, pace: 0.65 },
     closeUps: closeUps(portraitPlacements, {
       notebook: { azimuth: 0, elevation: 86, frame: [0.32, 0.26], fov: 34 },
       // About one octave across a phone, so each white key is a comfortable target.

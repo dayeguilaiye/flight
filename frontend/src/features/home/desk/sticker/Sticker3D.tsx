@@ -7,7 +7,7 @@ import type { Work } from '../../content/works'
 import type { Vec3 } from '../../domain/framing'
 import { useDesk } from '../DeskContext'
 import { useDeskStage } from '../stage'
-import { A11yProxy, useHoverCursor } from '../objects/interaction'
+import { A11yProxy, isTap, useHoverCursor } from '../objects/interaction'
 import { stickerDataUrl, stickerUrlFor } from './stickerArt'
 import { createStickerGeometry, createStickerMaterial } from './stickerMaterial'
 
@@ -84,7 +84,7 @@ export function Sticker3D({ work, position, spin = 0, hidden = false }: Sticker3
     uniforms.sheenPhase.value = shimmering
       ? ((shimmer % (SHIMMER_SECONDS / 2)) / (SHIMMER_SECONDS / 2)) * 1.1
       : ((clock.elapsedTime + offset) % SHEEN_PERIOD) / SHEEN_SWEEP
-    uniforms.sheenStrength.value = shimmering ? 1.6 : reducedMotion ? 0 : hovered ? 1 : 0.85
+    uniforms.sheenStrength.value = reducedMotion ? 0 : shimmering ? 1.6 : hovered ? 1 : 0.85
   })
 
   const leave = () => onLeave(work)
@@ -96,7 +96,7 @@ export function Sticker3D({ work, position, spin = 0, hidden = false }: Sticker3
         material={material}
         onClick={(event) => {
           event.stopPropagation()
-          leave()
+          if (isTap(event)) leave()
         }}
         onPointerOut={() => setHovered(false)}
         onPointerOver={() => setHovered(true)}

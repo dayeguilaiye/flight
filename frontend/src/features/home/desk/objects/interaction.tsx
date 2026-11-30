@@ -5,11 +5,23 @@ import { MathUtils, type Group } from 'three'
 import { useI18n } from '../../../../shared/i18n/I18nProvider'
 import type { TranslationKey } from '../../../../shared/i18n/resources'
 import type { Vec3 } from '../../domain/framing'
-import type { Placement } from '../../domain/layout'
+import type { DeskObjectId, Placement } from '../../domain/layout'
 import type { FocusableId } from '../../domain/look'
 import { useDesk } from '../DeskContext'
 
 const HOVER_LIFT = 0.008
+
+/**
+ * R3F sends a click to everything that was under the pointer when it went down,
+ * so the end of a drag (aiming the lamp, flicking the plane, carrying the note,
+ * turning a page) lands as a click on whatever it ends over. Past this many
+ * pixels of travel it is not a tap.
+ */
+export const isTap = (event: ThreeEvent<MouseEvent>) => event.delta <= 6
+
+/** Desk objects name their group, so things stuck to them (the sticky note) can find them again after the desk is rebuilt. */
+export const DESK_OBJECT = 'desk:'
+export const deskObjectName = (id: DeskObjectId | 'room' | 'console:held') => `${DESK_OBJECT}${id}`
 
 let hoveredCount = 0
 
@@ -104,6 +116,7 @@ export function FocusableObject({ id, placement, proxyAt, children }: FocusableO
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation()
+    if (!isTap(event)) return
     if (look === null) onFocus(id)
     else if (look !== id) onExit()
   }
@@ -111,6 +124,7 @@ export function FocusableObject({ id, placement, proxyAt, children }: FocusableO
   return (
     <group
       onClick={handleClick}
+      name={deskObjectName(id)}
       onPointerOut={() => setHovered(false)}
       onPointerOver={(event) => {
         event.stopPropagation()
@@ -126,6 +140,7 @@ export function FocusableObject({ id, placement, proxyAt, children }: FocusableO
 }
 
 type ToyProps = {
+  id: DeskObjectId
   placement: Placement
   children: ReactNode
   /** A labelled action for the pointer and the keyboard alike. */
@@ -135,7 +150,7 @@ type ToyProps = {
 }
 
 /** Places a desk object; in a close-up, tapping it goes back to the desk. */
-export function Toy({ placement, children, action, onTap }: ToyProps) {
+export function Toy({ id, placement, children, action, onTap }: ToyProps) {
   const { look, leaving, onExit } = useDesk()
   const [hovered, setHovered] = useState(false)
   const group = usePlacement(placement, 0)
@@ -145,11 +160,12 @@ export function Toy({ placement, children, action, onTap }: ToyProps) {
     <group
       onClick={(event) => {
         event.stopPropagation()
+        if (!isTap(event)) return
         if (look) onExit()
         else if (action) action.onActivate()
-        // The end of a drag elsewhere (a flicked plane, a carried note) is not a tap.
-        else if (event.delta <= 6) onTap?.(event)
+        else onTap?.(event)
       }}
+      name={deskObjectName(id)}
       onPointerOut={() => setHovered(false)}
       onPointerOver={(event) => {
         event.stopPropagation()

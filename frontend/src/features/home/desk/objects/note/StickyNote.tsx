@@ -5,7 +5,7 @@ import { useI18n } from '../../../../../shared/i18n/I18nProvider'
 import { useDesk, useDeskLayout } from '../../DeskContext'
 import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
-import { A11yProxy, useHoverCursor } from '../interaction'
+import { A11yProxy, DESK_OBJECT, useHoverCursor } from '../interaction'
 import { NOTEBOOK_FONT } from '../notebook/handwriting'
 import { notebookAssets } from '../notebook/notebookAssets'
 import { createPaperMaterial } from '../paperBend'
@@ -26,6 +26,12 @@ function isInScene(object: Object3D, scene: Object3D) {
   let root = object
   while (root.parent) root = root.parent
   return root === scene
+}
+
+/** The desk object holding what was hit: the nearest named group (the console's is the one that is picked up). */
+function holderOf(object: Object3D): Object3D | null {
+  for (let current: Object3D | null = object; current; current = current.parent) if (current.name.startsWith(DESK_OBJECT)) return current
+  return null
 }
 
 function drawNote(text: string): CanvasTexture {
@@ -62,9 +68,10 @@ function drawNote(text: string): CanvasTexture {
 type Pose = { position: Vector3; normal: Vector3; yaw: number }
 /**
  * Stuck to something: the note's pose in that object's own space, so it rides
- * along when the object moves (a hovered notebook lifts, the console is picked up).
+ * along when the object moves (a hovered notebook lifts, the console is picked
+ * up). The object is kept by name: the desk is rebuilt after visiting a work.
  */
-type Stuck = { object: Object3D; position: Vector3; quaternion: Quaternion; yaw: number }
+type Stuck = { holder: string; position: Vector3; quaternion: Quaternion; yaw: number }
 /** Where the note was stuck, for the rest of the visit. */
 let remembered: Stuck | null = null
 
@@ -96,8 +103,13 @@ export function StickyNote() {
     return { position: new Vector3(x, y + PAD + 0.0004, z), normal: UP, yaw: MathUtils.degToRad(placement.yaw) }
   }, [placement])
   const [stuck, setStuck] = useState(remembered)
-  // What it was stuck to is gone when the desk was rebuilt (after visiting a work): back on the pad.
-  const attached = stuck && isInScene(stuck.object, scene) ? stuck : null
+  const holder = useRef<Object3D | null>(null)
+  /** What it is stuck to, found again by name if the desk was rebuilt; without it, the note is back on its pad. */
+  const findHolder = () => {
+    if (!stuck) return null
+    if (holder.current?.name !== stuck.holder || !isInScene(holder.current, scene)) holder.current = scene.getObjectByName(stuck.holder) ?? null
+    return holder.current
+  }
 
   const sheet = useRef<Group>(null)
   const placed = useRef(false)
@@ -139,11 +151,12 @@ export function StickyNote() {
   const lifted = (pose: Pose, height: number): Pose => ({ ...pose, position: pose.position.clone().addScaledVector(pose.normal, height) })
 
   const onPointerDown = (event: ThreeEvent<PointerEvent>) => {
-    event.stopPropagation()
+    // In a close-up the note is just paper on whatever it is stuck to: taps go through to it.
     if (look) return
+    event.stopPropagation()
     const pointerId = event.pointerId
     const start = { x: event.clientX, y: event.clientY }
-    const yaw = attached ? attached.yaw : onPad.yaw
+    const yaw = stuck && findHolder() ? stuck.yaw : onPad.yaw
     let moved = false
     let target: (Pose & { object: Object3D }) | null = null
     const move = (next: PointerEvent) => {
@@ -170,10 +183,11 @@ export function StickyNote() {
       if (!moved) tap()
       if (!target) return
       const pose = lifted(target, 0.0006)
-      const object = target.object
-      object.updateWorldMatrix(true, false)
-      const stuckHere: Stuck = {
-        object,
+      const object = holderOf(target.object)
+      object?.updateWorldMatrix(true, false)
+      // Dropped back on its own pad, it is simply on the pad again.
+      const stuckHere: Stuck | null = object && {
+        holder: object.name,
         position: object.worldToLocal(pose.position.clone()),
         quaternion: object.getWorldQuaternion(new Quaternion()).invert().multiply(orient(pose, new Quaternion())),
         yaw,
@@ -191,18 +205,20 @@ export function StickyNote() {
     const note = sheet.current
     if (!note) return
     const goal = scratch.position
+    const on = carried.current ? null : findHolder()
     if (carried.current) {
       goal.copy(carried.current.position)
       orient(carried.current, scratch.goal)
-    } else if (attached) {
-      goal.copy(attached.position).applyMatrix4(attached.object.matrixWorld)
-      attached.object.getWorldQuaternion(scratch.goal).multiply(attached.quaternion)
+    } else if (stuck && on) {
+      on.updateWorldMatrix(true, false)
+      goal.copy(stuck.position).applyMatrix4(on.matrixWorld)
+      on.getWorldQuaternion(scratch.goal).multiply(stuck.quaternion)
     } else {
       goal.copy(onPad.position)
       orient(onPad, scratch.goal)
     }
-    // Carried or resting it eases; once stuck it holds on tight.
-    const follow = !placed.current || (attached && !carried.current && !holding) ? 1 - Math.exp(-40 * delta) : 1 - Math.exp(-(carried.current ? 22 : 16) * delta)
+    // It starts where it belongs; carried or resting it eases, and once stuck it holds on tight.
+    const follow = !placed.current ? 1 : on && !holding ? 1 - Math.exp(-40 * delta) : 1 - Math.exp(-(carried.current ? 22 : 16) * delta)
     placed.current = true
     note.position.lerp(goal, follow)
     note.quaternion.slerp(scratch.goal, follow)
@@ -224,7 +240,10 @@ export function StickyNote() {
       </mesh>
       <group
         // Peeling and tapping happen on pointer events; the click must not also reach the mat below.
-        onClick={(event) => event.stopPropagation()}
+        // In a close-up it does: whatever the note is on takes the tap.
+        onClick={(event) => {
+          if (!look) event.stopPropagation()
+        }}
         onPointerDown={onPointerDown}
         onPointerOut={() => setHovered(false)}
         onPointerOver={(event) => {

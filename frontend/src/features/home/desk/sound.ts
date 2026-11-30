@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react'
 import { createDeskAudioContext, createDeskSynth, type DeskSynth } from '../audio/deskSynth'
 
 export type DeskSound = {
@@ -24,8 +24,28 @@ export function useDeskSoundEngine(soundOn: boolean, maxVoices: number): DeskSou
   const engine = useRef<{ context: AudioContext; synth: DeskSynth } | null>(null)
   const on = useRef(soundOn)
 
+  /** Creates the audio if need be and makes sure its clock runs. */
+  const wake = useCallback(() => {
+    if (!engine.current) {
+      const context = createDeskAudioContext()
+      engine.current = { context, synth: createDeskSynth(context, { maxVoices }) }
+    }
+    const { context, synth } = engine.current
+    if (context.state !== 'running') {
+      // Sounds queued while the clock was frozen (a play outside a gesture) would all fire at once now; drop the chip ones.
+      synth.silenceChip('effects')
+      void context.resume()
+    }
+    return synth
+  }, [maxVoices])
+
   useEffect(() => {
+    const turnedOn = soundOn && !on.current
     on.current = soundOn
+    // Sound is turned on by a tap (the corner button or the headphones), and React runs this
+    // in the same task, which iOS still counts as the gesture: the audio wakes now, so the
+    // chime that answers the switch plays at once rather than with the next sound.
+    if (turnedOn) wake()
     const current = engine.current
     if (!current) return
     current.synth.setMuted(!soundOn)
@@ -34,7 +54,7 @@ export function useDeskSoundEngine(soundOn: boolean, maxVoices: number): DeskSou
     current.synth.allNotesOff()
     const timer = window.setTimeout(() => void current.context.suspend(), 250)
     return () => window.clearTimeout(timer)
-  }, [soundOn])
+  }, [soundOn, wake])
 
   useEffect(
     () => () => {
@@ -51,20 +71,10 @@ export function useDeskSoundEngine(soundOn: boolean, maxVoices: number): DeskSou
     () => ({
       play(play) {
         if (!on.current) return false
-        if (!engine.current) {
-          const context = createDeskAudioContext()
-          engine.current = { context, synth: createDeskSynth(context, { maxVoices }) }
-        }
-        const { context, synth } = engine.current
-        if (context.state !== 'running') {
-          // Sounds queued while the clock was frozen (a play outside a gesture) would all fire at once now; drop the chip ones.
-          synth.silenceChip('effects')
-          void context.resume()
-        }
-        play(synth)
+        play(wake())
         return true
       },
     }),
-    [maxVoices],
+    [wake],
   )
 }
