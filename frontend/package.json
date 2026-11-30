@@ -8,14 +8,21 @@
     "build": "tsc -b && vite build && rm -rf ../internal/web/dist && cp -R dist ../internal/web/dist",
     "lint": "tsc -b --pretty false",
     "typecheck": "tsc -b --pretty false",
-    "test": "vitest run"
+    "test": "vitest run",
+    "dev:lan": "vite --host --mode lan",
+    "fonts:notebook": "node scripts/subset-notebook-fonts.mjs"
   },
   "dependencies": {
     "@fontsource/noto-serif-sc": "^5.2.8",
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "@react-three/postprocessing": "3.2.2",
     "@vitejs/plugin-react": "latest",
+    "postprocessing": "6.39.6",
     "react": "latest",
     "react-dom": "latest",
     "react-router-dom": "^7.18.2",
+    "three": "0.187.0",
     "zod": "latest"
   },
   "devDependencies": {
@@ -23,9 +30,12 @@
     "@testing-library/user-event": "^14.6.6",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-basic-ssl": "2.3.0",
     "autoprefixer": "latest",
     "jsdom": "^30.0.1",
     "postcss": "latest",
+    "subset-font": "2.9.0",
     "tailwindcss": "^3.4.17",
     "typescript": "latest",
     "vite": "latest",

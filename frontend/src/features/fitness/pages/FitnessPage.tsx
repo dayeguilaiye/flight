@@ -10,8 +10,8 @@ import { RewardShop } from '../components/RewardShop'
 import { TrainingField } from '../components/TrainingField'
 import { WorkoutForm } from '../components/WorkoutForm'
 import { useFitness } from '../hooks/useFitness'
-import { PixelSprite } from '../sprites/PixelSprite'
-import { coin } from '../sprites/sprites'
+import { PixelSprite } from '../../../shared/pixel/PixelSprite'
+import { coin } from '../../../shared/pixel/sprites'
 import './fitness.css'
 
 const formFields = new Set(['durationMinutes', 'endedAt', 'note'])

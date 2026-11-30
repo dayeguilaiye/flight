@@ -2,8 +2,8 @@ import { useId, useState, type FormEvent } from 'react'
 import type { DisplayError } from '../../../shared/api/errors'
 import { useI18n } from '../../../shared/i18n/I18nProvider'
 import { translateDisplayError } from '../../../shared/i18n/errors'
-import { PixelSprite } from '../sprites/PixelSprite'
-import { heroStand } from '../sprites/sprites'
+import { PixelSprite } from '../../../shared/pixel/PixelSprite'
+import { heroStand } from '../../../shared/pixel/sprites'
 
 type LoginPanelProps = {
   pending: boolean

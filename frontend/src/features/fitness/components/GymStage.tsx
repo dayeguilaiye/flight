@@ -1,7 +1,7 @@
 import { useI18n } from '../../../shared/i18n/I18nProvider'
 import type { FitnessEvent } from '../hooks/useFitness'
-import { PixelSprite } from '../sprites/PixelSprite'
-import { coin, heroSquat, heroStand, sparkle } from '../sprites/sprites'
+import { PixelSprite } from '../../../shared/pixel/PixelSprite'
+import { coin, heroSquat, heroStand, sparkle } from '../../../shared/pixel/sprites'
 import type { FitnessState } from '../types'
 import { formatDuration } from './format'
 
