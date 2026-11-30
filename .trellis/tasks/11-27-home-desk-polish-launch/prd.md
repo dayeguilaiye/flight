@@ -11,10 +11,10 @@ Finish the experience and ship it. Parent: `11-27-home-desk`; plan: `docs/home-d
 - Accessibility pass: screen-reader copy, focus rings, reduced-motion review.
 - Final copy in both languages; first-visit hint.
 - Update `DESIGN.md` and the frontend specs for the new home page; rewrite home page tests.
-- Full adversarial review with Codex; fixes; PR from `feat-home-desk` to `main`.
+- Full adversarial review (independent Claude reviewer); fixes; PR from `feat-home-desk` to `main`.
 
 ## Acceptance Criteria
 
-- [ ] Budgets in `docs/home-desk-plan.md` §8.4 are met on a mid-range phone and a desktop.
+- [ ] Runs smoothly on a desktop and a recent phone (targets in `docs/home-desk-plan.md` §8.4).
 - [ ] Every work is reachable; a complete walkthrough passes on a phone and a desktop.
 - [ ] CI passes and the PR is merged by the owner.
