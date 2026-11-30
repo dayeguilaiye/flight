@@ -4,11 +4,11 @@ Flight runs at `https://www.hitnrun.cn` on the existing Tencent Cloud k3s server
 
 ## Release flow
 
-`.github/workflows/deploy.yml` verifies pull requests. Application and deployment changes pushed to `main` trigger verification, image publication to `ghcr.io/dayeguilaiye/flight`, and a Helm upgrade in namespace `flight`. **Actions → Flight → Run workflow**, selecting `main`, also starts a release.
+`.github/workflows/deploy.yml` verifies pull requests. Application and deployment changes pushed to `main` trigger verification, image publication to `ghcr.io/dayeguilaiye/flight` and `ccr.ccs.tencentyun.com/dayeguilaiye/flight` (Tencent CCR), and a Helm upgrade in namespace `flight`. **Actions → Flight → Run workflow**, selecting `main`, also starts a release.
 
 Verification runs the frontend tests and production build, `go vet`, race-enabled Go tests, golangci-lint, Helm lint and shell syntax checks. The image contains the frontend and Go API in one executable, plus CA certificates and the SQLite backup tool. Builds target Linux amd64; the frontend and Go compiler run on the builder's native architecture.
 
-The publish job tags images with `sha-<commit>`; Helm deploys the returned immutable digest. Jobs are serialized per branch, and a queued deployment checks that its commit is still the current `main`. The workflow waits for readiness, then checks HTTPS, `/api/health`, frontend deep links and a JavaScript asset.
+The publish job pushes one build to both registries with the tag `sha-<commit>`; both copies share a digest. The server cannot reach GHCR, so Helm deploys that digest from CCR. Jobs are serialized per branch, and a queued deployment checks that its commit is still the current `main`. The workflow waits for readiness, then checks HTTPS, `/api/health`, frontend deep links and a JavaScript asset.
 
 ## First installation
 
@@ -25,15 +25,27 @@ Bootstrap creates:
 - A `flight-runtime` Secret containing randomly generated `FLIGHT_ADMIN_PASSWORD` and `FLIGHT_MASTER_KEY`. Reruns preserve an existing Secret.
 - The GitHub Actions secret `FLIGHT_KUBECONFIG`. Credentials pass through SSH and standard input without being printed.
 
-The first Actions publication creates a private GHCR package. In GitHub, open the **flight package → Package settings → Change visibility → Public**, then rerun the failed deploy job. The workflow checks anonymous image access before updating the server. This public package matches the public source repository and lets k3s pull images without a personal access token. See [GitHub Container registry documentation](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
+Before the first Actions release, set up Tencent CCR (personal edition):
+
+1. In the CCR console, create the namespace `dayeguilaiye` and set the login password under **访问凭证**. The username is the Tencent Cloud account ID.
+2. Add the GitHub Actions secrets `CCR_USERNAME` and `CCR_PASSWORD` (**Settings → Secrets and variables → Actions**).
+3. Keep the CCR repository private and create the pull Secret `ccr-pull` that the chart references. The password is read from the terminal and passed over standard input:
+
+```bash
+printf 'CCR password: '; stty -echo; IFS= read -r ccr_password; stty echo; echo
+printf '%s\n' "$ccr_password" | ssh tengxun 'read -r p; kubectl -n flight create secret docker-registry ccr-pull --docker-server=ccr.ccs.tencentyun.com --docker-username=<account-id> --docker-password="$p" --dry-run=client -o yaml | kubectl apply -f -'
+unset ccr_password
+```
+
+Without this Secret the pod fails with `ImagePullBackOff`. After changing the CCR password, rerun the command above. The GHCR package stays a secondary copy and its visibility no longer affects deployment.
 
 For a first local installation before the workflow is pushed, build and import the image into the single k3s node, then deploy the chart:
 
 ```bash
 release_tag="bootstrap-$(date -u +%Y%m%dT%H%M%SZ)"
 docker buildx build --platform linux/amd64 --load \
-  -t "ghcr.io/dayeguilaiye/flight:$release_tag" .
-docker save "ghcr.io/dayeguilaiye/flight:$release_tag" | gzip | \
+  -t "ccr.ccs.tencentyun.com/dayeguilaiye/flight:$release_tag" .
+docker save "ccr.ccs.tencentyun.com/dayeguilaiye/flight:$release_tag" | gzip | \
   ssh tengxun 'gzip -d | sudo k3s ctr images import -'
 tar -czf - -C deploy flight | ssh tengxun 'mkdir -p ~/flight-deploy && tar -xzf - -C ~/flight-deploy'
 ssh tengxun "helm upgrade flight ~/flight-deploy/flight --install --namespace flight --set image.tag=$release_tag --wait --timeout 5m"
