@@ -558,6 +558,28 @@ describe('createDeskSynth', () => {
     expect(note[0].disconnects).toBe(0)
   })
 
+  it.each(['switch', 'blinds', 'sip', 'refill', 'rustle', 'whoosh', 'land', 'peel', 'stick', 'puff', 'chime'] as const)(
+    'plays the %s foley briefly through the room bus and frees it',
+    (kind) => {
+      const { context, synth } = createSynth()
+      synth.keyClick()
+      context.advanceTo(1.1)
+      const roomInput = context.gains[0]
+      const before = context.nodes.length
+      synth.foley(kind)
+      const created = context.nodes.slice(before)
+      const sources = created.filter((node): node is FakeSource => node instanceof FakeSource)
+
+      expect(sources.length).toBeGreaterThan(0)
+      expect(sources.every((source) => source.stops.length === 1 && source.stops[0] <= 1.1 + 1.2)).toBe(true)
+      // Only into the room's input, never straight to the speakers.
+      expect(created.some((node) => node.connections.includes(roomInput))).toBe(true)
+      expect(created.some((node) => node.connections.includes(context.destination))).toBe(false)
+      context.advanceTo(2.5)
+      expect(created.every((node) => node.disconnects === 1)).toBe(true)
+    },
+  )
+
   it('stops and disconnects notes, fading replacements, foley and bus modulation on dispose', () => {
     const { context, synth } = createSynth()
     play(context, synth, 60)

@@ -21,6 +21,7 @@ function fakeSynth() {
     setMuted: record('setMuted'),
     keyClick: record('keyClick'),
     pageTurn: record('pageTurn'),
+    foley: record('foley'),
     now: () => 0,
     chip: record('chip'),
     silenceChip: record('silenceChip'),

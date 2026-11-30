@@ -24,6 +24,15 @@ describe.each(['landscape', 'portrait'] as const)('%s layout', (id) => {
     expect(Math.hypot(targetX - x, targetZ - z)).toBeLessThanOrEqual(0.1)
   })
 
+  it('gives the paper plane one resting spot beside each work, starting on the first', () => {
+    expect(layout.planeSpots.map((spot) => spot.id).sort()).toEqual([...focusableIds].sort())
+    for (const { position } of layout.planeSpots) {
+      expect(Math.abs(position[0])).toBeLessThanOrEqual(0.8)
+      expect(Math.abs(position[2])).toBeLessThanOrEqual(0.4)
+    }
+    expect(layout.placements.plane.position).toEqual(layout.planeSpots[0].position)
+  })
+
   it('holds the console up in the air, near where it lies', () => {
     const [x, , z] = layout.placements.console.position
     const [targetX, targetY, targetZ] = layout.closeUps.console.target

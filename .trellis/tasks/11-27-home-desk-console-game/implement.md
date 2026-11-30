@@ -16,7 +16,13 @@
 - [x] Sound: effects, the loop, mute and resync.
 - [x] i18n: the console hints and live-region text.
 - [x] Verify in the browser at desktop and phone sizes; render the chip sounds offline for levels.
-- [ ] Codex adversarial review; fix what holds up.
+- [x] Adversarial review (a Claude reviewer; Codex hit its spend cap). Fixed all six findings:
+  - The put-down spring never reached 0, so the landing tap never played and the screen redrew every frame. It now settles below 0.002.
+  - Game keys swallowed Enter and Space on focused buttons and in the sticker book. They now skip enabled controls and open dialogs, and opening the book pauses the run.
+  - A boot chime queued while audio was locked played late, over the start jingle. Waking the audio now drops queued chip effects.
+  - Single dumbbells vanished from 12 s on. The bar now has its own band; a test covers the mix.
+  - A gamepad that disconnected mid-press stayed held. Missing pads now release their buttons.
+  - Leaving for a work page lost the paused run and replayed the boot. One handheld now lives for the whole visit.
 
 ## Validation
 

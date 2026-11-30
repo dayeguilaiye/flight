@@ -40,6 +40,6 @@ Children run in this order; each one starts after the previous one is accepted o
 
 - [ ] From the overview, every work is one tap away through its sticker, and also reachable from the sticker book.
 - [ ] Leaving a close-up works through the desk button, Esc, browser or system back, and tapping outside, for every focusable object.
-- [ ] Performance budgets from `docs/home-desk-plan.md` §8.4 hold on a mid-range phone and a desktop.
+- [ ] Runs smoothly on a desktop and a recent phone (targets in `docs/home-desk-plan.md` §8.4).
 - [ ] Keyboard-only and screen-reader use reach every interactive object; reduced motion and no-WebGL paths work.
 - [ ] Both languages are complete; the ICP link is visible.

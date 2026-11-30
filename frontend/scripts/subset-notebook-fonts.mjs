@@ -1,5 +1,5 @@
 /**
- * Subsets the desk notebook's handwriting fonts to the characters its pages use.
+ * Subsets the desk's handwriting fonts to the characters the notebook pages and the sticky note use.
  *
  *   pnpm fonts:notebook
  *
@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import subsetFont from 'subset-font'
 import { notebookCharacters } from '../src/features/home/content/notebookPages.ts'
+import { homeEn, homeZhCN } from '../src/shared/i18n/homeResources.ts'
 
 const frontend = join(dirname(fileURLToPath(import.meta.url)), '..')
 const cacheDir = join(frontend, 'node_modules/.cache/notebook-fonts')
@@ -39,7 +40,8 @@ async function cached(path, name) {
   }
 }
 
-const characters = [...notebookCharacters()]
+const stickyNote = homeZhCN['home.desk.note'] + homeEn['home.desk.note']
+const characters = [...new Set([...notebookCharacters(), ...stickyNote.replaceAll('\n', '')])].sort()
 const glyphs = {
   longCang: characters.filter(isHan).join(''),
   caveat: characters.filter((char) => !isHan(char)).join(''),

@@ -71,6 +71,7 @@ function DeskHome() {
           onLeave={leave}
           onOpenStickers={openStickers}
           onReady={handleReady}
+          onToggleSound={toggleSound}
           reducedMotion={reducedMotion}
           soundOn={soundOn}
         />

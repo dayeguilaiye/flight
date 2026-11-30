@@ -382,7 +382,8 @@ export class Runner {
       this.addObstacle('dumbbell', next)
       end = next + 12
     } else {
-      if (this.time >= 12 && choice < 0.65) kind = 'bar'
+      // Each kind keeps its own band, so single dumbbells stay in the mix.
+      if (this.time >= 12 && choice < 0.35) kind = 'bar'
       else if (this.time >= 6 && choice > 0.65) kind = 'kettlebell'
       this.addObstacle(kind, x)
       end = x + SIZE[kind].w

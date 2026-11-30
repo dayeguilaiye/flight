@@ -6,6 +6,7 @@ import { useI18n } from '../../../../shared/i18n/I18nProvider'
 import type { Work } from '../../content/works'
 import type { Vec3 } from '../../domain/framing'
 import { useDesk } from '../DeskContext'
+import { useDeskStage } from '../stage'
 import { A11yProxy, useHoverCursor } from '../objects/interaction'
 import { stickerDataUrl, stickerUrlFor } from './stickerArt'
 import { createStickerGeometry, createStickerMaterial } from './stickerMaterial'
@@ -16,6 +17,8 @@ export const STICKER_SIZE = 0.038
 /** A sheen sweeps across each sticker every few seconds; stickers are out of step. */
 const SHEEN_PERIOD = 6.5
 const SHEEN_SWEEP = 1.1
+/** Two quick sweeps when something points at the sticker. */
+const SHIMMER_SECONDS = 1.4
 
 function sheenOffset(id: string): number {
   let hash = 0
@@ -49,6 +52,7 @@ const noRaycast = () => {}
 export function Sticker3D({ work, position, spin = 0, hidden = false }: Sticker3DProps) {
   const { t } = useI18n()
   const { look, leaving, reducedMotion, onLeave } = useDesk()
+  const stage = useDeskStage()
   const texture = useStickerTexture(stickerUrlFor(work))
   const geometry = useMemo(createStickerGeometry, [])
   const { material, uniforms } = useMemo(() => createStickerMaterial(texture), [texture])
@@ -71,10 +75,16 @@ export function Sticker3D({ work, position, spin = 0, hidden = false }: Sticker3
   )
 
   useFrame(({ clock }, delta) => {
-    const goal = peeling ? 0.92 : hovered ? 0.16 : 0
+    // Something pointed here (the paper plane landing): the edge waves and two bright sweeps cross it.
+    const shimmer = clock.elapsedTime - (stage.shimmer[work.id] ?? -Infinity)
+    const shimmering = shimmer >= 0 && shimmer < SHIMMER_SECONDS
+    const wave = shimmering && !reducedMotion ? 0.14 * Math.sin((shimmer / SHIMMER_SECONDS) * Math.PI) : 0
+    const goal = peeling ? 0.92 : Math.max(hovered ? 0.16 : 0, wave)
     uniforms.peel.value = MathUtils.damp(uniforms.peel.value, goal, peeling ? 4.5 : 12, delta)
-    uniforms.sheenPhase.value = ((clock.elapsedTime + offset) % SHEEN_PERIOD) / SHEEN_SWEEP
-    uniforms.sheenStrength.value = reducedMotion ? 0 : hovered ? 1 : 0.85
+    uniforms.sheenPhase.value = shimmering
+      ? ((shimmer % (SHIMMER_SECONDS / 2)) / (SHIMMER_SECONDS / 2)) * 1.1
+      : ((clock.elapsedTime + offset) % SHEEN_PERIOD) / SHEEN_SWEEP
+    uniforms.sheenStrength.value = shimmering ? 1.6 : reducedMotion ? 0 : hovered ? 1 : 0.85
   })
 
   const leave = () => onLeave(work)

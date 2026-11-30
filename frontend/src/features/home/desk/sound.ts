@@ -56,7 +56,11 @@ export function useDeskSoundEngine(soundOn: boolean, maxVoices: number): DeskSou
           engine.current = { context, synth: createDeskSynth(context, { maxVoices }) }
         }
         const { context, synth } = engine.current
-        if (context.state !== 'running') void context.resume()
+        if (context.state !== 'running') {
+          // Sounds queued while the clock was frozen (a play outside a gesture) would all fire at once now; drop the chip ones.
+          synth.silenceChip('effects')
+          void context.resume()
+        }
         play(synth)
         return true
       },

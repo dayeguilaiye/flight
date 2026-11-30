@@ -19,6 +19,7 @@ function fakeSynth(now = 0) {
     setMuted: vi.fn(),
     keyClick: vi.fn(),
     pageTurn: vi.fn(),
+    foley: vi.fn(),
     dispose: vi.fn(),
   } satisfies DeskSynth
   return { clock, synth }

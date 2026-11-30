@@ -15,6 +15,13 @@ export type DeskState = {
   quality: QualityTier
   /** The portrait keyboard close-up's position along the keyboard (see `DeskLayout.keyboardPan`). */
   keyboardPan: number
+  /** On by default at night; a click on the lamp overrides it until the time of day changes. */
+  lampOn: boolean
+  blindsDown: boolean
+  soundOn: boolean
+  onToggleLamp: () => void
+  onToggleBlinds: () => void
+  onToggleSound: () => void
   onFocus: (id: FocusableId) => void
   onExit: () => void
   onLeave: (work: Work) => void
