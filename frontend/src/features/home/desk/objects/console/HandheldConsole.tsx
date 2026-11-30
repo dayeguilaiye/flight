@@ -25,6 +25,7 @@ import { useDesk, useDeskLayout } from '../../DeskContext'
 import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
 import { Sticker3D } from '../../sticker/Sticker3D'
+import { deskObjectName } from '../interaction'
 import { createCapLetters, createCartridgeLabel, createFacePrint, LABEL, PRINT } from './consoleArt'
 import {
   BODY,
@@ -429,7 +430,8 @@ export function HandheldConsole() {
   const capTop = FACE_Y - 0.0013
 
   return (
-    <group ref={holder}>
+    // Named for the sticky note: stuck on the console, it goes along when the console is picked up.
+    <group name={deskObjectName('console:held')} ref={holder}>
       {/* Above and to the left, so the glass does not mirror it. Always present: a changing light count recompiles shaders. */}
       <pointLight color="#ffdcb4" decay={2} distance={0.6} intensity={0} position={[-0.08, 0.17, -0.15]} ref={fill} />
       <mesh castShadow geometry={body} receiveShadow>

@@ -10,7 +10,7 @@ import { planFlight, type Flight, type PlaneSpot } from '../../../domain/paperPl
 import { useDesk, useDeskLayout } from '../../DeskContext'
 import { useDeskSound } from '../../sound'
 import { useDeskStage } from '../../stage'
-import { A11yProxy, useHoverCursor } from '../interaction'
+import { A11yProxy, deskObjectName, useHoverCursor } from '../interaction'
 
 /** A folded dart, nose along +x, resting on its keel and wing tips. */
 function createPlaneGeometry() {
@@ -57,7 +57,8 @@ export function PaperPlane() {
   const [rest, setRest] = useState<Rest>(() => remembered ?? { spot: layout.planeSpots[0], layout })
   // Turning a phone moves everything: rest beside the same work in the new arrangement.
   const resting = rest.layout === layout ? rest.spot : (layout.planeSpots.find((spot) => spot.id === rest.spot.id) ?? layout.planeSpots[0])
-  const flight = useRef<{ plan: Flight<FocusableId>; start: number } | null>(null)
+  // The flight keeps the layout it was planned in: turning a phone mid-flight lands it in that layout's spot.
+  const flight = useRef<{ plan: Flight<FocusableId>; start: number; layout: DeskLayout; touchedDown: boolean } | null>(null)
   const [flying, setFlying] = useState(false)
   const [announcement, setAnnouncement] = useState('')
   const [hovered, setHovered] = useState(false)
@@ -70,8 +71,8 @@ export function PaperPlane() {
     return () => document.body.classList.remove(cursor)
   }, [flying, holding, hovered, look])
 
-  const land = (spot: PlaneSpot<FocusableId>) => {
-    const next = { spot, layout }
+  const land = (spot: PlaneSpot<FocusableId>, plannedIn: DeskLayout) => {
+    const next = { spot, layout: plannedIn }
     remembered = next
     setRest(next)
     setFlying(false)
@@ -81,12 +82,13 @@ export function PaperPlane() {
   }
 
   const throwToward = (heading: number) => {
+    if (flight.current) return
     const plan = planFlight(resting, heading, layout.planeSpots, layout.planeLoop)
     if (reducedMotion) {
-      land(plan.rest)
+      land(plan.rest, layout)
       return
     }
-    flight.current = { plan, start: clock.elapsedTime }
+    flight.current = { plan, start: clock.elapsedTime, layout, touchedDown: false }
     setFlying(true)
     sound.play((synth) => synth.foley('whoosh'))
   }
@@ -101,12 +103,10 @@ export function PaperPlane() {
   }
 
   const onPointerDown = (event: ThreeEvent<PointerEvent>) => {
+    // In a close-up a tap goes back to the desk, on click like every other toy, so the
+    // camera doesn't move away between the finger going down and coming up.
+    if (look || flying) return
     event.stopPropagation()
-    if (look) {
-      onExit()
-      return
-    }
-    if (flying) return
     const pointerId = event.pointerId
     const start = { x: event.clientX, y: event.clientY }
     setHolding(true)
@@ -143,10 +143,13 @@ export function PaperPlane() {
       const pose = current.plan.at(Math.min(time, current.plan.duration))
       plane.position.set(...pose.position)
       plane.rotation.set(pose.bank, pose.yaw, pose.pitch, 'YZX')
+      if (!current.touchedDown && time >= current.plan.touchdown) {
+        current.touchedDown = true
+        sound.play((synth) => synth.foley('land'))
+      }
       if (time >= current.plan.duration) {
         flight.current = null
-        sound.play((synth) => synth.foley('land'))
-        land(current.plan.rest)
+        land(current.plan.rest, current.layout)
       }
       return
     }
@@ -155,14 +158,17 @@ export function PaperPlane() {
   })
 
   return (
-    <group ref={group}>
+    <group name={deskObjectName('plane')} ref={group}>
       <mesh
         castShadow
         geometry={geometry}
         onClick={(event) => {
           event.stopPropagation()
+          // The end of a flick (or of a drag elsewhere) is not a tap.
+          if (event.delta > 12) return
+          if (look) onExit()
           // A tap throws it the way its nose points.
-          if (!look && !flying && event.delta <= 12) throwToward(resting.yaw)
+          else if (!flying) throwToward(resting.yaw)
         }}
         onPointerDown={onPointerDown}
         onPointerOut={() => setHovered(false)}
@@ -174,7 +180,8 @@ export function PaperPlane() {
       >
         <meshStandardMaterial color="#fbf9f4" flatShading roughness={0.82} side={DoubleSide} />
       </mesh>
-      <A11yProxy label={t('home.desk.plane.throw')} onActivate={throwToNext} position={[0, 0.02, 0]} tabbable={look === null && leaving === null && !flying} />
+      {/* Stays enabled in flight (a disabled button would drop the focus); a throw then waits for the landing. */}
+      <A11yProxy label={t('home.desk.plane.throw')} onActivate={throwToNext} position={[0, 0.02, 0]} tabbable={look === null && leaving === null} />
       <Html style={{ pointerEvents: 'none' }} wrapperClass="desk-proxy-anchor">
         <span aria-live="polite" className="sr-only">
           {announcement}

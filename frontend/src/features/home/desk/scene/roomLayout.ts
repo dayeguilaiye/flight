@@ -26,6 +26,13 @@ export const BLINDS = {
   /** Slat angle when lowered and open, in radians. */
   open: 0.62,
 } as const
+/** The blind's bottom rail, pulled up under the headrail or let down to the sill. */
+export const BLIND_RAIL = {
+  up: WINDOW.top - BLINDS.headrail - (BLINDS.slats + 1) * BLINDS.stacked,
+  down: WINDOW.bottom + 0.012,
+} as const
+/** Lowered, the slats hang this far apart, the first one this pitch below the headrail. */
+export const SLAT_PITCH = (WINDOW.top - BLINDS.headrail - BLIND_RAIL.down) / (BLINDS.slats + 1)
 
 /** The view outside is a painted backdrop this far behind the wall. */
 export const SCENERY = { z: -1.65, center: [-0.95, -0.5] as const, width: 3.7 } as const

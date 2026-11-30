@@ -4,8 +4,10 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, ShaderMaterial, Vect
 import { useDesk } from '../DeskContext'
 import { useDeskSound } from '../sound'
 import { useDeskStage } from '../stage'
-import { BLINDS, TRANSOM_Y, WALL_Z, WINDOW, WINDOW_COLUMNS } from './roomLayout'
+import { BLIND_RAIL, BLINDS, GLASS_Z, SLAT_PITCH, TRANSOM_Y, WALL_Z, WINDOW, WINDOW_COLUMNS } from './roomLayout'
 
+/** The slats hang from just under the headrail. */
+const HANG_TOP = WINDOW.top - BLINDS.headrail
 const MOTES = 320
 /** The air over the desk the motes drift through. */
 const VOLUME = { min: [-0.95, 0.02, -0.41], size: [1.85, 0.72, 0.86] } as const
@@ -28,17 +30,29 @@ const light = /* glsl */ `
   float band(float x, float from, float to, float soft) {
     return smoothstep(from - soft, from + soft, x) * (1.0 - smoothstep(to - soft, to + soft, x));
   }
+  // Where the ray from a point toward the sun crosses the plane z = depth.
+  vec2 toward(vec3 point, float depth) {
+    return point.xy + sunDirection.xy * ((depth - point.z) / sunDirection.z);
+  }
   float sunlight(vec3 point) {
-    // Follow the ray back toward the sun to the window's plane.
-    float travel = (${WALL_Z.toFixed(3)} - point.z) / sunDirection.z;
-    vec2 pane = point.xy + sunDirection.xy * travel;
-    float open = band(pane.x, ${WINDOW.left.toFixed(3)}, ${WINDOW.right.toFixed(3)}, 0.01) * band(pane.y, ${WINDOW.bottom.toFixed(3)}, ${WINDOW.top.toFixed(3)}, 0.01);
-    float column = (pane.x - ${WINDOW.left.toFixed(3)}) / ${((WINDOW.right - WINDOW.left) / WINDOW_COLUMNS).toFixed(4)};
-    open *= smoothstep(0.02, 0.05, abs(fract(column + 0.5) - 0.5));
-    open *= smoothstep(0.012, 0.02, abs(pane.y - ${TRANSOM_Y.toFixed(3)}));
-    // Lowered blinds let the light through in stripes.
-    float slats = smoothstep(0.35, 0.55, fract((${WINDOW.top.toFixed(3)} - pane.y) / ${((WINDOW.top - WINDOW.bottom) / (BLINDS.slats + 1)).toFixed(4)}));
-    open *= mix(1.0, slats * 0.8, blinds);
+    // The opening in the wall's inner face.
+    vec2 wall = toward(point, ${WALL_Z.toFixed(4)});
+    float open = band(wall.x, ${WINDOW.left.toFixed(4)}, ${WINDOW.right.toFixed(4)}, 0.01) * band(wall.y, ${WINDOW.bottom.toFixed(4)}, ${WINDOW.top.toFixed(4)}, 0.01);
+    // The glazing bars and the transom, in the glass's plane.
+    vec2 glass = toward(point, ${GLASS_Z.toFixed(4)});
+    float column = (glass.x - ${WINDOW.left.toFixed(4)}) / ${((WINDOW.right - WINDOW.left) / WINDOW_COLUMNS).toFixed(5)};
+    open *= smoothstep(0.007, 0.012, abs(fract(column + 0.5) - 0.5) * ${((WINDOW.right - WINDOW.left) / WINDOW_COLUMNS).toFixed(5)});
+    open *= smoothstep(0.007, 0.012, abs(glass.y - ${TRANSOM_Y.toFixed(4)}));
+    // The blinds: the headrail, the slats still stacked on the bottom rail, and the slats
+    // hanging above them. Flat while they come down those let little through; turned open,
+    // a stripe between each pair.
+    vec2 blind = toward(point, ${BLINDS.z.toFixed(4)});
+    float rail = mix(${BLIND_RAIL.up.toFixed(4)}, ${BLIND_RAIL.down.toFixed(4)}, blinds);
+    float hanging = clamp(ceil((${(HANG_TOP - SLAT_PITCH - BLINDS.slats * BLINDS.stacked).toFixed(5)} - rail) / ${(SLAT_PITCH - BLINDS.stacked).toFixed(5)}), 0.0, ${BLINDS.slats.toFixed(1)});
+    float stack = rail + (${BLINDS.slats.toFixed(1)} - hanging) * ${BLINDS.stacked.toFixed(5)};
+    float phase = fract((${HANG_TOP.toFixed(4)} - blind.y) / ${SLAT_PITCH.toFixed(5)});
+    float gap = mix(0.1, 0.45, smoothstep(0.7, 1.0, blinds));
+    if (blind.y > rail) open *= blind.y < stack || blind.y > ${HANG_TOP.toFixed(4)} ? 0.0 : band(phase, 0.5 - gap * 0.5, 0.5 + gap * 0.5, 0.06);
     return open * sunIntensity;
   }
   float lamplight(vec3 point) {

@@ -6,7 +6,7 @@ import { changelog } from '../../../content/changelog'
 import { useDesk } from '../../DeskContext'
 import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
-import { A11yProxy, useHoverCursor } from '../interaction'
+import { A11yProxy, isTap, useHoverCursor } from '../interaction'
 import { createPaperMaterial } from '../paperBend'
 import { drawCalendarPage, PAGE, type CalendarPage } from './calendarArt'
 
@@ -89,7 +89,7 @@ export function DeskCalendar() {
   const onClick = (event: ThreeEvent<MouseEvent>) => {
     if (look) return
     event.stopPropagation()
-    turnPage()
+    if (isTap(event)) turnPage()
   }
 
   useFrame(({ clock }) => {

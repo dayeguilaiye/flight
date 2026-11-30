@@ -7,7 +7,7 @@ import { useDesk } from '../../DeskContext'
 import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
 import { useDeskStage } from '../../stage'
-import { A11yProxy, useHoverCursor } from '../interaction'
+import { A11yProxy, isTap, useHoverCursor } from '../interaction'
 
 /**
  * An architect's lamp. The arm works in its own vertical plane, reaching along
@@ -178,8 +178,7 @@ export function Lamp() {
     if (look) return
     event.stopPropagation()
     // The end of a drag on the shade is not a switch.
-    if (event.delta > 6) return
-    toggle()
+    if (isTap(event)) toggle()
   }
 
   useFrame(({ clock }, delta) => {
@@ -196,7 +195,11 @@ export function Lamp() {
     if (arm.current) arm.current.rotation.y = MathUtils.damp(arm.current.rotation.y, aim.swivel, dragging ? 18 : 10, delta)
     if (head.current) head.current.rotation.z = MathUtils.damp(head.current.rotation.z, aim.tilt, dragging ? 18 : 10, delta)
     power.current = MathUtils.damp(power.current, LIGHT.intensity[time], 1.1, delta)
-    if (spot.current) spot.current.intensity = power.current * brightness
+    if (spot.current) {
+      spot.current.intensity = power.current * brightness
+      // Dark, its shadow map needn't be drawn every frame.
+      spot.current.shadow.autoUpdate = brightness > 0.001
+    }
     if (bulb.current) bulb.current.emissiveIntensity = 7 * brightness
     if (lining.current) lining.current.emissiveIntensity = 0.5 * brightness
 
@@ -270,6 +273,9 @@ export function Lamp() {
               position={[0, -0.03, 0]}
               ref={spot}
               shadow-bias={-0.0004}
+              // The bulb is only about 30 cm above the desk: three's default near plane (0.5 m) would clip everything it
+              // lights out of its shadows. 10 cm still leaves out the lamp's own rods and shade, which would shade its pool.
+              shadow-camera-near={0.1}
               shadow-mapSize={[1024, 1024]}
               target={target}
             />

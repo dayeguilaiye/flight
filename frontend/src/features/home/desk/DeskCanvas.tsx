@@ -55,7 +55,7 @@ function DeskObjects({ instrument }: { instrument: Instrument }) {
 
   return (
     <>
-      <Toy onTap={(event) => raiseDust(event.point)} placement={placements.mat}>
+      <Toy id="mat" onTap={(event) => raiseDust(event.point)} placement={placements.mat}>
         <CuttingMat />
       </Toy>
       <FocusableObject id="notebook" placement={placements.notebook} proxyAt={[-0.07, 0.03, 0]}>
@@ -67,24 +67,24 @@ function DeskObjects({ instrument }: { instrument: Instrument }) {
       <FocusableObject id="console" placement={placements.console} proxyAt={[0, 0.03, 0.01]}>
         <HandheldConsole />
       </FocusableObject>
-      <Toy placement={placements.lamp}>
+      <Toy id="lamp" placement={placements.lamp}>
         <Lamp />
       </Toy>
-      <Toy placement={placements.mug}>
+      <Toy id="mug" placement={placements.mug}>
         <Mug />
       </Toy>
-      <Toy placement={placements.plant}>
+      <Toy id="plant" placement={placements.plant}>
         <Plant />
       </Toy>
-      <Toy placement={placements.calendar}>
+      <Toy id="calendar" placement={placements.calendar}>
         <DeskCalendar />
       </Toy>
       <PaperPlane />
-      <Toy placement={placements.headphones}>
+      <Toy id="headphones" placement={placements.headphones}>
         <Headphones />
       </Toy>
       <StickyNote />
-      <Toy action={{ label: t('home.desk.stickers'), onActivate: onOpenStickers }} placement={placements.stickerSheet}>
+      <Toy action={{ label: t('home.desk.stickers'), onActivate: onOpenStickers }} id="stickerSheet" placement={placements.stickerSheet}>
         <StickerSheet />
       </Toy>
     </>

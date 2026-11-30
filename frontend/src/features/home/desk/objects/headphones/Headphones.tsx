@@ -5,7 +5,7 @@ import { useI18n } from '../../../../../shared/i18n/I18nProvider'
 import { useDesk } from '../../DeskContext'
 import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
-import { A11yProxy, useHoverCursor } from '../interaction'
+import { A11yProxy, isTap, useHoverCursor } from '../interaction'
 
 const SPAN = 0.078
 const LED_ON = '#9be3a8'
@@ -55,7 +55,7 @@ export function Headphones() {
   const onClick = (event: ThreeEvent<MouseEvent>) => {
     if (look) return
     event.stopPropagation()
-    toggle()
+    if (isTap(event)) toggle()
   }
 
   useFrame((_, delta) => {

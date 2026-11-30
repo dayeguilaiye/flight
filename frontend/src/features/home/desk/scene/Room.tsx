@@ -3,6 +3,7 @@ import { useDesk } from '../DeskContext'
 import { palette } from '../palette'
 import { WALL_THICKNESS, WALL_Z, WINDOW } from './roomLayout'
 import { DeskTop } from './DeskTop'
+import { deskObjectName, isTap } from '../objects/interaction'
 import { useRaiseDust } from './Dust'
 import { Window } from './window/Window'
 
@@ -36,12 +37,13 @@ export function Room() {
   // Tapping the bare desk raises a little dust; in a close-up it goes back to the desk.
   const onClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation()
+    if (!isTap(event)) return
     if (look) onExit()
-    else if (event.delta <= 6 && Math.abs(event.point.y) < 0.002) raiseDust(event.point)
+    else if (Math.abs(event.point.y) < 0.002) raiseDust(event.point)
   }
 
   return (
-    <group onClick={onClick}>
+    <group name={deskObjectName('room')} onClick={onClick}>
       <DeskTop />
       <mesh position={[0, -0.76, 0.6]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[6, 4]} />
