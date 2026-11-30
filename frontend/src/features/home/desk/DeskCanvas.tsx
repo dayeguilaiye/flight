@@ -5,20 +5,30 @@ import { Vector3 } from 'three'
 import { useI18n } from '../../../shared/i18n/I18nProvider'
 import { KeyboardControls } from '../components/KeyboardControls'
 import { layoutForAspect, layouts } from '../domain/layout'
+import type { TimeOfDay } from '../domain/timeOfDay'
 import { useTimeOfDay } from '../hooks/useTimeOfDay'
 import { useWebMidi } from '../hooks/useWebMidi'
 import { DeskContext, useDesk, useDeskLayout, type DeskState } from './DeskContext'
 import { HandheldConsole } from './objects/console/HandheldConsole'
-import { CuttingMat, DeskCalendar, Headphones, Lamp, Mug, PaperPlane, Plant, StickerSheet, StickyNote } from './objects/greybox'
+import { DeskCalendar } from './objects/calendar/DeskCalendar'
+import { Headphones } from './objects/headphones/Headphones'
+import { Mug } from './objects/mug/Mug'
+import { StickyNote } from './objects/note/StickyNote'
+import { Plant } from './objects/plant/Plant'
+import { CuttingMat, StickerSheet } from './objects/stationery'
+import { PaperPlane } from './objects/plane/PaperPlane'
+import { Lamp } from './objects/lamp/Lamp'
 import { FocusableObject, Toy } from './objects/interaction'
 import { Instrument } from './objects/keyboard/instrument'
 import { MidiKeyboard } from './objects/keyboard/MidiKeyboard'
 import { Notebook } from './objects/notebook/Notebook'
 import { CameraRig } from './scene/CameraRig'
+import { Dust, useRaiseDust } from './scene/Dust'
 import { Effects } from './scene/Effects'
 import { Lighting } from './scene/Lighting'
 import { Room } from './scene/Room'
 import { DeskSoundContext, useDeskSoundEngine } from './sound'
+import { createDeskStage, DeskStageContext } from './stage'
 import { initialQualityTier, lowerTier, type QualityTier } from './support'
 
 const qualitySettings: Record<QualityTier, { dpr: number | [number, number]; shadowMapSize: number }> = {
@@ -29,20 +39,23 @@ const qualitySettings: Record<QualityTier, { dpr: number | [number, number]; sha
 
 const MONITOR_AFTER_MS = 4000
 
-export type DeskCanvasProps = Omit<DeskState, 'time' | 'quality' | 'keyboardPan'> & {
-  soundOn: boolean
+export type DeskCanvasProps = Omit<DeskState, 'time' | 'quality' | 'keyboardPan' | 'lampOn' | 'blindsDown' | 'onToggleLamp' | 'onToggleBlinds'> & {
   /** Called once the scene, including its textures and fonts, is on screen. */
   onReady: () => void
 }
+
+/** The lamp and the blinds stay as the visitor left them while they look at a work and come back. */
+const remembered: { lamp: { time: TimeOfDay; on: boolean } | null; blindsDown: boolean } = { lamp: null, blindsDown: false }
 
 function DeskObjects({ instrument }: { instrument: Instrument }) {
   const { t } = useI18n()
   const { onOpenStickers } = useDesk()
   const { placements } = useDeskLayout()
+  const raiseDust = useRaiseDust()
 
   return (
     <>
-      <Toy placement={placements.mat}>
+      <Toy onTap={(event) => raiseDust(event.point)} placement={placements.mat}>
         <CuttingMat />
       </Toy>
       <FocusableObject id="notebook" placement={placements.notebook} proxyAt={[-0.07, 0.03, 0]}>
@@ -66,15 +79,11 @@ function DeskObjects({ instrument }: { instrument: Instrument }) {
       <Toy placement={placements.calendar}>
         <DeskCalendar />
       </Toy>
-      <Toy placement={placements.plane}>
-        <PaperPlane />
-      </Toy>
+      <PaperPlane />
       <Toy placement={placements.headphones}>
         <Headphones />
       </Toy>
-      <Toy placement={placements.note}>
-        <StickyNote />
-      </Toy>
+      <StickyNote />
       <Toy action={{ label: t('home.desk.stickers'), onActivate: onOpenStickers }} placement={placements.stickerSheet}>
         <StickerSheet />
       </Toy>
@@ -94,9 +103,24 @@ const subscribeResize = (onChange: () => void) => {
 /** The same choice the scene makes from its canvas, for the DOM controls beside it. */
 const useLayoutId = () => useSyncExternalStore(subscribeResize, () => layoutForAspect(window.innerWidth / window.innerHeight))
 
-export default function DeskCanvas({ onReady, soundOn, ...handlers }: DeskCanvasProps) {
+export default function DeskCanvas({ onReady, ...handlers }: DeskCanvasProps) {
   const { t } = useI18n()
   const time = useTimeOfDay()
+  const { soundOn } = handlers
+  const stage = useMemo(createDeskStage, [])
+  const [lampChoice, setLampChoice] = useState(remembered.lamp)
+  const [blindsDown, setBlindsDown] = useState(remembered.blindsDown)
+  // A choice only holds for the time of day it was made in: when night falls, the lamp comes on.
+  const lampOn = lampChoice?.time === time ? lampChoice.on : time === 'night'
+  const toggleLamp = useCallback(() => {
+    const choice = { time, on: !lampOn }
+    remembered.lamp = choice
+    setLampChoice(choice)
+  }, [lampOn, time])
+  const toggleBlinds = useCallback(() => {
+    remembered.blindsDown = !remembered.blindsDown
+    setBlindsDown(remembered.blindsDown)
+  }, [])
   const [tier, setTier] = useState(initialQualityTier)
   const [monitoring, setMonitoring] = useState(false)
   const focusPoint = useMemo(() => new Vector3(), [])
@@ -111,7 +135,7 @@ export default function DeskCanvas({ onReady, soundOn, ...handlers }: DeskCanvas
   const layoutId = useLayoutId()
   const panRange = layouts[layoutId].keyboardPan
   const [keyboardPan, setKeyboardPan] = useState(layouts.portrait.keyboardPan?.initial ?? 0)
-  const desk: DeskState = { ...handlers, time, quality: tier, keyboardPan }
+  const desk: DeskState = { ...handlers, time, quality: tier, keyboardPan, lampOn, blindsDown, onToggleLamp: toggleLamp, onToggleBlinds: toggleBlinds }
 
   // A newly connected MIDI keyboard says hello on the OLED.
   const announced = useRef(0)
@@ -148,6 +172,7 @@ export default function DeskCanvas({ onReady, soundOn, ...handlers }: DeskCanvas
         style={{ touchAction: 'none' }}
       >
         <DeskContext.Provider value={desk}>
+          <DeskStageContext.Provider value={stage}>
           <DeskSoundContext.Provider value={sound}>
             {/* Quality only ever steps down: stepping back up makes struggling devices oscillate. */}
             {monitoring ? <PerformanceMonitor onDecline={() => setTier((current) => lowerTier(current))} /> : null}
@@ -155,11 +180,13 @@ export default function DeskCanvas({ onReady, soundOn, ...handlers }: DeskCanvas
             <Lighting shadowMapSize={settings.shadowMapSize} />
             <Suspense fallback={null}>
               <Room />
+              <Dust />
               <DeskObjects instrument={instrument} />
               <SceneReady onReady={handleReady} />
             </Suspense>
             <Effects focusPoint={focusPoint} tier={tier} />
           </DeskSoundContext.Provider>
+          </DeskStageContext.Provider>
         </DeskContext.Provider>
       </Canvas>
       {handlers.look === 'keyboard' && !handlers.leaving ? (

@@ -24,9 +24,10 @@ export function Effects({ tier, focusPoint }: { tier: QualityTier; focusPoint: V
   if (tier === 'high' || (tier === 'medium' && closeUp)) effects.push(<FocusedDepthOfField closeUp={closeUp} focusPoint={focusPoint} key="dof" />)
   // Only real light sources glow (the bulb, the OLED, lit pads); lamp-lit paper stays crisp.
   if (tier !== 'low') effects.push(<Bloom intensity={0.45} key="bloom" luminanceSmoothing={0.15} luminanceThreshold={1.15} mipmapBlur />)
-  effects.push(<Vignette darkness={0.42} key="vignette" offset={0.28} />)
-  if (tier === 'high') effects.push(<Noise blendFunction={BlendFunction.SOFT_LIGHT} key="grain" opacity={0.35} />)
   effects.push(<ToneMapping key="tone" mode={ToneMappingMode.NEUTRAL} />)
+  // After tone mapping: a soft-light blend over HDR highlights goes negative and speckles them cyan.
+  effects.push(<Vignette darkness={0.42} key="vignette" offset={0.28} />)
+  if (tier === 'high') effects.push(<Noise blendFunction={BlendFunction.SOFT_LIGHT} key="grain" opacity={0.24} />)
 
   return <EffectComposer multisampling={tier === 'high' ? 4 : 0}>{effects}</EffectComposer>
 }

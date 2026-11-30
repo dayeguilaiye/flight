@@ -1,4 +1,5 @@
 import { createDeskRoomImpulse } from './deskReverb'
+import { playFoley, type Foley } from './foley'
 
 export type DeskVoice = 'piano' | 'electricPiano' | 'chip'
 
@@ -35,6 +36,8 @@ export type DeskSynth = {
   setMuted(muted: boolean): void
   keyClick(): void
   pageTurn(duration: number, speed: number): void
+  /** A short sound for a desk toy. */
+  foley(kind: Foley): void
   dispose(): void
 }
 
@@ -596,6 +599,17 @@ export function createDeskSynth(
       flapEnvelope.gain.linearRampToValueAtTime(0, end)
       flap.connect(flapFilter).connect(flapEnvelope).connect(output)
       sound.start(flap, now, end)
+    },
+    foley(kind) {
+      if (disposed) return
+      const sound = createSound()
+      playFoley(kind, {
+        context,
+        output: getBus().input,
+        own: (node) => sound.own(node),
+        start: (source, at, until) => sound.start(source, at, until),
+        noise: () => noiseSource(sound),
+      })
     },
     dispose() {
       if (disposed) return

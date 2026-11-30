@@ -128,11 +128,14 @@ export function FocusableObject({ id, placement, proxyAt, children }: FocusableO
 type ToyProps = {
   placement: Placement
   children: ReactNode
-  /** Toys without behavior yet only take part in "tap outside to leave a close-up". */
+  /** A labelled action for the pointer and the keyboard alike. */
   action?: { label: string; onActivate: () => void }
+  /** Otherwise, what a tap does on the desk overview. */
+  onTap?: (event: ThreeEvent<MouseEvent>) => void
 }
 
-export function Toy({ placement, children, action }: ToyProps) {
+/** Places a desk object; in a close-up, tapping it goes back to the desk. */
+export function Toy({ placement, children, action, onTap }: ToyProps) {
   const { look, leaving, onExit } = useDesk()
   const [hovered, setHovered] = useState(false)
   const group = usePlacement(placement, 0)
@@ -143,7 +146,9 @@ export function Toy({ placement, children, action }: ToyProps) {
       onClick={(event) => {
         event.stopPropagation()
         if (look) onExit()
-        else action?.onActivate()
+        else if (action) action.onActivate()
+        // The end of a drag elsewhere (a flicked plane, a carried note) is not a tap.
+        else if (event.delta <= 6) onTap?.(event)
       }}
       onPointerOut={() => setHovered(false)}
       onPointerOver={(event) => {

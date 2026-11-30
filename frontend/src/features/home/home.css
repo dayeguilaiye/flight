@@ -100,3 +100,13 @@
     display: none;
   }
 }
+
+/* Grabbable desk toys (the lamp's shade, the sticky note, the paper plane). */
+body.desk-grab canvas {
+  cursor: grab;
+}
+
+body.desk-grabbing,
+body.desk-grabbing canvas {
+  cursor: grabbing;
+}

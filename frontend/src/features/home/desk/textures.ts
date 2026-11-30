@@ -94,3 +94,48 @@ export function createLeatherTexture(): CanvasTexture {
   texture.repeat.set(2, 1.4)
   return texture
 }
+
+/** Seamless soft noise (four octaves of smoothed value noise) in the red channel, for steam and dust. */
+export function createNoiseTexture(size = 128): CanvasTexture {
+  const texture = canvasTexture(size, size, (context) => {
+    let seed = 11
+    const random = () => {
+      seed = (seed * 16807) % 2147483647
+      return seed / 2147483647
+    }
+    const field = new Float32Array(size * size)
+    let weight = 1
+    let total = 0
+    for (let cells = 4; cells <= 32; cells *= 2) {
+      const grid = Array.from({ length: cells * cells }, random)
+      const at = (x: number, y: number) => grid[((y + cells) % cells) * cells + ((x + cells) % cells)]
+      for (let y = 0; y < size; y += 1) {
+        for (let x = 0; x < size; x += 1) {
+          const gx = (x / size) * cells
+          const gy = (y / size) * cells
+          const x0 = Math.floor(gx)
+          const y0 = Math.floor(gy)
+          const fx = gx - x0
+          const fy = gy - y0
+          const sx = fx * fx * (3 - 2 * fx)
+          const sy = fy * fy * (3 - 2 * fy)
+          const top = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * sx
+          const bottom = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * sx
+          field[y * size + x] += (top + (bottom - top) * sy) * weight
+        }
+      }
+      total += weight
+      weight *= 0.5
+    }
+    const image = context.createImageData(size, size)
+    for (let index = 0; index < field.length; index += 1) {
+      const value = Math.round((field[index] / total) * 255)
+      image.data.set([value, value, value, 255], index * 4)
+    }
+    context.putImageData(image, 0, 0)
+  })
+  texture.colorSpace = NoColorSpace
+  texture.wrapS = RepeatWrapping
+  texture.wrapT = RepeatWrapping
+  return texture
+}

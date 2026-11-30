@@ -13,6 +13,6 @@ Make every remaining object react and let the desk breathe with time. Parent: `1
 
 ## Acceptance Criteria
 
-- [ ] Every object on the desk reacts to touch and mouse.
-- [ ] Night visits show the lamp-lit scene.
-- [ ] Paper plane flight tests pass.
+- [x] Every object on the desk reacts to touch and mouse.
+- [x] Night visits show the lamp-lit scene.
+- [x] Paper plane flight tests pass.
