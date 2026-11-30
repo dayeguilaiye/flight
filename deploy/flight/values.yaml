@@ -1,7 +1,6 @@
 hostName: www.hitnrun.cn
 image:
-  # Published to GHCR as well; the server pulls from Tencent CCR because it cannot reach GHCR.
-  repository: ccr.ccs.tencentyun.com/dayeguilaiye/flight
+  repository: hkccr.ccs.tencentyun.com/dayeguilaiye/flight
   # Every release selects an immutable digest or a unique bootstrap tag.
   digest: ""
   tag: ""
