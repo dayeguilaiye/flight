@@ -42,6 +42,8 @@ import {
   START,
 } from './consoleGeometry'
 import { createLcdMaterial } from './lcdMaterial'
+import { DeskMaterial } from '../../materials/DeskMaterial'
+import { DiveTarget } from '../../departure/diveTarget'
 
 const SCREEN = [128, 96] as const
 /** On the desk the screen idles at a lower frame rate and a dimmer backlight. */
@@ -435,12 +437,13 @@ export function HandheldConsole() {
       {/* Above and to the left, so the glass does not mirror it. Always present: a changing light count recompiles shaders. */}
       <pointLight color="#ffdcb4" decay={2} distance={0.6} intensity={0} position={[-0.08, 0.17, -0.15]} ref={fill} />
       <mesh castShadow geometry={body} receiveShadow>
-        <meshStandardMaterial color={palette.cream} roughness={0.46} />
+        <DeskMaterial surface="plastic" color={palette.cream} roughness={0.46} />
       </mesh>
 
       <mesh geometry={glass} position={[0, FACE_Y - 0.0004, GLASS.z]} raycast={noRaycast} receiveShadow>
-        <meshStandardMaterial color="#1c1c1a" roughness={0.14} />
+        <DeskMaterial surface="gloss" color="#1c1c1a" roughness={0.14} />
       </mesh>
+      <DiveTarget position={[0, FACE_Y + 0.0009, LCD.z]} size={[LCD.width, LCD.length]} work={workOnObject('console').id} />
       <mesh material={screen.material} onPointerDown={onPress('a', false)} position={[0, FACE_Y + 0.0009, LCD.z]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[LCD.width, LCD.length]} />
       </mesh>
@@ -460,7 +463,7 @@ export function HandheldConsole() {
             {/* The gap around the cap. */}
             <mesh position={[0, FACE_Y + 0.0002, 0]} raycast={noRaycast} rotation={[-Math.PI / 2, 0, 0]}>
               <ringGeometry args={[radius + 0.0002, radius + 0.0011, 40]} />
-              <meshStandardMaterial color="#26231f" roughness={0.9} />
+              <DeskMaterial surface="plastic" color="#26231f" roughness={0.9} />
             </mesh>
             <group
               onPointerDown={onPress(button, true)}
@@ -469,7 +472,7 @@ export function HandheldConsole() {
               }}
             >
               <mesh castShadow geometry={capGeometry[button]} position={[0, capTop, 0]}>
-                <meshStandardMaterial color={button === 'a' ? palette.terracotta : palette.charcoal} roughness={button === 'a' ? 0.42 : 0.38} />
+                <DeskMaterial surface="gloss" color={button === 'a' ? palette.terracotta : palette.charcoal} roughness={button === 'a' ? 0.42 : 0.38} />
               </mesh>
               <mesh position={[0, capTop + 0.00346, 0]} raycast={noRaycast} rotation={[-Math.PI / 2, 0, 0]}>
                 <planeGeometry args={[radius * 1.1, radius * 1.1]} />
@@ -493,18 +496,18 @@ export function HandheldConsole() {
         }}
       >
         <RoundedBox args={[START.width, 0.003, START.length]} castShadow position={[0, FACE_Y + 0.0003, 0]} radius={0.0014} smoothness={3}>
-          <meshStandardMaterial color={palette.creamDeep} roughness={0.55} />
+          <DeskMaterial surface="plastic" color={palette.creamDeep} roughness={0.55} />
         </RoundedBox>
       </group>
 
       <group position={[0, CARTRIDGE_FACE_Y - CARTRIDGE.thickness, CARTRIDGE_TOP + (CARTRIDGE.out + CARTRIDGE.inside) / 2]}>
         <RoundedBox args={[CARTRIDGE.width, CARTRIDGE.thickness, CARTRIDGE.out + CARTRIDGE.inside]} castShadow position={[0, CARTRIDGE.thickness / 2, 0]} radius={0.0024} receiveShadow smoothness={3}>
-          <meshStandardMaterial color={palette.cartridge} roughness={0.58} />
+          <DeskMaterial surface="plastic" color={palette.cartridge} roughness={0.58} />
         </RoundedBox>
         {[-0.0045, -0.0015, 0.0015].map((offset) => (
           <mesh key={offset} position={[0, CARTRIDGE.thickness + 0.0002, -(CARTRIDGE.out + CARTRIDGE.inside) / 2 + 0.006 + offset]} raycast={noRaycast}>
             <boxGeometry args={[CARTRIDGE.width - 0.012, 0.0005, 0.0009]} />
-            <meshStandardMaterial color="#4c4a45" roughness={0.6} />
+            <DeskMaterial surface="plastic" color="#4c4a45" roughness={0.6} />
           </mesh>
         ))}
       </group>

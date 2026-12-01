@@ -6,6 +6,7 @@ import { DeskTop } from './DeskTop'
 import { deskObjectName, isTap } from '../objects/interaction'
 import { useRaiseDust } from './Dust'
 import { Window } from './window/Window'
+import { DeskMaterial } from '../materials/DeskMaterial'
 
 type WallPiece = { position: [number, number, number]; size: [number, number, number] }
 
@@ -47,12 +48,12 @@ export function Room() {
       <DeskTop />
       <mesh position={[0, -0.76, 0.6]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[6, 4]} />
-        <meshStandardMaterial color={palette.floor} roughness={0.8} />
+        <DeskMaterial surface="wood" color={palette.floor} roughness={0.8} />
       </mesh>
       {backWall.map((wall) => (
         <mesh castShadow key={wall.position.join()} position={wall.position} receiveShadow>
           <boxGeometry args={wall.size} />
-          <meshStandardMaterial color={palette.wall} roughness={0.95} />
+          <DeskMaterial surface="plaster" color={palette.wall} roughness={0.95} />
         </mesh>
       ))}
       <Window />

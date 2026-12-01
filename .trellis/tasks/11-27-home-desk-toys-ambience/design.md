@@ -78,4 +78,4 @@ Turning sound on (the corner button or the headphones) wakes the audio in the so
 
 ## Fixed along the way
 
-- **Cyan speckles in bright highlights.** The film grain was a soft-light blend applied before tone mapping. Over HDR values it goes negative and speckled bright paper cyan; the notebook under the lamp showed it. Grain and vignette now come after tone mapping, at a lower opacity.
+- **Cyan speckles in bright highlights.** The film grain was a soft-light blend applied before tone mapping. Over HDR values it goes negative and speckled bright paper cyan; the notebook under the lamp showed it. Grain and vignette now come after tone mapping, at a lower opacity. (The grain was removed altogether on 2026-12-01; see the foundation design's quality tiers.)

@@ -9,6 +9,7 @@ import { useDeskSound } from '../../sound'
 import { A11yProxy, isTap, useHoverCursor } from '../interaction'
 import { createPaperMaterial } from '../paperBend'
 import { drawCalendarPage, PAGE, type CalendarPage } from './calendarArt'
+import { DeskMaterial } from '../../materials/DeskMaterial'
 
 /** The pages hang from rings at the top of an A-frame stand. */
 const HINGE_Y = 0.092
@@ -122,18 +123,18 @@ export function DeskCalendar() {
       <group position={[0, HINGE_Y, 0]} rotation={[TILT, 0, 0]}>
         <mesh castShadow position={[0, -BOARD.length / 2, -BOARD.thickness / 2]} receiveShadow>
           <boxGeometry args={[BOARD.width, BOARD.length, BOARD.thickness]} />
-          <meshStandardMaterial color={STAND} roughness={0.85} />
+          <DeskMaterial surface="paper" color={STAND} roughness={0.85} />
         </mesh>
       </group>
       {/* The front board, the stack of pages on it, and the page turning over. */}
       <group position={[0, HINGE_Y, 0]} rotation={[-TILT, 0, 0]}>
         <mesh castShadow position={[0, -BOARD.length / 2, -BOARD.thickness / 2]} receiveShadow>
           <boxGeometry args={[BOARD.width, BOARD.length, BOARD.thickness]} />
-          <meshStandardMaterial color={STAND} roughness={0.85} />
+          <DeskMaterial surface="paper" color={STAND} roughness={0.85} />
         </mesh>
         <mesh castShadow position={[0, -0.004 - (PAGE.height - 0.002) / 2, 0.0016]} receiveShadow>
           <boxGeometry args={[PAGE.width - 0.001, PAGE.height - 0.002, 0.0032]} />
-          <meshStandardMaterial color={palette.pageEdge} roughness={0.9} />
+          <DeskMaterial surface="paper" color={palette.pageEdge} roughness={0.9} />
         </mesh>
         <mesh geometry={pageGeometry} material={current.material} position={[0, -0.003, 0.0033]} receiveShadow />
         <group position={[0, -0.003, 0.0034]} ref={flipper} visible={false}>
@@ -144,7 +145,7 @@ export function DeskCalendar() {
       {Array.from({ length: 6 }, (_, ring) => (
         <mesh key={ring} position={[-0.045 + ring * 0.018, HINGE_Y, 0]} rotation={[0, Math.PI / 2, 0]}>
           <torusGeometry args={[0.0055, 0.0011, 8, 20]} />
-          <meshStandardMaterial color={palette.charcoal} metalness={0.5} roughness={0.35} />
+          <DeskMaterial surface="metal" color={palette.charcoal} metalness={0.5} roughness={0.35} />
         </mesh>
       ))}
       <A11yProxy label={t('home.desk.calendar.flip', { page: pages[index].label })} onActivate={turnPage} position={[0, 0.05, 0.02]} tabbable={look === null && leaving === null} />

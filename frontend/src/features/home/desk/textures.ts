@@ -68,33 +68,6 @@ export function createPageEdgeTexture(): CanvasTexture {
   return texture
 }
 
-/** Pebbled leather grain for the notebook cover, used as a bump map. */
-export function createLeatherTexture(): CanvasTexture {
-  const grain = document.createElement('canvas')
-  grain.width = 96
-  grain.height = 96
-  const grainContext = grain.getContext('2d')
-  if (!grainContext) throw new Error('2D canvas is unavailable')
-  const image = grainContext.createImageData(96, 96)
-  let seed = 7
-  for (let index = 0; index < 96 * 96; index += 1) {
-    seed = (seed * 16807) % 2147483647
-    const value = 96 + (seed % 64)
-    image.data.set([value, value, value, 255], index * 4)
-  }
-  grainContext.putImageData(image, 0, 0)
-  // Upscaling with smoothing turns single-pixel noise into soft pebbles.
-  const texture = canvasTexture(384, 384, (context) => {
-    context.imageSmoothingQuality = 'high'
-    context.drawImage(grain, 0, 0, 384, 384)
-  })
-  texture.colorSpace = NoColorSpace
-  texture.wrapS = RepeatWrapping
-  texture.wrapT = RepeatWrapping
-  texture.repeat.set(2, 1.4)
-  return texture
-}
-
 /** Seamless soft noise (four octaves of smoothed value noise) in the red channel, for steam and dust. */
 export function createNoiseTexture(size = 128): CanvasTexture {
   const texture = canvasTexture(size, size, (context) => {

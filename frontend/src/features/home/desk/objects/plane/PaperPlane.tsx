@@ -11,6 +11,7 @@ import { useDesk, useDeskLayout } from '../../DeskContext'
 import { useDeskSound } from '../../sound'
 import { useDeskStage } from '../../stage'
 import { A11yProxy, deskObjectName, useHoverCursor } from '../interaction'
+import { DeskMaterial } from '../../materials/DeskMaterial'
 
 /** A folded dart, nose along +x, resting on its keel and wing tips. */
 function createPlaneGeometry() {
@@ -178,7 +179,7 @@ export function PaperPlane() {
         }}
         receiveShadow
       >
-        <meshStandardMaterial color="#fbf9f4" flatShading roughness={0.82} side={DoubleSide} />
+        <DeskMaterial surface="paper" color="#fbf9f4" flatShading roughness={0.82} side={DoubleSide} />
       </mesh>
       {/* Stays enabled in flight (a disabled button would drop the focus); a throw then waits for the landing. */}
       <A11yProxy label={t('home.desk.plane.throw')} onActivate={throwToNext} position={[0, 0.02, 0]} tabbable={look === null && leaving === null} />

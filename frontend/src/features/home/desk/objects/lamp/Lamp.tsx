@@ -7,7 +7,9 @@ import { useDesk } from '../../DeskContext'
 import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
 import { useDeskStage } from '../../stage'
+import { spotPenumbra } from '../../scene/softShadows'
 import { A11yProxy, isTap, useHoverCursor } from '../interaction'
+import { DeskMaterial } from '../../materials/DeskMaterial'
 
 /**
  * An architect's lamp. The arm works in its own vertical plane, reaching along
@@ -23,7 +25,12 @@ const TILT = { initial: 0.42, min: 0.05, max: 1.15 }
 /** The shade's opening sits this far below the wrist, along its axis. */
 const SHADE_DROP = 0.034
 /** Next to daylight a desk lamp is only a warm pool; at night it carries the room. */
-const LIGHT = { intensity: { day: 0.28, dusk: 0.45, night: 0.62 }, angle: 0.74 }
+const LIGHT = { intensity: { day: 0.28, dusk: 0.45, night: 0.75 }, angle: 0.74 }
+
+/** The shadow camera starts 10 cm from the bulb and ends at the light's reach. */
+const SHADOW = { near: 0.1, far: 2.4 }
+/** Soft shadows from a bulb this wide. */
+const SHADOW_PENUMBRA = spotPenumbra(0.034, SHADOW.near, SHADOW.far, LIGHT.angle)
 
 /** Where the visitor left the lamp pointing, for the rest of the visit. */
 const aim = { swivel: 0, tilt: TILT.initial }
@@ -67,7 +74,7 @@ function Rods({ from, to }: { from: Vec3; to: Vec3 }) {
       {[-ROD_GAP, ROD_GAP].map((z) => (
         <mesh castShadow key={z} position={[0, 0, z]}>
           <cylinderGeometry args={[0.0034, 0.0034, length, 12]} />
-          <meshStandardMaterial color={palette.charcoal} metalness={0.3} roughness={0.38} />
+          <DeskMaterial surface="paint" color={palette.charcoal} metalness={0.3} roughness={0.38} />
         </mesh>
       ))}
     </group>
@@ -78,7 +85,7 @@ function Joint({ at, radius = 0.0105 }: { at: Vec3; radius?: number }) {
   return (
     <mesh castShadow position={at} rotation={[Math.PI / 2, 0, 0]}>
       <cylinderGeometry args={[radius, radius, ROD_GAP * 2 + 0.008, 24]} />
-      <meshStandardMaterial color={palette.terracotta} roughness={0.5} />
+      <DeskMaterial surface="plastic" color={palette.terracotta} roughness={0.5} />
     </mesh>
   )
 }
@@ -197,8 +204,9 @@ export function Lamp() {
     power.current = MathUtils.damp(power.current, LIGHT.intensity[time], 1.1, delta)
     if (spot.current) {
       spot.current.intensity = power.current * brightness
-      // Dark, its shadow map needn't be drawn every frame.
+      // Dark, its shadow map needn't be drawn every frame, nor looked up.
       spot.current.shadow.autoUpdate = brightness > 0.001
+      spot.current.shadow.intensity = brightness > 0.001 ? 1 : 0
     }
     if (bulb.current) bulb.current.emissiveIntensity = 7 * brightness
     if (lining.current) lining.current.emissiveIntensity = 0.5 * brightness
@@ -224,17 +232,17 @@ export function Lamp() {
       ref={root}
     >
       <mesh castShadow geometry={base} receiveShadow>
-        <meshStandardMaterial color={palette.charcoal} metalness={0.25} roughness={0.36} />
+        <DeskMaterial surface="paint" color={palette.charcoal} metalness={0.25} roughness={0.36} />
       </mesh>
       {/* The push switch at the front of the base. */}
       <mesh castShadow position={[0.012, 0.026, 0.043]}>
         <cylinderGeometry args={[0.0085, 0.0085, 0.006, 24]} />
-        <meshStandardMaterial color={palette.terracotta} roughness={0.45} />
+        <DeskMaterial surface="plastic" color={palette.terracotta} roughness={0.45} />
       </mesh>
       <group ref={arm}>
         <mesh castShadow position={[0, 0.03, 0]}>
           <cylinderGeometry args={[0.012, 0.016, 0.014, 24]} />
-          <meshStandardMaterial color={palette.charcoal} metalness={0.3} roughness={0.4} />
+          <DeskMaterial surface="paint" color={palette.charcoal} metalness={0.3} roughness={0.4} />
         </mesh>
         <Rods from={SHOULDER} to={ELBOW} />
         <Rods from={ELBOW} to={WRIST} />
@@ -250,13 +258,13 @@ export function Lamp() {
           >
             <mesh castShadow position={[0, 0.034, 0]}>
               <cylinderGeometry args={[0.006, 0.008, 0.012, 16]} />
-              <meshStandardMaterial color={palette.charcoal} metalness={0.3} roughness={0.4} />
+              <DeskMaterial surface="paint" color={palette.charcoal} metalness={0.3} roughness={0.4} />
             </mesh>
             <mesh castShadow geometry={shade}>
-              <meshStandardMaterial color={palette.charcoal} metalness={0.25} roughness={0.34} />
+              <DeskMaterial surface="paint" color={palette.charcoal} metalness={0.25} roughness={0.34} />
             </mesh>
             <mesh geometry={shade}>
-              <meshStandardMaterial color="#efe4d1" emissive="#ffcf94" emissiveIntensity={0} ref={lining} roughness={0.7} side={BackSide} />
+              <DeskMaterial surface="paint" color="#efe4d1" emissive="#ffcf94" emissiveIntensity={0} ref={lining} roughness={0.7} side={BackSide} />
             </mesh>
             <mesh position={[0, -0.006, 0]}>
               <sphereGeometry args={[0.017, 24, 16]} />
@@ -267,7 +275,7 @@ export function Lamp() {
               castShadow
               color="#ffd6a0"
               decay={2}
-              distance={2.4}
+              distance={SHADOW.far}
               intensity={0}
               penumbra={0.9}
               position={[0, -0.03, 0]}
@@ -275,8 +283,9 @@ export function Lamp() {
               shadow-bias={-0.0004}
               // The bulb is only about 30 cm above the desk: three's default near plane (0.5 m) would clip everything it
               // lights out of its shadows. 10 cm still leaves out the lamp's own rods and shade, which would shade its pool.
-              shadow-camera-near={0.1}
+              shadow-camera-near={SHADOW.near}
               shadow-mapSize={[1024, 1024]}
+              shadow-radius={SHADOW_PENUMBRA}
               target={target}
             />
             <primitive object={target} position={[0, -1, 0]} />

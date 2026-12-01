@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
-import { MathUtils, Mesh, SRGBColorSpace, type Texture } from 'three'
+import { MathUtils, Mesh, Quaternion, SRGBColorSpace, Vector3, type Group, type Texture } from 'three'
 import { useI18n } from '../../../../shared/i18n/I18nProvider'
 import type { Work } from '../../content/works'
+import { DEPARTURE_PHASES, easeInOut, easeOut, phase } from '../../domain/departure'
 import type { Vec3 } from '../../domain/framing'
 import { useDesk } from '../DeskContext'
 import { useDeskStage } from '../stage'
@@ -48,10 +49,18 @@ type Sticker3DProps = {
 
 const noRaycast = () => {}
 
+/**
+ * Where the flight ends, in the camera's space: past the top right of the frame,
+ * a hand's width in front of the lens. As a share of the half-frame at that depth.
+ */
+const FLIGHT_END = { right: 1.35, up: 0.9, depth: 0.16 }
+/** A quarter turn while it flies, so it tumbles a little. */
+const FLIGHT_SPIN = 0.7
+
 /** The one control that leaves the desk: hover lifts its edge, a press peels it off. */
 export function Sticker3D({ work, position, spin = 0, hidden = false }: Sticker3DProps) {
   const { t } = useI18n()
-  const { look, leaving, reducedMotion, onLeave } = useDesk()
+  const { look, leaving, leaveDuration, reducedMotion, onLeave } = useDesk()
   const stage = useDeskStage()
   const texture = useStickerTexture(stickerUrlFor(work))
   const geometry = useMemo(createStickerGeometry, [])
@@ -74,7 +83,40 @@ export function Sticker3D({ work, position, spin = 0, hidden = false }: Sticker3
     [geometry, material],
   )
 
-  useFrame(({ clock }, delta) => {
+  const holder = useRef<Group>(null)
+  const flyer = useRef<Group>(null)
+  /** When this sticker was peeled off to leave, in clock seconds. */
+  const flight = useRef<number | null>(null)
+  const scratch = useMemo(() => ({ goal: new Vector3(), holder: new Quaternion(), face: new Quaternion(), turn: new Quaternion(), axis: new Vector3(0, 0, 1) }), [])
+
+  useFrame(({ clock, camera }, delta) => {
+    const sticker = flyer.current
+    if (peeling && !reducedMotion && sticker && holder.current) {
+      // Peeled off, it flies at the viewer and out past the top right of the frame.
+      flight.current ??= clock.elapsedTime
+      const progress = (clock.elapsedTime - flight.current) / leaveDuration
+      const peel = easeOut(phase(progress, DEPARTURE_PHASES.peel))
+      const fly = easeInOut(phase(progress, DEPARTURE_PHASES.flight))
+      uniforms.peel.value = 0.92 * peel - 0.4 * fly
+      const halfHeight = FLIGHT_END.depth * Math.tan(MathUtils.degToRad((camera as { fov?: number }).fov ?? 30) / 2)
+      const halfWidth = halfHeight * (camera as { aspect?: number }).aspect!
+      const goal = camera.localToWorld(scratch.goal.set(FLIGHT_END.right * halfWidth, FLIGHT_END.up * halfHeight, -FLIGHT_END.depth))
+      sticker.position.copy(holder.current.worldToLocal(goal)).multiplyScalar(fly)
+      // Turning to face the viewer: the camera's own orientation, seen from the sticker's holder.
+      holder.current.getWorldQuaternion(scratch.holder)
+      scratch.face.copy(scratch.holder).invert().multiply(camera.quaternion).multiply(scratch.turn.setFromAxisAngle(scratch.axis, FLIGHT_SPIN * fly))
+      sticker.quaternion.identity().slerp(scratch.face, fly)
+      sticker.visible = progress < DEPARTURE_PHASES.flight[1]
+      return
+    }
+    if (flight.current !== null && sticker) {
+      // A cancelled departure: back on its object.
+      flight.current = null
+      sticker.position.set(0, 0, 0)
+      sticker.quaternion.identity()
+      sticker.visible = true
+    }
+
     // Something pointed here (the paper plane landing): the edge waves and two bright sweeps cross it.
     const shimmer = clock.elapsedTime - (stage.shimmer[work.id] ?? -Infinity)
     const shimmering = shimmer >= 0 && shimmer < SHIMMER_SECONDS
@@ -90,7 +132,8 @@ export function Sticker3D({ work, position, spin = 0, hidden = false }: Sticker3
   const leave = () => onLeave(work)
 
   return (
-    <group position={position} rotation={[-Math.PI / 2, 0, spin]} visible={!hidden}>
+    <group position={position} ref={holder} rotation={[-Math.PI / 2, 0, spin]} visible={!hidden}>
+      <group ref={flyer}>
       <mesh
         geometry={geometry}
         material={material}
@@ -103,6 +146,7 @@ export function Sticker3D({ work, position, spin = 0, hidden = false }: Sticker3
         raycast={hidden ? noRaycast : Mesh.prototype.raycast}
         scale={STICKER_SIZE}
       />
+      </group>
       <A11yProxy
         label={t('home.desk.enter', { name: t(work.titleKey) })}
         onActivate={leave}

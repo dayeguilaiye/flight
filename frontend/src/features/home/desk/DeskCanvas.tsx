@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
-import { Vector3 } from 'three'
+import { HalfFloatType, Vector3, WebGLRenderTarget } from 'three'
 import { useI18n } from '../../../shared/i18n/I18nProvider'
 import { KeyboardControls } from '../components/KeyboardControls'
 import { layoutForAspect, layouts } from '../domain/layout'
@@ -22,24 +22,39 @@ import { FocusableObject, Toy } from './objects/interaction'
 import { Instrument } from './objects/keyboard/instrument'
 import { MidiKeyboard } from './objects/keyboard/MidiKeyboard'
 import { Notebook } from './objects/notebook/Notebook'
+import { SurfaceDetail } from './materials/DeskMaterial'
 import { CameraRig } from './scene/CameraRig'
 import { Dust, useRaiseDust } from './scene/Dust'
 import { Effects } from './scene/Effects'
 import { Lighting } from './scene/Lighting'
 import { Room } from './scene/Room'
+import { RoomProbe } from './scene/RoomProbe'
+import { installSoftShadows } from './scene/softShadows'
 import { DeskSoundContext, useDeskSoundEngine } from './sound'
 import { createDeskStage, DeskStageContext } from './stage'
-import { initialQualityTier, lowerTier, type QualityTier } from './support'
+import { FrameTicker, useIdle } from './idle'
+import { canvasPixelRatio, initialQualityTier, lowerTier, type QualityTier } from './support'
 
-const qualitySettings: Record<QualityTier, { dpr: number | [number, number]; shadowMapSize: number }> = {
-  high: { dpr: [1, 2], shadowMapSize: 2048 },
-  medium: { dpr: [1, 1.75], shadowMapSize: 1024 },
-  low: { dpr: 1, shadowMapSize: 512 },
+// Soft shadows replace three's basic shadow lookup; it has to happen before anything compiles.
+installSoftShadows()
+
+const qualitySettings: Record<QualityTier, { maxDpr: number; shadowMapSize: number }> = {
+  high: { maxDpr: 2, shadowMapSize: 2048 },
+  medium: { maxDpr: 1.75, shadowMapSize: 1024 },
+  low: { maxDpr: 1, shadowMapSize: 512 },
 }
 
 const MONITOR_AFTER_MS = 4000
+/** After this long without input the desk draws at `IDLE_FPS`: it still breathes, at half the power. */
+const IDLE_AFTER_MS = 20000
+const IDLE_FPS = 30
+/**
+ * Step down only below 40 fps, whatever the screen's refresh rate. drei's default holds a
+ * 120 Hz screen to 60 fps, which dropped an M3 Pro to the medium tier a few seconds in.
+ */
+const monitorBounds = (): [number, number] => [40, Infinity]
 
-export type DeskCanvasProps = Omit<DeskState, 'time' | 'quality' | 'keyboardPan' | 'lampOn' | 'blindsDown' | 'onToggleLamp' | 'onToggleBlinds'> & {
+export type DeskCanvasProps = Omit<DeskState, 'time' | 'quality' | 'keyboardPan' | 'lampOn' | 'blindsDown' | 'ready' | 'onToggleLamp' | 'onToggleBlinds'> & {
   /** Called once the scene, including its textures and fonts, is on screen. */
   onReady: () => void
 }
@@ -91,8 +106,33 @@ function DeskObjects({ instrument }: { instrument: Instrument }) {
   )
 }
 
+/**
+ * Lifts the loading veil once the desk is ready to move: every material compiled
+ * (in parallel where the browser can), then two frames for the effect passes,
+ * which compile when first drawn. Without this the first seconds stutter.
+ *
+ * Programs depend on where they draw and on the environment map, so the compile
+ * happens with a linear half-float target bound, like the effect composer's, and
+ * after the room probe has put its environment in place.
+ */
 function SceneReady({ onReady }: { onReady: () => void }) {
-  useEffect(() => onReady(), [onReady])
+  const { gl, scene, camera } = useThree()
+  useEffect(() => {
+    let cancelled = false
+    const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType })
+    const previous = gl.getRenderTarget()
+    gl.setRenderTarget(target)
+    const compiling = gl.compileAsync(scene, camera)
+    gl.setRenderTarget(previous)
+    const ready = () => {
+      target.dispose()
+      requestAnimationFrame(() => requestAnimationFrame(() => cancelled || onReady()))
+    }
+    compiling.then(ready, ready)
+    return () => {
+      cancelled = true
+    }
+  }, [camera, gl, onReady, scene])
   return null
 }
 
@@ -102,6 +142,9 @@ const subscribeResize = (onChange: () => void) => {
 }
 /** The same choice the scene makes from its canvas, for the DOM controls beside it. */
 const useLayoutId = () => useSyncExternalStore(subscribeResize, () => layoutForAspect(window.innerWidth / window.innerHeight))
+/** The canvas fills the window. Browser zoom changes the device ratio and fires `resize` too. */
+const usePixelRatio = (limit: number) =>
+  useSyncExternalStore(subscribeResize, () => canvasPixelRatio(limit, window.devicePixelRatio, window.innerWidth * window.innerHeight))
 
 export default function DeskCanvas({ onReady, ...handlers }: DeskCanvasProps) {
   const { t } = useI18n()
@@ -125,17 +168,31 @@ export default function DeskCanvas({ onReady, ...handlers }: DeskCanvasProps) {
   const [monitoring, setMonitoring] = useState(false)
   const focusPoint = useMemo(() => new Vector3(), [])
   const settings = qualitySettings[tier]
+  const dpr = usePixelRatio(settings.maxDpr)
 
   const coarse = useMemo(() => window.matchMedia('(pointer: coarse)').matches, [])
   const sound = useDeskSoundEngine(soundOn, coarse ? 10 : 16)
   const instrument = useMemo(() => new Instrument(sound), [sound])
-  const midi = useWebMidi(instrument.midi)
+  const { idle, poke } = useIdle(IDLE_AFTER_MS)
+  // A MIDI keyboard counts as input too.
+  const midiHandlers = useMemo(
+    () => ({
+      ...instrument.midi,
+      onNoteOn: (note: number, velocity: number) => {
+        poke()
+        instrument.midi.onNoteOn(note, velocity)
+      },
+    }),
+    [instrument, poke],
+  )
+  const midi = useWebMidi(midiHandlers)
   const octave = useSyncExternalStore(instrument.subscribe, () => instrument.octave)
 
   const layoutId = useLayoutId()
   const panRange = layouts[layoutId].keyboardPan
   const [keyboardPan, setKeyboardPan] = useState(layouts.portrait.keyboardPan?.initial ?? 0)
-  const desk: DeskState = { ...handlers, time, quality: tier, keyboardPan, lampOn, blindsDown, onToggleLamp: toggleLamp, onToggleBlinds: toggleBlinds }
+  const [ready, setReady] = useState(false)
+  const desk: DeskState = { ...handlers, time, quality: tier, keyboardPan, lampOn, blindsDown, ready, onToggleLamp: toggleLamp, onToggleBlinds: toggleBlinds }
 
   // A newly connected MIDI keyboard says hello on the OLED.
   const announced = useRef(0)
@@ -144,7 +201,6 @@ export default function DeskCanvas({ onReady, ...handlers }: DeskCanvasProps) {
     announced.current = midi.inputs.length
   }, [instrument, midi.inputs])
 
-  const [ready, setReady] = useState(false)
   const handleReady = useCallback(() => {
     onReady()
     setReady(true)
@@ -157,31 +213,40 @@ export default function DeskCanvas({ onReady, ...handlers }: DeskCanvasProps) {
     return () => window.clearTimeout(timer)
   }, [ready])
 
+  // The console's game may be played on a gamepad, which raises no events; it never idles.
+  const throttled = idle && handlers.look !== 'console' && !handlers.leaving
+
   return (
     <>
       <Canvas
         aria-label={t('home.desk.sceneLabel')}
         className="!absolute inset-0"
-        dpr={settings.dpr}
+        dpr={dpr}
         flat
+        // Always on demand, driven by the ticker below: R3F resets its clock whenever `frameloop` changes.
+        frameloop="demand"
         gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
         onPointerMissed={() => {
           if (handlers.look) handlers.onExit()
         }}
-        shadows
+        // Basic (raw depth) shadow maps, filtered by the soft-shadow lookup.
+        shadows="basic"
         style={{ touchAction: 'none' }}
       >
         <DeskContext.Provider value={desk}>
           <DeskStageContext.Provider value={stage}>
           <DeskSoundContext.Provider value={sound}>
+            <SurfaceDetail />
             {/* Quality only ever steps down: stepping back up makes struggling devices oscillate. */}
-            {monitoring ? <PerformanceMonitor onDecline={() => setTier((current) => lowerTier(current))} /> : null}
+            <FrameTicker fps={throttled ? IDLE_FPS : null} />
+            {monitoring && !throttled ? <PerformanceMonitor bounds={monitorBounds} onDecline={() => setTier((current) => lowerTier(current))} /> : null}
             <CameraRig focusPoint={focusPoint} />
             <Lighting shadowMapSize={settings.shadowMapSize} />
             <Suspense fallback={null}>
               <Room />
               <Dust />
               <DeskObjects instrument={instrument} />
+              <RoomProbe />
               <SceneReady onReady={handleReady} />
             </Suspense>
             <Effects focusPoint={focusPoint} tier={tier} />

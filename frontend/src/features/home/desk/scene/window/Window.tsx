@@ -14,6 +14,7 @@ import { BLIND_RAIL, BLINDS, GLASS_Z, SCENERY, SLAT_PITCH, TRANSOM_Y, WALL_THICK
 import dayView from './views/day.jpg'
 import duskView from './views/dusk.jpg'
 import nightView from './views/night.jpg'
+import { DeskMaterial } from '../../materials/DeskMaterial'
 
 const views: Record<TimeOfDay, string> = { day: dayView, dusk: duskView, night: nightView }
 /** The painted view is a little brighter than the room by day, like a window should be. */
@@ -56,7 +57,7 @@ function Boards({ boards }: { boards: ReadonlyArray<Board> }) {
   return boards.map((board) => (
     <mesh castShadow key={board.position.join()} position={board.position} receiveShadow>
       <boxGeometry args={board.size} />
-      <meshStandardMaterial color={palette.windowFrame} roughness={0.62} />
+      <DeskMaterial surface="paint" color={palette.windowFrame} roughness={0.62} />
     </mesh>
   ))
 }
@@ -231,15 +232,15 @@ function Blinds() {
     <group>
       <mesh castShadow position={[MID_X, WINDOW.top - BLINDS.headrail / 2, BLINDS.z]} receiveShadow>
         <boxGeometry args={[WIDTH - 0.004, BLINDS.headrail, BLINDS.depth + 0.006]} />
-        <meshStandardMaterial color={palette.windowFrame} roughness={0.55} />
+        <DeskMaterial surface="paint" color={palette.windowFrame} roughness={0.55} />
       </mesh>
       <instancedMesh args={[slatGeometry, undefined, BLINDS.slats]} castShadow receiveShadow ref={slats}>
-        <meshStandardMaterial color="#f3eee4" roughness={0.5} />
+        <DeskMaterial surface="paint" color="#f3eee4" roughness={0.5} />
       </instancedMesh>
       <group ref={rail}>
         <mesh castShadow receiveShadow>
           <boxGeometry args={[SLAT_LENGTH, 0.006, BLINDS.depth + 0.002]} />
-          <meshStandardMaterial color={palette.windowFrame} roughness={0.5} />
+          <DeskMaterial surface="paint" color={palette.windowFrame} roughness={0.5} />
         </mesh>
       </group>
     </group>

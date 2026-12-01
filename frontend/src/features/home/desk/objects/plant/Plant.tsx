@@ -7,6 +7,7 @@ import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
 import { A11yProxy, isTap, useHoverCursor } from '../interaction'
 import { countVisit, leavesForVisits, MAX_LEAVES } from './growth'
+import { DeskMaterial } from '../../materials/DeskMaterial'
 
 const POT_TOP = 0.078
 const SOIL = POT_TOP - 0.006
@@ -144,24 +145,24 @@ export function Plant() {
     >
       <mesh position={[0, 0.0025, 0]} receiveShadow>
         <cylinderGeometry args={[0.058, 0.055, 0.005, 48]} />
-        <meshStandardMaterial color={palette.terracottaDeep} roughness={0.8} />
+        <DeskMaterial surface="terracotta" color={palette.terracottaDeep} roughness={0.8} />
       </mesh>
       <mesh castShadow geometry={pot} position={[0, 0.005, 0]} receiveShadow>
-        <meshStandardMaterial color={palette.terracotta} roughness={0.86} side={2} />
+        <DeskMaterial surface="terracotta" color={palette.terracotta} roughness={0.86} side={2} />
       </mesh>
       <mesh position={[0, SOIL + 0.005, 0]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.0515, 40]} />
-        <meshStandardMaterial color={palette.soil} roughness={1} />
+        <DeskMaterial surface="terracotta" color={palette.soil} roughness={1} />
       </mesh>
       {PEBBLES.map(([x, z, size], index) => (
         <mesh key={index} position={[x, SOIL + 0.006, z]} scale={[size, size * 0.6, size]}>
           <sphereGeometry args={[1, 8, 6]} />
-          <meshStandardMaterial color={index % 3 === 0 ? '#cfc4b2' : '#a99c88'} roughness={0.9} />
+          <DeskMaterial surface="glaze" color={index % 3 === 0 ? '#cfc4b2' : '#a99c88'} roughness={0.9} />
         </mesh>
       ))}
       <group position={[0, 0.005, 0]}>
         <instancedMesh args={[leafGeometry, undefined, MAX_LEAVES]} castShadow count={leaves.length} receiveShadow ref={mesh}>
-          <meshStandardMaterial roughness={0.48} vertexColors />
+          <DeskMaterial surface="gloss" roughness={0.48} vertexColors />
         </instancedMesh>
       </group>
       <A11yProxy label={t('home.desk.plant', { count: leaves.length })} onActivate={wiggle} position={[0, 0.1, 0]} tabbable={look === null && leaving === null} />

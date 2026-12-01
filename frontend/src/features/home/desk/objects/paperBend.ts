@@ -1,4 +1,5 @@
 import { MeshStandardMaterial, type MeshStandardMaterialParameters } from 'three'
+import { withSurface } from '../materials/surfaces'
 
 /**
  * A lit material for a flat sheet in its local XY plane (normal +z) that can
@@ -14,5 +15,5 @@ export function createPaperMaterial(parameters: MeshStandardMaterialParameters) 
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = normalize(vec3(0.0, -2.0 * bend * position.y, 1.0));')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.z += bend * position.y * position.y;')
   }
-  return { material, uniforms }
+  return { material: withSurface(material, 'paper'), uniforms }
 }

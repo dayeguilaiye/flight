@@ -4,17 +4,15 @@ import { useI18n } from '../../../shared/i18n/I18nProvider'
 import { DeskOverlay } from '../components/DeskOverlay'
 import { StickerBookDialog, StickerBookPage } from '../components/StickerBook'
 import type { Work } from '../content/works'
+import { departureTiming, type DepartureTiming } from '../domain/departure'
 import { canUseWebGL } from '../desk/support'
+import { hasTraveled, rememberTravel, returnTrip } from '../hooks/departureMemory'
 import { useDeskNavigation } from '../hooks/useDeskNavigation'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useSoundPreference } from '../hooks/useSoundPreference'
 import '../home.css'
 
 const DeskCanvas = lazy(() => import('../desk/DeskCanvas'))
-
-/** How long the sticker peel and camera dive play before the work page opens. */
-const LEAVE_MS = 950
-const LEAVE_REDUCED_MS = 180
 
 export function HomePage() {
   const { locale, t } = useI18n()
@@ -38,9 +36,13 @@ function DeskHome() {
   const location = useLocation()
   // A departure belongs to the history entry it started from: going back or
   // leaving the close-up during the animation cancels it.
-  const [departure, setDeparture] = useState<{ work: Work; from: string } | null>(null)
+  const [departure, setDeparture] = useState<{ work: Work; from: string; timing: DepartureTiming } | null>(null)
   const leaving = departure?.from === location.key ? departure.work : null
-  const leave = useCallback((work: Work) => setDeparture({ work, from: location.key }), [location.key])
+  const timing = departure?.timing ?? departureTiming(false, reducedMotion)
+  const leave = useCallback(
+    (work: Work) => setDeparture({ work, from: location.key, timing: departureTiming(!hasTraveled(), reducedMotion) }),
+    [location.key, reducedMotion],
+  )
 
   useEffect(() => {
     if (!look || stickersOpen || leaving) return
@@ -51,11 +53,20 @@ function DeskHome() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [exit, leaving, look, stickersOpen])
 
+  // A departure cancelled by going back stays cancelled: coming forward to that entry again must not resume it.
+  useEffect(() => {
+    setDeparture((current) => (current && current.from !== location.key ? null : current))
+  }, [location.key])
+
   useEffect(() => {
     if (!leaving) return
-    const timer = window.setTimeout(() => navigate(leaving.path, { viewTransition: true }), reducedMotion ? LEAVE_REDUCED_MS : LEAVE_MS)
+    const timer = window.setTimeout(() => {
+      rememberTravel()
+      returnTrip.set(leaving.id)
+      navigate(leaving.path, { viewTransition: true })
+    }, timing.duration * 1000)
     return () => window.clearTimeout(timer)
-  }, [leaving, navigate, reducedMotion])
+  }, [leaving, navigate, timing.duration])
 
   const handleReady = useCallback(() => setReady(true), [])
   const openStickers = useCallback(() => setStickersOpen(true), [])
@@ -64,6 +75,7 @@ function DeskHome() {
     <main className="fixed inset-0 overflow-hidden overscroll-none bg-[#cfc3b1] text-ink" lang={locale}>
       <Suspense fallback={null}>
         <DeskCanvas
+          leaveDuration={timing.duration}
           leaving={leaving}
           look={look}
           onExit={exit}
@@ -88,9 +100,15 @@ function DeskHome() {
 
       <DeskOverlay look={look} onBack={exit} onOpenStickers={openStickers} onToggleSound={toggleSound} soundOn={soundOn} />
 
+      {/* The cut to the work: the color of the screen or page the camera dives into. */}
       <div
         aria-hidden="true"
-        className={`desk-veil z-30 ${leaving ? '' : 'desk-veil-hidden'} ${reducedMotion ? 'desk-veil-quick' : 'desk-veil-leave'}`}
+        className={`desk-veil z-30 ${leaving ? '' : 'desk-veil-hidden'}`}
+        style={
+          leaving
+            ? { backgroundColor: leaving.surface, transitionDelay: `${timing.veilDelay}s`, transitionDuration: `${timing.veilDuration}s` }
+            : { backgroundColor: departure?.work.surface, transitionDuration: '200ms' }
+        }
       />
 
       {/* With reduced motion the camera cuts instead of flying; a short paper flash hides the cut. */}
