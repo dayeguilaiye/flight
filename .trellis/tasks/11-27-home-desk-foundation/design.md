@@ -28,7 +28,7 @@ Pinned exact versions, added by editing `package.json` and running `pnpm install
 | three | 0.187.0 | renderer |
 | @react-three/fiber | 9.8.2 | React renderer for three (React 19 peer) |
 | @react-three/drei | 10.7.9 | `Html` proxies, `PerformanceMonitor`, `RoundedBox`, soft shadows |
-| @react-three/postprocessing, postprocessing | 3.2.2, 6.39.6 | AO, depth of field, bloom, vignette, grain |
+| @react-three/postprocessing, postprocessing | 3.2.2, 6.39.6 | AO, depth of field, bloom, vignette, anti-aliasing |
 | @types/three (dev) | 0.187.0 | types |
 | @vitejs/plugin-basic-ssl (dev) | 2.3.0 | LAN HTTPS preview for phones |
 
@@ -90,10 +90,14 @@ features/home/
 
 ## Quality tiers
 
-- `high` (fine pointer, wide screens): DPR ≤ 2, 2048 soft shadows, AO, depth of field, bloom, vignette, grain.
+- `high` (fine pointer, wide screens): DPR ≤ 2, 2048 soft shadows, AO, depth of field, bloom, vignette. Edges get MSAA ×4 below 1.5 DPR and SMAA above it.
+  - No MSAA on dense screens: MSAA and N8AO together drew 34 fps instead of 60 on an M3 Pro at 1440 × 900, 2× DPR; either one alone held 60.
+  - N8AO's transparency mode is off. It switches itself on when it finds a transparent material (glass, steam, dust, printed decals) and then renders the scene twice more every frame.
+  - No film grain. At full density it read as noise all over the picture (removed 2026-12-01).
 - `medium` (default on touch devices): DPR ≤ 1.75, 1024 shadows, depth of field only in close-ups, bloom, vignette.
 - `low`: DPR 1, 512 shadows, vignette only.
-- drei `PerformanceMonitor` starts four seconds after the scene is ready (shader compilation slows the first seconds everywhere) and only ever steps down. Stepping back up made struggling devices oscillate, and drei counts every incline toward its flip-flop fallback, which dropped healthy devices to `low`.
+- Every tier keeps the canvas within 5.5 million device pixels (`PIXEL_BUDGET` in `support.ts`, about a 14-inch MacBook Pro screen at 2× DPR). Larger windows lower the DPR instead of dropping a tier; on a scaled external display the system downsamples anyway.
+- drei `PerformanceMonitor` starts four seconds after the scene is ready (shader compilation slows the first seconds everywhere), only ever steps down, and steps down only below 40 fps. drei's default holds 120 Hz screens to 60 fps, which dropped an M3 Pro to `medium` a few seconds in. Stepping back up made struggling devices oscillate, and drei counts every incline toward its flip-flop fallback, which dropped healthy devices to `low`.
 - Known upstream leak: unmounting `N8AO` does not free its depth atlas and quad resources (n8ao's `dispose()` is shallow). Because tiers only step down, this happens at most once per session, so it is bounded; revisit if tiers ever change more often.
 - Rendering stops while the page is hidden (browsers pause `requestAnimationFrame`).
 

@@ -24,3 +24,16 @@ export function initialQualityTier(): QualityTier {
 export function lowerTier(tier: QualityTier): QualityTier {
   return tiers[Math.max(0, tiers.indexOf(tier) - 1)] ?? 'low'
 }
+
+/**
+ * An M3 Pro draws the high tier at close to 60 fps up to about this many device pixels: a
+ * 14-inch MacBook Pro's screen at full density. Larger windows, often a scaled external
+ * display that the system downsamples anyway, render at a lower density instead of
+ * dropping a tier.
+ */
+export const PIXEL_BUDGET = 5.5e6
+
+/** Device pixels per CSS pixel for the desk canvas: the tier's limit, within the pixel budget, and never below 1. */
+export function canvasPixelRatio(limit: number, device: number, cssPixels: number, budget = PIXEL_BUDGET): number {
+  return Math.max(1, Math.min(limit, device, Math.sqrt(budget / Math.max(1, cssPixels))))
+}

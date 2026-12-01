@@ -29,15 +29,20 @@ import { Lighting } from './scene/Lighting'
 import { Room } from './scene/Room'
 import { DeskSoundContext, useDeskSoundEngine } from './sound'
 import { createDeskStage, DeskStageContext } from './stage'
-import { initialQualityTier, lowerTier, type QualityTier } from './support'
+import { canvasPixelRatio, initialQualityTier, lowerTier, type QualityTier } from './support'
 
-const qualitySettings: Record<QualityTier, { dpr: number | [number, number]; shadowMapSize: number }> = {
-  high: { dpr: [1, 2], shadowMapSize: 2048 },
-  medium: { dpr: [1, 1.75], shadowMapSize: 1024 },
-  low: { dpr: 1, shadowMapSize: 512 },
+const qualitySettings: Record<QualityTier, { maxDpr: number; shadowMapSize: number }> = {
+  high: { maxDpr: 2, shadowMapSize: 2048 },
+  medium: { maxDpr: 1.75, shadowMapSize: 1024 },
+  low: { maxDpr: 1, shadowMapSize: 512 },
 }
 
 const MONITOR_AFTER_MS = 4000
+/**
+ * Step down only below 40 fps, whatever the screen's refresh rate. drei's default holds a
+ * 120 Hz screen to 60 fps, which dropped an M3 Pro to the medium tier a few seconds in.
+ */
+const monitorBounds = (): [number, number] => [40, Infinity]
 
 export type DeskCanvasProps = Omit<DeskState, 'time' | 'quality' | 'keyboardPan' | 'lampOn' | 'blindsDown' | 'onToggleLamp' | 'onToggleBlinds'> & {
   /** Called once the scene, including its textures and fonts, is on screen. */
@@ -102,6 +107,9 @@ const subscribeResize = (onChange: () => void) => {
 }
 /** The same choice the scene makes from its canvas, for the DOM controls beside it. */
 const useLayoutId = () => useSyncExternalStore(subscribeResize, () => layoutForAspect(window.innerWidth / window.innerHeight))
+/** The canvas fills the window. Browser zoom changes the device ratio and fires `resize` too. */
+const usePixelRatio = (limit: number) =>
+  useSyncExternalStore(subscribeResize, () => canvasPixelRatio(limit, window.devicePixelRatio, window.innerWidth * window.innerHeight))
 
 export default function DeskCanvas({ onReady, ...handlers }: DeskCanvasProps) {
   const { t } = useI18n()
@@ -125,6 +133,7 @@ export default function DeskCanvas({ onReady, ...handlers }: DeskCanvasProps) {
   const [monitoring, setMonitoring] = useState(false)
   const focusPoint = useMemo(() => new Vector3(), [])
   const settings = qualitySettings[tier]
+  const dpr = usePixelRatio(settings.maxDpr)
 
   const coarse = useMemo(() => window.matchMedia('(pointer: coarse)').matches, [])
   const sound = useDeskSoundEngine(soundOn, coarse ? 10 : 16)
@@ -162,7 +171,7 @@ export default function DeskCanvas({ onReady, ...handlers }: DeskCanvasProps) {
       <Canvas
         aria-label={t('home.desk.sceneLabel')}
         className="!absolute inset-0"
-        dpr={settings.dpr}
+        dpr={dpr}
         flat
         gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
         onPointerMissed={() => {
@@ -175,7 +184,7 @@ export default function DeskCanvas({ onReady, ...handlers }: DeskCanvasProps) {
           <DeskStageContext.Provider value={stage}>
           <DeskSoundContext.Provider value={sound}>
             {/* Quality only ever steps down: stepping back up makes struggling devices oscillate. */}
-            {monitoring ? <PerformanceMonitor onDecline={() => setTier((current) => lowerTier(current))} /> : null}
+            {monitoring ? <PerformanceMonitor bounds={monitorBounds} onDecline={() => setTier((current) => lowerTier(current))} /> : null}
             <CameraRig focusPoint={focusPoint} />
             <Lighting shadowMapSize={settings.shadowMapSize} />
             <Suspense fallback={null}>
