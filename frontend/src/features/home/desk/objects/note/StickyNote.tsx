@@ -9,6 +9,7 @@ import { A11yProxy, DESK_OBJECT, useHoverCursor } from '../interaction'
 import { NOTEBOOK_FONT } from '../notebook/handwriting'
 import { notebookAssets } from '../notebook/notebookAssets'
 import { createPaperMaterial } from '../paperBend'
+import { DeskMaterial } from '../../materials/DeskMaterial'
 
 const SIZE = 0.076
 const PAD = 0.005
@@ -236,7 +237,7 @@ export function StickyNote() {
       {/* The pad of notes underneath. */}
       <mesh castShadow position={[px, py + PAD / 2, pz]} receiveShadow rotation={[0, MathUtils.degToRad(placement.yaw), 0]}>
         <boxGeometry args={[SIZE, PAD, SIZE]} />
-        <meshStandardMaterial color={palette.note} roughness={0.9} />
+        <DeskMaterial surface="paper" color={palette.note} roughness={0.9} />
       </mesh>
       <group
         // Peeling and tapping happen on pointer events; the click must not also reach the mat below.

@@ -8,6 +8,7 @@ import { useDeskSound } from '../../sound'
 import { useDeskStage } from '../../stage'
 import { createNoiseTexture } from '../../textures'
 import { A11yProxy, isTap, useHoverCursor } from '../interaction'
+import { DeskMaterial } from '../../materials/DeskMaterial'
 
 const HEIGHT = 0.095
 const RADIUS = 0.04
@@ -184,15 +185,15 @@ export function Mug() {
     >
       <mesh position={[0, 0.003, 0]} receiveShadow>
         <cylinderGeometry args={[0.055, 0.056, 0.006, 48]} />
-        <meshStandardMaterial color={palette.terracotta} roughness={0.75} />
+        <DeskMaterial surface="terracotta" color={palette.terracotta} roughness={0.75} />
       </mesh>
       <group position={[0, 0.006, 0]} ref={mug}>
         <mesh castShadow geometry={body} receiveShadow>
-          <meshStandardMaterial color={palette.cream} roughness={0.32} side={DoubleSide} />
+          <DeskMaterial surface="glaze" color={palette.cream} roughness={0.32} side={DoubleSide} />
         </mesh>
         <mesh castShadow position={[RADIUS + 0.0015, 0.05, 0]} rotation={[0, 0, -Math.PI / 2]}>
           <torusGeometry args={[0.021, 0.0062, 16, 32, Math.PI]} />
-          <meshStandardMaterial color={palette.cream} roughness={0.32} />
+          <DeskMaterial surface="glaze" color={palette.cream} roughness={0.32} />
         </mesh>
         <mesh ref={coffee} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[1, 40]} />

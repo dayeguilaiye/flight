@@ -10,11 +10,13 @@ import { useDesk } from '../../DeskContext'
 import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
 import { Sticker3D } from '../../sticker/Sticker3D'
-import { createLeatherTexture, createPageEdgeTexture } from '../../textures'
+import { createPageEdgeTexture } from '../../textures'
 import { A11yProxy } from '../interaction'
 import { notebookAssets } from './notebookAssets'
 import { COVER, createRibbonGeometry, createSheetGrid, createStackGeometry, leftTop, NOTEBOOK_STICKER, PAGE_HEIGHT, PAGE_WIDTH, rightTop } from './notebookGeometry'
 import { CONTENTS_LINK, drawPage, type PageId } from './pageArt'
+import { DeskMaterial } from '../../materials/DeskMaterial'
+import { DiveTarget } from '../../departure/diveTarget'
 
 /**
  * Spread k shows page 2k on the left (the inside cover for k = 0) and 2k + 1 on
@@ -185,12 +187,11 @@ export function Notebook() {
   const rightStack = useMemo(() => createStackGeometry(rightTop, 1), [])
   const ribbon = useMemo(createRibbonGeometry, [])
   const edges = useMemo(createPageEdgeTexture, [])
-  const leather = useMemo(createLeatherTexture, [])
   useEffect(
     () => () => {
-      for (const disposable of [sheet.front, sheet.back, leftStack, rightStack, ribbon, edges, leather]) disposable.dispose()
+      for (const disposable of [sheet.front, sheet.back, leftStack, rightStack, ribbon, edges]) disposable.dispose()
     },
-    [edges, leather, leftStack, ribbon, rightStack, sheet],
+    [edges, leftStack, ribbon, rightStack, sheet],
   )
 
   const settle = useCallback((next: number) => {
@@ -406,7 +407,7 @@ export function Notebook() {
       ref={root}
     >
       <RoundedBox args={[COVER.width * 2, COVER.thickness, COVER.height]} castShadow position={[0, COVER.thickness / 2, 0]} radius={0.001} receiveShadow smoothness={2}>
-        <meshStandardMaterial bumpMap={leather} bumpScale={1.2} color={palette.cover} roughness={0.62} />
+        <DeskMaterial surface="leather" color={palette.cover} roughness={0.62} />
       </RoundedBox>
       {(
         [
@@ -415,8 +416,8 @@ export function Notebook() {
         ] as const
       ).map(([geometry, ref, number]) => (
         <mesh castShadow geometry={geometry} key={geometry.uuid} receiveShadow ref={ref}>
-          <meshStandardMaterial attach="material-0" map={page(number)} roughness={0.92} />
-          <meshStandardMaterial attach="material-1" color="#f2ead9" map={edges} roughness={0.95} />
+          <DeskMaterial surface="paper" attach="material-0" map={page(number)} roughness={0.92} />
+          <DeskMaterial surface="paper" attach="material-1" color="#f2ead9" map={edges} roughness={0.95} />
         </mesh>
       ))}
       {(
@@ -437,12 +438,14 @@ export function Notebook() {
           raycast={moving ? Mesh.prototype.raycast : noRaycast}
           visible={moving !== null}
         >
-          <meshStandardMaterial map={page(number)} roughness={0.92} side={side} />
+          <DeskMaterial surface="paper" map={page(number)} roughness={0.92} side={side} />
         </mesh>
       ))}
       <mesh castShadow geometry={ribbon} receiveShadow>
-        <meshStandardMaterial color={palette.ribbon} roughness={0.48} side={DoubleSide} />
+        <DeskMaterial surface="metal" color={palette.ribbon} roughness={0.48} side={DoubleSide} />
       </mesh>
+      {/* The open spread, centered on the gutter. */}
+      <DiveTarget position={[0, rightTop(PAGE_WIDTH / 2), 0]} size={[2 * PAGE_WIDTH, PAGE_HEIGHT]} work={workOnObject('notebook').id} />
       <Sticker3D
         hidden={!stickerOnDesk}
         position={[NOTEBOOK_STICKER.u, rightTop(NOTEBOOK_STICKER.u) + 0.0004, NOTEBOOK_STICKER.v]}

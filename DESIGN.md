@@ -133,7 +133,7 @@ The palette resembles ink, uncoated paper, oxidized green, and fired clay; satur
 
 ## Layout
 
-Shared surfaces use a centered maximum width with generous outer gutters, but tool pages may replace the container with a feature-owned workbench. The home page is an airy editorial index. The LLM tester is a responsive two-column operating surface. Music theory uses a complete course rail, lesson column, inspector, and docked piano at wide sizes.
+Shared surfaces use a centered maximum width with generous outer gutters, but tool pages may replace the container with a feature-owned workbench. The home page is a 3D desk filling the window: a 3/4 view with the window behind it on wide screens, a flat lay on tall ones, and a close-up per object. The LLM tester is a responsive two-column operating surface. Music theory uses a complete course rail, lesson column, inspector, and docked piano at wide sizes.
 
 Spacing follows a simple 4/8/16/24/32 rhythm, with 64px or more separating independent editorial sections. Related controls sit close together; prose gets more air above a new idea than below its heading.
 
@@ -146,6 +146,8 @@ Below the surface's documented breakpoint, high-density compositions become a si
 Flight is flat by default. Paper tones, 1px ink rules, and spacing express hierarchy. Shadows are reserved for a floating mobile drawer or a fixed piano dock where the overlap is real; they use a slight directional offset and broad, low-opacity blur.
 
 **The Structural Depth Rule.** If two surfaces do not physically overlap, separate them with space, tone, or a rule instead of a shadow.
+
+**The Desk Exception.** The home desk is a lit 3D room, rendered for presentation first: soft shadows that widen with distance, reflections of the room itself, procedural surface detail on every material (paper, plastic, glaze, clay, oak), a faint beam of window light, depth of field in close-ups, and a filmic grade that follows the visitor's time of day (day, dusk, night). Its overlays (the corner controls, hints, the sticker book) stay flat paper and ink. No film grain anywhere: the grade dithers against banding instead.
 
 ## Shapes
 
@@ -177,7 +179,7 @@ Borders are fine and low-contrast at rest, then become clearer on hover or selec
 
 ### Navigation
 
-Navigation uses semantic links, visible current state, and quiet ink or moss text. The home page presents tools as full-width editorial rows. Dense feature navigation may use a complete rail or an accessible drawer, but never hides destinations behind progress gates.
+Navigation uses semantic links, visible current state, and quiet ink or moss text. On the home page every object on the desk can be played with, but only a Flight sticker leads to a work: the sticker peels off, the camera dives into the object's screen or page, and a veil in that surface's color covers the cut. The sticker book lists the same works as one page, and stands in when there is no WebGL. Dense feature navigation may use a complete rail or an accessible drawer, but never hides destinations behind progress gates.
 
 ### Chord Choice and Piano Keys
 
@@ -200,3 +202,5 @@ The music-theory signature connects a named structure to exact keys and sound. C
 - **Don't** introduce gradients, glass, heavy shadows, fake proof, or ornamental metrics without a product reason.
 - **Don't** use gamified progress, gates, streaks, or badges for exploratory learning surfaces.
 - **Don't** invent a new accent hue when a darker accessible variant of the shared palette will work.
+- **Don't** add a second way into a work on the desk; the sticker is the only entrance, and every object's close-up is left the same way.
+- **Don't** trade the desk's frame rate for an effect: each rendering addition is measured on an M3 Pro and the high tier holds 60 fps.

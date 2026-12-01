@@ -9,6 +9,10 @@ import type { QualityTier } from './support'
 export type DeskState = {
   look: FocusableId | null
   leaving: Work | null
+  /** Seconds the departure takes, from the tap on the sticker to the work page. */
+  leaveDuration: number
+  /** The desk is compiled and the loading veil is lifting. */
+  ready: boolean
   reducedMotion: boolean
   time: TimeOfDay
   /** The current rendering tier; textures size themselves by it. */

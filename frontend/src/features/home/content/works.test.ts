@@ -20,6 +20,10 @@ describe('works registry', () => {
     expect(work.path).toMatch(/^\/(?!\/)/)
   })
 
+  it.each(works)('gives $id a solid surface color for the veil over the cut', (work) => {
+    expect(work.surface).toMatch(/^#[0-9a-f]{6}$/)
+  })
+
   describe.each(['zh-CN', 'en'] as const)('%s copy', (locale) => {
     it.each(works)('resolves the title and description of $id', (work) => {
       for (const key of [work.titleKey, work.descriptionKey]) {

@@ -10,6 +10,8 @@ import type { WorkId } from '../content/works'
 export type DeskStage = {
   /** Written by the lighting: direction toward the sun, eased color and intensity. */
   sun: { direction: Vector3; color: Color; intensity: number }
+  /** Written by the lighting: the hemisphere's sky and ground colors and its intensity. */
+  ambient: { sky: Color; ground: Color; intensity: number }
   /** Written by the window: 0 with the blinds up, 1 lowered and open. */
   blinds: number
   /** Written by the lamp: the bulb and its aim in world space, and its brightness 0…1. */
@@ -23,6 +25,7 @@ export type DeskStage = {
 export function createDeskStage(): DeskStage {
   return {
     sun: { direction: new Vector3(0, 1, 0), color: new Color(), intensity: 0 },
+    ambient: { sky: new Color(), ground: new Color(), intensity: 0 },
     blinds: 0,
     lamp: { position: new Vector3(), direction: new Vector3(0, -1, 0), level: 0, angle: 0.78 },
     shimmer: {},

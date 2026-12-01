@@ -1,10 +1,10 @@
 import { useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Environment, Lightformer } from '@react-three/drei'
 import { Color, MathUtils, Vector3, type DirectionalLight, type HemisphereLight } from 'three'
 import type { TimeOfDay } from '../../domain/timeOfDay'
 import { useDesk } from '../DeskContext'
 import { useDeskStage } from '../stage'
+import { sunPenumbra } from './softShadows'
 
 type LightPreset = {
   sun: { position: [number, number, number]; color: string; intensity: number }
@@ -25,23 +25,35 @@ const presets: Record<TimeOfDay, LightPreset> = {
     sky: '#f4e8d8',
     ground: '#b4946f',
     hemisphere: 1.05,
-    environment: 0.75,
+    environment: 0.7,
   },
   dusk: {
     sun: { position: [-2.4, 1.15, -1.9], color: '#ffa766', intensity: 3.4 },
     sky: '#f3d2b2',
     ground: '#8a6447',
     hemisphere: 0.7,
-    environment: 0.5,
+    environment: 0.6,
   },
   night: {
     sun: { position: [-1.0, 1.9, -2.4], color: '#7f9de0', intensity: 0.8 },
-    sky: '#30447a',
-    ground: '#120f0c',
-    hemisphere: 0.42,
-    environment: 0.1,
+    sky: '#3d4b70',
+    ground: '#18130f',
+    hemisphere: 0.68,
+    environment: 0.6,
   },
 }
+
+/** The light shafts find the sun by this name. */
+export const SUN_NAME = 'desk-sun'
+
+/** The sun's shadow camera: a box around the desk, along the light. */
+const SUN_SHADOW = { half: 1.3, near: 0.1, far: 8 }
+/**
+ * Shadows soften as if the sun were about 0.9° across, a little wider than the
+ * real one: the window bars' shadows blur with distance, objects stay sharp where
+ * they touch the desk.
+ */
+const SUN_PENUMBRA = sunPenumbra(0.016, SUN_SHADOW.near, SUN_SHADOW.far, 2 * SUN_SHADOW.half)
 
 /** About three seconds from one time of day to the next. */
 const TRANSITION_RATE = 1.1
@@ -94,6 +106,9 @@ export function Lighting({ shadowMapSize }: { shadowMapSize: number }) {
     stage.sun.direction.copy(current.position).normalize()
     stage.sun.color.copy(current.color)
     stage.sun.intensity = current.intensity
+    stage.ambient.sky.copy(current.sky)
+    stage.ambient.ground.copy(current.ground)
+    stage.ambient.intensity = current.hemisphere
   })
 
   return (
@@ -105,20 +120,19 @@ export function Lighting({ shadowMapSize }: { shadowMapSize: number }) {
         intensity={current.intensity}
         // Remount when the map size changes: three only allocates shadow maps once.
         key={shadowMapSize}
+        name={SUN_NAME}
         position={current.position}
         ref={sun}
         shadow-bias={-0.0004}
         shadow-mapSize={[shadowMapSize, shadowMapSize]}
         shadow-normalBias={0.02}
+        shadow-radius={SUN_PENUMBRA}
       >
-        <orthographicCamera args={[-1.3, 1.3, 1.3, -1.3, 0.1, 8]} attach="shadow-camera" />
+        <orthographicCamera
+          args={[-SUN_SHADOW.half, SUN_SHADOW.half, SUN_SHADOW.half, -SUN_SHADOW.half, SUN_SHADOW.near, SUN_SHADOW.far]}
+          attach="shadow-camera"
+        />
       </directionalLight>
-      {/* Reflections: the bright window behind the desk, a soft ceiling, a dim wall behind the viewer. */}
-      <Environment environmentIntensity={current.environment} frames={1} resolution={64}>
-        <Lightformer color="#fff4e4" form="rect" intensity={3} position={[-0.4, 1.4, -3]} scale={[3, 2, 1]} />
-        <Lightformer color="#f3ece2" form="rect" intensity={1} position={[0, 3, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[4, 4, 1]} />
-        <Lightformer color="#d9cdbb" form="rect" intensity={0.6} position={[1.5, 1, 2.5]} rotation={[0, Math.PI, 0]} scale={[3, 2, 1]} />
-      </Environment>
     </>
   )
 }

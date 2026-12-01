@@ -156,6 +156,18 @@ Shared providers and focus/contrast rules remain application-wide; visual framin
 - Pixel faces are illegible for small digits and letters (Pixelify Sans `5` reads as `S`, `C` as `O` below ~16px). Use them only for headings, large numbers and primary buttons; keep body copy, hints and small buttons in the body face.
 - Anchor popovers so they cannot overflow a 375px viewport; prefer an in-flow action bar for interactive prompts inside dense grids, and keep `role="tooltip"` content non-interactive.
 
+### Convention: The home desk's 3D rendering
+
+**What**: The home page (`src/features/home/desk/`) is a React Three Fiber scene rendered for presentation. New objects and effects follow its pipeline instead of three's defaults:
+
+- **Materials.** Every lit, non-emissive material is `<DeskMaterial surface="paper|plastic|gloss|glaze|terracotta|paint|metal|leather|rubber|plaster|wood|foam" … />`. Its surface detail (albedo and roughness variation and a normal, generated on the GPU in `materials/recipes.ts`) is projected in object space, so geometry needs no UVs for it. A material with its own shader patch adds detail with `withSurface(material, kind)`. Emissive parts, printed decals, glass and liquids stay plain `meshStandardMaterial`.
+- **Shadows.** The canvas uses basic shadow maps; `scene/softShadows.ts` replaces their lookup with PCSS. A shadow-casting light sets `shadow.radius` from `sunPenumbra` or `spotPenumbra` (it is the penumbra factor, not a blur radius) and sets `shadow.intensity` to 0 while it is dark. Don't switch the canvas back to PCF shadows.
+- **Reflections.** `scene/RoomProbe.tsx` captures the room as `scene.environment` and re-captures when the light changes; don't add a separate environment map.
+- **Effects** (`scene/Effects.tsx`), in order: ambient occlusion, far-field depth of field, window light shafts, bloom, the grade (tone mapping, color, vignette, dither), then SMAA in a pass of its own. Custom effects render their own small passes in `update()` and merge into one full-resolution pass. No film grain.
+- **Works.** An object that carries a work's sticker also renders a `DiveTarget` at the screen or page the camera dives into, and the work's `surface` color in `content/works.ts` colors the veil over the cut.
+
+**Why**: The desk's look comes from these parts working together (the grade is tuned to the room's reflections, the soft shadows to the window). Postprocessing's stock depth of field and n8ao cost more than the whole scene at 2× density, so cheaper equivalents live in `scene/`. Every addition is measured on the owner's M3 Pro (headless Chrome, 1440 × 900 and 2048 × 1152 at 2×) and the high tier must hold 60 fps.
+
 ## Review Checklist
 
 - [ ] The surface mode and visual variables are declared.

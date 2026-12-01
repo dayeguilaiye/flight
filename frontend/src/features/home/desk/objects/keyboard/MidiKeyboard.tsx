@@ -14,6 +14,8 @@ import { A11yProxy } from '../interaction'
 import { PAD_CHORDS, VOICES, type Announcement, type Instrument } from './instrument'
 import { drawOled, OLED, type OledScreen } from './oledArt'
 import { createPanelPrint, PANEL, type PanelLayout } from './panelArt'
+import { DeskMaterial } from '../../materials/DeskMaterial'
+import { DiveTarget } from '../../departure/diveTarget'
 
 const BODY = { width: 0.47, height: 0.036, depth: 0.16 } as const
 const TOP = BODY.height
@@ -473,16 +475,16 @@ export function MidiKeyboard({ instrument }: MidiKeyboardProps) {
   return (
     <group>
       <RoundedBox args={[BODY.width, BODY.height, BODY.depth]} castShadow position={[0, BODY.height / 2, 0]} radius={0.012} receiveShadow smoothness={4}>
-        <meshStandardMaterial color={palette.cream} roughness={0.5} />
+        <DeskMaterial surface="plastic" color={palette.cream} roughness={0.5} />
       </RoundedBox>
       <mesh position={[0, 0.0352, 0.0355]} receiveShadow>
         <boxGeometry args={[0.436, 0.002, 0.088]} />
-        <meshStandardMaterial color={palette.charcoal} roughness={0.85} />
+        <DeskMaterial surface="plastic" color={palette.charcoal} roughness={0.85} />
       </mesh>
       {/* The felt strip behind the keys. */}
       <mesh position={[0, 0.0375, WHITE_KEY.backZ - 0.0022]}>
         <boxGeometry args={[0.432, 0.0036, 0.0036]} />
-        <meshStandardMaterial color={palette.terracottaDeep} roughness={1} />
+        <DeskMaterial surface="foam" color={palette.terracottaDeep} roughness={1} />
       </mesh>
 
       <group
@@ -511,7 +513,7 @@ export function MidiKeyboard({ instrument }: MidiKeyboardProps) {
             >
               {black ? (
                 <mesh castShadow geometry={blackKey} position={[0, 0.0016, 0]} receiveShadow>
-                  <meshStandardMaterial
+                  <DeskMaterial surface="gloss"
                     color={palette.charcoal}
                     emissive="#ff7a45"
                     emissiveIntensity={0}
@@ -523,7 +525,7 @@ export function MidiKeyboard({ instrument }: MidiKeyboardProps) {
                 </mesh>
               ) : (
                 <RoundedBox args={[WHITE_KEY.width, 0.01, length]} castShadow position={[0, 0, length / 2]} radius={0.0016} receiveShadow smoothness={2}>
-                  <meshStandardMaterial
+                  <DeskMaterial surface="gloss"
                     color={palette.keyWhite}
                     emissive="#ff9a6b"
                     emissiveIntensity={0}
@@ -552,12 +554,12 @@ export function MidiKeyboard({ instrument }: MidiKeyboardProps) {
       {/* Pitch wheel, half sunk into its slot. */}
       <mesh position={[layout.wheel, TOP + 0.0002, ROW_Z]}>
         <boxGeometry args={[0.017, 0.0008, 0.034]} />
-        <meshStandardMaterial color="#1d1c1a" roughness={0.9} />
+        <DeskMaterial surface="plastic" color="#1d1c1a" roughness={0.9} />
       </mesh>
       <group onPointerDown={onWheelDown} position={[layout.wheel, TOP - 0.0072, ROW_Z]}>
         <mesh castShadow ref={wheel} rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.0142, 0.0142, 0.011, 36]} />
-          <meshStandardMaterial color={palette.charcoal} flatShading roughness={0.7} />
+          <DeskMaterial surface="plastic" color={palette.charcoal} flatShading roughness={0.7} />
         </mesh>
       </group>
 
@@ -574,7 +576,7 @@ export function MidiKeyboard({ instrument }: MidiKeyboardProps) {
           }}
           smoothness={3}
         >
-          <meshStandardMaterial
+          <DeskMaterial surface="foam"
             color={palette.terracotta}
             emissive="#ff8a55"
             emissiveIntensity={0.06}
@@ -587,8 +589,9 @@ export function MidiKeyboard({ instrument }: MidiKeyboardProps) {
       ))}
 
       <RoundedBox args={[OLED_SIZE[0] + 0.006, 0.0024, OLED_SIZE[1] + 0.006]} position={[OLED_X, TOP + 0.0005, ROW_Z]} radius={0.0011} smoothness={2}>
-        <meshStandardMaterial color="#121312" roughness={0.3} />
+        <DeskMaterial surface="gloss" color="#121312" roughness={0.3} />
       </RoundedBox>
+      <DiveTarget position={[OLED_X, TOP + 0.0018, ROW_Z]} size={OLED_SIZE} work={workOnObject('keyboard').id} />
       <mesh position={[OLED_X, TOP + 0.0018, ROW_Z]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={OLED_SIZE} />
         <meshStandardMaterial color="#000" emissive="#ffffff" emissiveIntensity={2.4} emissiveMap={oled.texture} roughness={0.18} toneMapped={false} />
@@ -598,7 +601,7 @@ export function MidiKeyboard({ instrument }: MidiKeyboardProps) {
         <group key={knob.label} onPointerDown={onKnobDown(index)} position={[knob.x, TOP, ROW_Z]}>
           <mesh castShadow position={[0, 0.0012, 0]}>
             <cylinderGeometry args={[0.0104, 0.0108, 0.0024, 36]} />
-            <meshStandardMaterial color={palette.charcoal} roughness={0.6} />
+            <DeskMaterial surface="plastic" color={palette.charcoal} roughness={0.6} />
           </mesh>
           <group
             ref={(group) => {
@@ -607,15 +610,15 @@ export function MidiKeyboard({ instrument }: MidiKeyboardProps) {
           >
             <mesh castShadow position={[0, 0.0088, 0]}>
               <cylinderGeometry args={[0.0084, 0.009, 0.0128, 28]} />
-              <meshStandardMaterial color={palette.terracotta} flatShading roughness={0.55} />
+              <DeskMaterial surface="plastic" color={palette.terracotta} flatShading roughness={0.55} />
             </mesh>
             <mesh position={[0, 0.01525, 0]}>
               <cylinderGeometry args={[0.0074, 0.0084, 0.0006, 28]} />
-              <meshStandardMaterial color="#e07a54" roughness={0.45} />
+              <DeskMaterial surface="plastic" color="#e07a54" roughness={0.45} />
             </mesh>
             <mesh position={[0, 0.0157, -0.0042]}>
               <boxGeometry args={[0.0013, 0.0004, 0.0058]} />
-              <meshStandardMaterial color={palette.keyWhite} roughness={0.5} />
+              <DeskMaterial surface="plastic" color={palette.keyWhite} roughness={0.5} />
             </mesh>
           </group>
         </group>
@@ -624,7 +627,7 @@ export function MidiKeyboard({ instrument }: MidiKeyboardProps) {
       {layout.octave.map((x, index) => (
         <group key={x}>
           <RoundedBox args={[0.0145, 0.0042, 0.0095]} castShadow onPointerDown={onOctave(index === 0 ? -1 : 1)} position={[x, TOP + 0.0018, ROW_Z]} radius={0.0018} smoothness={2}>
-            <meshStandardMaterial color={palette.creamDeep} roughness={0.62} />
+            <DeskMaterial surface="plastic" color={palette.creamDeep} roughness={0.62} />
           </RoundedBox>
           <mesh position={[x, TOP + 0.0004, ROW_Z - 0.0105]}>
             <cylinderGeometry args={[0.0013, 0.0013, 0.0008, 16]} />
