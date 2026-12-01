@@ -32,7 +32,7 @@ The approved owner-facing plan, including the visual direction and the phase spl
 | `11-27-home-desk-notebook-keyboard` | Final notebook with page curl and the GORM spread; final MIDI keyboard with synth, chord display, pads, knobs, Web MIDI | ~20% |
 | `11-27-home-desk-console-game` | Final console with pick-up; the mini game; shared pixel sprites; gamepad | ~20% |
 | `11-27-home-desk-toys-ambience` | Lamp, paper plane, mug, plant, calendar, window, headphones, sticky note; dust, steam, time-of-day transitions, foley | ~15% |
-| `11-27-home-desk-polish-launch` | Full sticker-to-work transition, device performance, accessibility pass, copy, spec and DESIGN.md updates, review, merge | ~20% |
+| `11-27-home-desk-polish-launch` | Full sticker-to-work transition, rendering quality (materials, room reflections, soft shadows, grade, light shafts), performance, spec and DESIGN.md updates, review, merge | ~20% |
 
 Children run in this order; each one starts after the previous one is accepted on a phone and a desktop. All work stays on `feat-home-desk` and merges to `main` once, at the end of the last child.
 
