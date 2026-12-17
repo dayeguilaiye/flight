@@ -1169,7 +1169,82 @@ textarea.sdv-input {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding: 0 10px 10px 68px;
+  padding: 0 10px 10px 44px;
+}
+
+/* Whose task it is. A ring instead of a filled dot means it follows the task above. */
+.sdv-task__owner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0 6px 0 2px;
+  border: 3px solid var(--sdv-player);
+  border-radius: 50%;
+  background: var(--sdv-player);
+}
+
+.sdv-task__owner[data-inherited] {
+  background: transparent;
+}
+
+[data-player='1'] { --sdv-player: #2f7fd1; }
+[data-player='2'] { --sdv-player: #d6453d; }
+[data-player='3'] { --sdv-player: #e0a100; }
+[data-player='4'] { --sdv-player: #8a4fc7; }
+
+.sdv-players {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--sdv-paper-deep);
+}
+
+.sdv-players__btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+}
+
+.sdv-players__btn[aria-checked='true'] {
+  background: var(--sdv-paper);
+  box-shadow: 0 0 0 2px var(--sdv-ink);
+}
+
+.sdv-players__dot {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--sdv-player);
+  border-radius: 50%;
+  background: var(--sdv-player);
+}
+
+.sdv-players__btn[data-fallback] .sdv-players__dot,
+.sdv-players__dot[data-inherited] {
+  background: transparent;
+}
+
+/* Nobody: an empty dashed circle. */
+.sdv-players__btn[data-player='0'] .sdv-players__dot,
+.sdv-players__dot[data-player='0'] {
+  border: 2px dashed var(--sdv-edge);
+  background: transparent;
+}
+
+.sdv-icon-btn--framed {
+  border: 1.5px solid var(--sdv-edge);
+  background: var(--sdv-paper);
+}
+
+.sdv-filters__grow {
+  flex: 1;
+  font-size: 12.5px;
+  white-space: nowrap;
 }
 
 .sdv-task__menu p {

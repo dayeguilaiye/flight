@@ -45,5 +45,9 @@ CREATE TABLE stardew_events (
     created_at TEXT NOT NULL
 );
 `,
+	}, {
+		Name: "stardew.0002_task_assignee",
+		// 0 means the task was not given to anyone.
+		SQL: `ALTER TABLE stardew_tasks ADD COLUMN assignee INTEGER NOT NULL DEFAULT 0;`,
 	}}
 }

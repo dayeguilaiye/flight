@@ -389,3 +389,53 @@ func TestHandlerContract(t *testing.T) {
 		t.Fatalf("unknown route status = %d", recorder.Code)
 	}
 }
+
+func TestTaskAssignment(t *testing.T) {
+	service := newTestService(t)
+	ctx := context.Background()
+
+	state, err := service.AddTask(ctx, nil, "酿酒")
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := state.Tasks[0].ID
+	if state.Tasks[0].Assignee != 0 {
+		t.Fatalf("a new task is assigned to %d, want nobody", state.Tasks[0].Assignee)
+	}
+	state, err = service.AddTask(ctx, &parent, "做酒桶")
+	if err != nil {
+		t.Fatal(err)
+	}
+	child := state.Tasks[1].ID
+
+	// Assigning the parent stores nothing on the subtask: it follows the parent until it is given away itself.
+	two := 2
+	state, err = service.UpdateTask(ctx, parent, TaskPatch{Assignee: &two})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.Tasks[0].Assignee != 2 || state.Tasks[1].Assignee != 0 {
+		t.Fatalf("after assigning the parent: %+v", state.Tasks)
+	}
+	four := 4
+	state, err = service.UpdateTask(ctx, child, TaskPatch{Assignee: &four})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.Tasks[0].Assignee != 2 || state.Tasks[1].Assignee != 4 {
+		t.Fatalf("after assigning the subtask: %+v", state.Tasks)
+	}
+	nobody := 0
+	if state, err = service.UpdateTask(ctx, parent, TaskPatch{Assignee: &nobody}); err != nil || state.Tasks[0].Assignee != 0 {
+		t.Fatalf("unassign: err = %v tasks = %+v", err, state.Tasks)
+	}
+
+	for _, invalid := range []int{-1, MaxPlayers + 1} {
+		if _, err := service.UpdateTask(ctx, parent, TaskPatch{Assignee: &invalid}); !errors.Is(err, errAssigneeInvalid) {
+			t.Fatalf("assignee %d: err = %v, want errAssigneeInvalid", invalid, err)
+		}
+	}
+	if _, err := service.UpdateTask(ctx, 999, TaskPatch{Assignee: &two}); !errors.Is(err, errNotFound) {
+		t.Fatalf("missing task: err = %v, want errNotFound", err)
+	}
+}

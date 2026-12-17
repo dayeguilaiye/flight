@@ -20,6 +20,8 @@ type Repository interface {
 	// SetTaskDone completes a task with its whole subtree, or reopens a task
 	// together with its ancestors.
 	SetTaskDone(ctx context.Context, id int64, done bool) error
+	// AssignTask gives a task to a player, or to nobody with 0.
+	AssignTask(ctx context.Context, id int64, assignee int) error
 	// DeleteTask removes a task and its subtree.
 	DeleteTask(ctx context.Context, id int64) error
 

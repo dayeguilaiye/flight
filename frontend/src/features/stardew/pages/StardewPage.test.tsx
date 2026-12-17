@@ -50,14 +50,15 @@ function stubBackend(options: { authenticated: boolean; state?: Partial<StardewS
       }
       if (url === '/api/v1/stardew/tasks' && method === 'POST') {
         nextId += 1
-        state = { ...state, tasks: [...state.tasks, { id: nextId, parentId: body.parentId, title: body.title, done: false }] }
+        state = { ...state, tasks: [...state.tasks, { id: nextId, parentId: body.parentId, title: body.title, done: false, assignee: 0 }] }
         return json({ ...state, canEdit: true }, 201)
       }
       const taskMatch = /^\/api\/v1\/stardew\/tasks\/(\d+)$/.exec(url)
       if (taskMatch && method === 'PATCH') {
         const id = Number(taskMatch[1])
         // Mirrors the server rule: finishing a task finishes its direct subtasks too.
-        state = { ...state, tasks: state.tasks.map((task) => (task.id === id || (body.done && task.parentId === id) ? { ...task, done: body.done } : task)) }
+        if (body.assignee !== undefined) state = { ...state, tasks: state.tasks.map((task) => (task.id === id ? { ...task, assignee: body.assignee } : task)) }
+        else state = { ...state, tasks: state.tasks.map((task) => (task.id === id || (body.done && task.parentId === id) ? { ...task, done: body.done } : task)) }
         return view()
       }
       if (url === '/api/v1/stardew/events' && method === 'POST') {
@@ -184,14 +185,53 @@ describe('StardewPage', () => {
     expect(calls).toContainEqual({ method: 'PUT', url: '/api/v1/stardew/date', body: { year: 1, season: 'spring', day: 13 } })
   })
 
+  it('assigns tasks to players and filters by the player this browser remembers', async () => {
+    const user = userEvent.setup()
+    stubBackend({
+      authenticated: true,
+      state: {
+        tasks: [
+          { id: 1, parentId: null, title: '酿酒', done: false, assignee: 0 },
+          { id: 2, parentId: 1, title: '做酒桶', done: false, assignee: 0 },
+          { id: 3, parentId: null, title: '修桥', done: false, assignee: 0 },
+        ],
+      },
+    })
+    renderPage('/stardew?tab=tasks')
+
+    // Giving the parent to a player gives the subtask to that player too.
+    await user.click(await screen.findByRole('button', { name: '酿酒' }))
+    await user.click(screen.getByRole('button', { name: '把“酿酒”指派给' }))
+    await user.click(within(screen.getByRole('radiogroup', { name: '把“酿酒”指派给' })).getByRole('radio', { name: '红色玩家' }))
+    await waitFor(() => expect(screen.getAllByRole('img', { name: '归红色玩家' })).toHaveLength(2))
+
+    // The subtask can still go to someone else.
+    await user.click(screen.getByRole('button', { name: '做酒桶' }))
+    await user.click(screen.getByRole('button', { name: '把“做酒桶”指派给' }))
+    await user.click(within(screen.getByRole('radiogroup', { name: '把“做酒桶”指派给' })).getByRole('radio', { name: '蓝色玩家' }))
+    expect(await screen.findByRole('img', { name: '归蓝色玩家' })).toBeTruthy()
+    expect(screen.getAllByRole('img', { name: '归红色玩家' })).toHaveLength(1)
+
+    // Choosing the current player keeps that player's tasks and what leads to them.
+    await user.click(within(screen.getByRole('radiogroup', { name: '当前玩家' })).getByRole('radio', { name: '蓝色玩家' }))
+    expect(screen.queryByRole('checkbox', { name: '完成“修桥”' })).toBeNull()
+    expect(screen.getByRole('checkbox', { name: '完成“酿酒”' })).toBeTruthy()
+    expect(screen.getByRole('checkbox', { name: '完成“做酒桶”' })).toBeTruthy()
+    expect(window.localStorage.getItem('flight.stardew.player')).toBe('1')
+
+    await user.click(within(screen.getByRole('radiogroup', { name: '当前玩家' })).getByRole('radio', { name: '黄色玩家' }))
+    expect(screen.getByText('没有指派给黄色玩家的任务。')).toBeTruthy()
+    window.localStorage.clear()
+  })
+
   it('builds a task tree and shows what the server decided about completion', async () => {
     const user = userEvent.setup()
     stubBackend({
       authenticated: true,
       state: {
         tasks: [
-          { id: 1, parentId: null, title: '酿酒', done: false },
-          { id: 2, parentId: 1, title: '做酒桶', done: false },
+          { id: 1, parentId: null, title: '酿酒', done: false, assignee: 0 },
+          { id: 2, parentId: 1, title: '做酒桶', done: false, assignee: 0 },
         ],
       },
     })

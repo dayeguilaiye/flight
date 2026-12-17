@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useI18n } from '../../../shared/i18n/I18nProvider'
-import { seasons, type Season } from '../types'
+import { players, seasons, type Player, type Season } from '../types'
 
 type StepperProps = {
   label: string
@@ -81,4 +81,41 @@ export function SeasonMarks({ available }: { available: readonly Season[] }) {
 
 export function formatGold(value: number): string {
   return `${Math.round(value).toLocaleString('en-US')}g`
+}
+
+type PlayerPickerProps = {
+  label: string
+  /** The chosen player, or 0 for nobody. */
+  value: number
+  onChange: (player: number) => void
+  /** What choosing nobody means here. */
+  noneLabel: string
+  /** A player the value falls back to while it is 0; its dot is ringed, not filled in. */
+  fallback?: number
+  disabled?: boolean
+}
+
+/** Up to four co-op players as colored dots, plus nobody, as a single-choice group. */
+export function PlayerPicker({ label, value, onChange, noneLabel, fallback = 0, disabled }: PlayerPickerProps) {
+  const { t } = useI18n()
+  return (
+    <div aria-label={label} className="sdv-players" role="radiogroup">
+      {[0, ...players].map((player) => (
+        <button
+          aria-checked={value === player}
+          aria-label={player === 0 ? noneLabel : t(`stardew.players.name.${player as Player}`)}
+          className="sdv-players__btn"
+          data-fallback={(value === 0 && player !== 0 && fallback === player) || undefined}
+          data-player={player}
+          disabled={disabled}
+          key={player}
+          onClick={() => onChange(player)}
+          role="radio"
+          type="button"
+        >
+          <span aria-hidden="true" className="sdv-players__dot" />
+        </button>
+      ))}
+    </div>
+  )
 }

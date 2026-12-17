@@ -46,7 +46,7 @@ func (s *Service) AddTask(ctx context.Context, parentID *int64, title string) (S
 	return s.after(ctx, s.repository.CreateTask(ctx, parentID, title, s.now()))
 }
 
-// UpdateTask renames a task and/or changes its completion.
+// UpdateTask renames a task, changes its completion and/or gives it to a player.
 func (s *Service) UpdateTask(ctx context.Context, id int64, patch TaskPatch) (State, error) {
 	if patch.Title != nil {
 		title, err := cleanText("title", *patch.Title, MaxTitleLength, true)
@@ -57,8 +57,16 @@ func (s *Service) UpdateTask(ctx context.Context, id int64, patch TaskPatch) (St
 			return State{}, err
 		}
 	}
+	if patch.Assignee != nil && (*patch.Assignee < 0 || *patch.Assignee > MaxPlayers) {
+		return State{}, errAssigneeInvalid
+	}
 	if patch.Done != nil {
 		if err := s.repository.SetTaskDone(ctx, id, *patch.Done); err != nil {
+			return State{}, err
+		}
+	}
+	if patch.Assignee != nil {
+		if err := s.repository.AssignTask(ctx, id, *patch.Assignee); err != nil {
 			return State{}, err
 		}
 	}

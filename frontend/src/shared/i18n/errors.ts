@@ -48,6 +48,7 @@ const errorKeys: Record<string, TranslationKey> = {
   stardew_item_key_invalid: 'error.stardew_item_key_invalid',
   stardew_text_required: 'error.stardew_text_required',
   stardew_text_too_long: 'error.stardew_text_too_long',
+  stardew_assignee_invalid: 'error.stardew_assignee_invalid',
   stardew_parent_missing: 'error.stardew_parent_missing',
   stardew_task_too_deep: 'error.stardew_task_too_deep',
 }

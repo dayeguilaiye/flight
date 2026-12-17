@@ -75,12 +75,13 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	case collection == "tasks" && hasID && r.Method == http.MethodPatch:
 		var request struct {
-			Title *string `json:"title"`
-			Done  *bool   `json:"done"`
+			Title    *string `json:"title"`
+			Done     *bool   `json:"done"`
+			Assignee *int    `json:"assignee"`
 		}
 		if decodeJSON(w, r, &request) {
 			h.respond(w, r, true, http.StatusOK, func() (State, error) {
-				return h.service.UpdateTask(ctx, id, TaskPatch{Title: request.Title, Done: request.Done})
+				return h.service.UpdateTask(ctx, id, TaskPatch{Title: request.Title, Done: request.Done, Assignee: request.Assignee})
 			})
 		}
 	case collection == "tasks" && hasID && r.Method == http.MethodDelete:
@@ -174,6 +175,11 @@ func writeDomainError(w http.ResponseWriter, r *http.Request, err error) {
 		})
 	case errors.Is(err, errItemKeyInvalid):
 		httpapi.WritePublicError(w, http.StatusBadRequest, httpapi.PublicError{Code: "stardew_item_key_invalid", Message: "The item key is malformed.", Field: "key"})
+	case errors.Is(err, errAssigneeInvalid):
+		httpapi.WritePublicError(w, http.StatusBadRequest, httpapi.PublicError{
+			Code: "stardew_assignee_invalid", Message: "The assignee is not a player.", Field: "assignee",
+			Params: map[string]any{"max": MaxPlayers},
+		})
 	case errors.Is(err, errParentMissing):
 		httpapi.WritePublicError(w, http.StatusBadRequest, httpapi.PublicError{Code: "stardew_parent_missing", Message: "The parent task does not exist.", Field: "parentId"})
 	case errors.Is(err, errTaskTooDeep):

@@ -16,6 +16,8 @@ export const taskSchema = z.object({
   parentId: z.number().int().nullable(),
   title: z.string(),
   done: z.boolean(),
+  /** The player the task was given to (1–4), or 0 for nobody: it then follows the task above it. */
+  assignee: z.number().int().min(0).max(4),
 })
 export type Task = z.infer<typeof taskSchema>
 
@@ -43,6 +45,11 @@ export type StardewState = z.infer<typeof stardewStateSchema>
 
 export type ClipDraft = { label: string; content: string }
 export type EventDraft = { season: Season; day: number; title: string; note: string }
+
+/** Co-op players, told apart by color. 0 stands for nobody. */
+export const players = [1, 2, 3, 4] as const
+export type Player = (typeof players)[number]
+export type PlayerOrNone = Player | 0
 
 export const tabs = ['bundles', 'tasks', 'clips', 'planner'] as const
 export type Tab = (typeof tabs)[number]

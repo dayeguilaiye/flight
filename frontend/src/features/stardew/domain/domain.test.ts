@@ -3,7 +3,7 @@ import { crops, itemKey, rooms, type Crop } from '../data/catalog'
 import { availabilityIn, bundleProgress, overallProgress } from './bundles'
 import { nextDay, previousDay, weekdayOf } from './calendar'
 import { bestPurchase, cropOutlook, seasonOutlooks, type PlannerOptions } from './planner'
-import { buildTaskTree, childProgress } from './tasks'
+import { buildTaskTree, childProgress, involves } from './tasks'
 
 function crop(id: string): Crop {
   const found = crops.find((candidate) => candidate.id === id)
@@ -72,16 +72,38 @@ describe('bundle availability', () => {
 describe('task tree', () => {
   it('nests subtasks under their parents in creation order', () => {
     const tree = buildTaskTree([
-      { id: 1, parentId: null, title: '酿酒', done: false },
-      { id: 2, parentId: 1, title: '做酒桶', done: true },
-      { id: 3, parentId: 2, title: '砍树', done: true },
-      { id: 4, parentId: 1, title: '种啤酒花', done: false },
-      { id: 5, parentId: 99, title: '孤儿', done: false },
+      { id: 1, parentId: null, title: '酿酒', done: false, assignee: 0 },
+      { id: 2, parentId: 1, title: '做酒桶', done: true, assignee: 0 },
+      { id: 3, parentId: 2, title: '砍树', done: true, assignee: 0 },
+      { id: 4, parentId: 1, title: '种啤酒花', done: false, assignee: 0 },
+      { id: 5, parentId: 99, title: '孤儿', done: false, assignee: 0 },
     ])
     expect(tree.map((node) => node.title)).toEqual(['酿酒', '孤儿'])
     expect(tree[0].children.map((node) => node.title)).toEqual(['做酒桶', '种啤酒花'])
     expect(tree[0].children[0].children[0].title).toBe('砍树')
     expect(childProgress(tree[0])).toEqual({ done: 1, total: 2 })
+  })
+})
+
+describe('task owners', () => {
+  const tree = buildTaskTree([
+    { id: 1, parentId: null, title: '酿酒', done: false, assignee: 2 },
+    { id: 2, parentId: 1, title: '做酒桶', done: false, assignee: 0 },
+    { id: 3, parentId: 2, title: '砍树', done: false, assignee: 4 },
+    { id: 4, parentId: 2, title: '炼铜锭', done: false, assignee: 0 },
+    { id: 5, parentId: null, title: '修桥', done: false, assignee: 0 },
+  ])
+  const [wine, bridge] = tree
+  const keg = wine.children[0]
+
+  it('gives an unassigned subtask to whoever the task above belongs to', () => {
+    expect([wine.owner, keg.owner, keg.children[0].owner, keg.children[1].owner, bridge.owner]).toEqual([2, 2, 4, 2, 0])
+  })
+
+  it('finds the tasks a player has a part in', () => {
+    // Player 4 only has a subtask, but the tasks above it lead there.
+    expect([involves(wine, 4), involves(keg, 4), involves(keg.children[1], 4)]).toEqual([true, true, false])
+    expect([involves(wine, 2), involves(bridge, 2), involves(wine, 1)]).toEqual([true, false, false])
   })
 })
 

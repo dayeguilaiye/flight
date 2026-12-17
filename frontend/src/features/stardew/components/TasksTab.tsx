@@ -1,9 +1,10 @@
 import { useId, useMemo, useState, type FormEvent } from 'react'
 import { useI18n } from '../../../shared/i18n/I18nProvider'
-import { buildTaskTree, childProgress, countOpen, type TaskNode } from '../domain/tasks'
+import { buildTaskTree, childProgress, countOpen, involves, type TaskNode } from '../domain/tasks'
+import { useCurrentPlayer } from '../hooks/useCurrentPlayer'
 import type { StardewActions } from '../hooks/useStardew'
-import type { Task } from '../types'
-import { ToggleChip } from './controls'
+import type { Player, Task } from '../types'
+import { PlayerPicker, ToggleChip } from './controls'
 import { IconCheck, IconChevron, IconPencil, IconPlus, IconTrash } from './icons'
 
 type TasksTabProps = {
@@ -13,16 +14,20 @@ type TasksTabProps = {
   actions: StardewActions
 }
 
-type RowMode = { id: number; mode: 'menu' | 'rename' | 'child' | 'delete' }
+type RowMode = { id: number; mode: 'menu' | 'rename' | 'child' | 'delete' | 'assign' }
 
-/** A to-do tree. Finishing a task finishes its subtasks; finishing subtasks leaves the parent open. */
+/**
+ * A to-do tree. Finishing a task finishes its subtasks; finishing subtasks leaves the parent open.
+ * A task can be given to one of four players; its subtasks follow unless given to someone else.
+ */
 export function TasksTab({ tasks, canEdit, busy, actions }: TasksTabProps) {
   const { t } = useI18n()
   const [hideDone, setHideDone] = useState(false)
   const [collapsed, setCollapsed] = useState<ReadonlySet<number>>(new Set())
   const [active, setActive] = useState<RowMode | null>(null)
+  const [me, setMe] = useCurrentPlayer()
   const tree = useMemo(() => buildTaskTree(tasks), [tasks])
-  const open = countOpen(tasks)
+  const open = countOpen(tree, me)
 
   function toggleCollapsed(id: number) {
     setCollapsed((current) => {
@@ -35,6 +40,7 @@ export function TasksTab({ tasks, canEdit, busy, actions }: TasksTabProps) {
 
   function renderNode(node: TaskNode, depth: number) {
     if (hideDone && node.done) return null
+    if (me !== 0 && !involves(node, me)) return null
     const progress = childProgress(node)
     const isCollapsed = collapsed.has(node.id)
     const mode = active?.id === node.id ? active.mode : null
@@ -72,6 +78,15 @@ export function TasksTab({ tasks, canEdit, busy, actions }: TasksTabProps) {
           ) : (
             <p className="sdv-task__title">{node.title}</p>
           )}
+          {node.owner !== 0 ? (
+            <span
+              aria-label={t('stardew.players.owner', { player: t(`stardew.players.name.${node.owner as Player}`) })}
+              className="sdv-task__owner"
+              data-inherited={node.assignee === 0 || undefined}
+              data-player={node.owner}
+              role="img"
+            />
+          ) : null}
           {progress.total > 0 ? (
             <span aria-label={t('stardew.tasks.childProgress', { done: progress.done, total: progress.total })} className="sdv-task__count">
               {progress.done}/{progress.total}
@@ -82,19 +97,31 @@ export function TasksTab({ tasks, canEdit, busy, actions }: TasksTabProps) {
         {mode === 'menu' ? (
           <div className="sdv-task__menu">
             {depth < 6 ? (
-              <button className="sdv-btn sdv-btn--small" onClick={() => setActive({ id: node.id, mode: 'child' })} type="button">
-                <IconPlus size={16} />
-                {t('stardew.tasks.addChild')}
+              <button aria-label={t('stardew.tasks.addChild')} className="sdv-icon-btn sdv-icon-btn--framed" onClick={() => setActive({ id: node.id, mode: 'child' })} type="button">
+                <IconPlus size={18} />
               </button>
             ) : null}
-            <button className="sdv-btn sdv-btn--small" onClick={() => setActive({ id: node.id, mode: 'rename' })} type="button">
-              <IconPencil size={16} />
-              {t('stardew.tasks.rename')}
+            <button aria-label={t('stardew.tasks.rename')} className="sdv-icon-btn sdv-icon-btn--framed" onClick={() => setActive({ id: node.id, mode: 'rename' })} type="button">
+              <IconPencil size={18} />
             </button>
-            <button className="sdv-btn sdv-btn--small sdv-btn--danger" onClick={() => setActive({ id: node.id, mode: 'delete' })} type="button">
-              <IconTrash size={16} />
-              {t('stardew.delete')}
+            <button aria-label={t('stardew.delete')} className="sdv-icon-btn sdv-icon-btn--framed sdv-icon-btn--danger" onClick={() => setActive({ id: node.id, mode: 'delete' })} type="button">
+              <IconTrash size={18} />
             </button>
+            <button aria-label={t('stardew.players.assign', { name: node.title })} className="sdv-icon-btn sdv-icon-btn--framed" onClick={() => setActive({ id: node.id, mode: 'assign' })} type="button">
+              <span aria-hidden="true" className="sdv-players__dot" data-inherited={node.assignee === 0 || undefined} data-player={node.owner} />
+            </button>
+          </div>
+        ) : null}
+        {mode === 'assign' ? (
+          <div className="sdv-task__menu">
+            <PlayerPicker
+              disabled={busy}
+              fallback={node.owner}
+              label={t('stardew.players.assign', { name: node.title })}
+              noneLabel={t(node.parentId === null ? 'stardew.players.unassigned' : 'stardew.players.followParent')}
+              onChange={(player) => void actions.assignTask(node.id, player).then(() => setActive({ id: node.id, mode: 'menu' }))}
+              value={node.assignee}
+            />
           </div>
         ) : null}
         {mode === 'delete' ? (
@@ -141,21 +168,24 @@ export function TasksTab({ tasks, canEdit, busy, actions }: TasksTabProps) {
     )
   }
 
-  const visibleRoots = tree.filter((node) => !hideDone || !node.done)
+  const visibleRoots = tree.filter((node) => (!hideDone || !node.done) && (me === 0 || involves(node, me)))
 
   return (
     <section aria-label={t('stardew.tab.tasks')} className="sdv-panel">
       {canEdit ? <TitleForm busy={busy} label={t('stardew.tasks.newLabel')} onSubmit={(title) => actions.addTask(title, null)} submitLabel={t('stardew.add')} /> : null}
       {tasks.length > 0 ? (
         <div className="sdv-filters">
-          <p className="sdv-hint">{t('stardew.tasks.openCount', { count: open })}</p>
+          <PlayerPicker label={t('stardew.players.current')} noneLabel={t('stardew.players.everyone')} onChange={setMe} value={me} />
+          <p className="sdv-hint sdv-filters__grow">{t('stardew.tasks.openCount', { count: open })}</p>
           <ToggleChip onChange={setHideDone} pressed={hideDone}>
             {t('stardew.tasks.hideDone')}
           </ToggleChip>
         </div>
       ) : null}
       {tasks.length === 0 ? <p className="sdv-empty">{canEdit ? t('stardew.tasks.emptyEditable') : t('stardew.tasks.empty')}</p> : null}
-      {tasks.length > 0 && visibleRoots.length === 0 ? <p className="sdv-empty">{t('stardew.tasks.allDone')}</p> : null}
+      {tasks.length > 0 && visibleRoots.length === 0 ? (
+        <p className="sdv-empty">{me !== 0 && !tree.some((node) => involves(node, me)) ? t('stardew.tasks.noneForPlayer', { player: t(`stardew.players.name.${me as Player}`) }) : t('stardew.tasks.allDone')}</p>
+      ) : null}
       <ul className="sdv-tasks">{tree.map((node) => renderNode(node, 1))}</ul>
       {canEdit && tasks.length > 0 ? <p className="sdv-hint">{t('stardew.tasks.rule')}</p> : null}
     </section>

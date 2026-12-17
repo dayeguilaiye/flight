@@ -121,6 +121,7 @@ export function useStardew() {
       addTask: (title: string, parentId: number | null) => mutate('task:add', () => api.addTask(title, parentId)),
       renameTask: (id: number, title: string) => mutate(`task:${id}`, () => api.updateTask(id, { title })),
       setTaskDone: (id: number, done: boolean) => mutate(`task:${id}`, () => api.updateTask(id, { done })),
+      assignTask: (id: number, assignee: number) => mutate(`task:${id}`, () => api.updateTask(id, { assignee })),
       deleteTask: (id: number) => mutate(`task:${id}`, () => api.deleteTask(id)),
       addClip: (draft: ClipDraft) => mutate('clip:add', () => api.addClip(draft)),
       updateClip: (id: number, draft: ClipDraft) => mutate(`clip:${id}`, () => api.updateClip(id, draft)),

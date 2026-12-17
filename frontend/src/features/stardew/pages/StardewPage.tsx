@@ -14,7 +14,6 @@ import { SeasonCalendar } from '../components/SeasonCalendar'
 import { Sheet } from '../components/Sheet'
 import { TasksTab } from '../components/TasksTab'
 import { nextDay } from '../domain/calendar'
-import { countOpen } from '../domain/tasks'
 import { useStardew } from '../hooks/useStardew'
 import { tabs, type Season, type Tab } from '../types'
 import './stardew.css'
@@ -135,7 +134,7 @@ export function StardewPage() {
             <nav aria-label={t('stardew.tabsLabel')} className="sdv-tabs">
               {tabs.map((entry) => {
                 const TabIcon = tabIcons[entry]
-                const open = entry === 'tasks' ? countOpen(state.tasks) : 0
+                const open = entry === 'tasks' ? state.tasks.filter((task) => !task.done).length : 0
                 return (
                   <button aria-current={tab === entry ? 'page' : undefined} className="sdv-tabs__btn" key={entry} onClick={() => selectTab(entry)} type="button">
                     <TabIcon size={22} />

@@ -18,6 +18,8 @@ const (
 	MaxYear = 999
 	// MaxTaskDepth is the deepest allowed task nesting; a root task has depth 1.
 	MaxTaskDepth = 6
+	// MaxPlayers is how many co-op players a task can be assigned to; they are numbered from 1.
+	MaxPlayers = 4
 	// Text limits, in characters (runes).
 	MaxTitleLength   = 120
 	MaxNoteLength    = 500
@@ -55,12 +57,15 @@ func (d Date) validate() error {
 }
 
 // Task is one node of the task tree. ParentID is nil for a root task. A done
-// task never has an open descendant.
+// task never has an open descendant. Assignee is the player (1 to MaxPlayers)
+// the task was given to, or 0 when it was not given to anyone: such a task
+// belongs to whoever the nearest assigned task above it belongs to.
 type Task struct {
 	ID       int64  `json:"id"`
 	ParentID *int64 `json:"parentId"`
 	Title    string `json:"title"`
 	Done     bool   `json:"done"`
+	Assignee int    `json:"assignee"`
 }
 
 // Clip is a saved snippet meant to be copied, such as a host address.
@@ -91,8 +96,9 @@ type State struct {
 
 // TaskPatch changes a task; nil fields are left alone.
 type TaskPatch struct {
-	Title *string
-	Done  *bool
+	Title    *string
+	Done     *bool
+	Assignee *int
 }
 
 // fieldError is a validation failure tied to one request field.
@@ -107,13 +113,14 @@ func (e *fieldError) Unwrap() error { return e.cause }
 
 // Domain errors. The handler maps each to a stable public error code.
 var (
-	errDateInvalid    = errors.New("date is outside the game calendar")
-	errItemKeyInvalid = errors.New("item key is malformed")
-	errTextRequired   = errors.New("text is required")
-	errTextTooLong    = errors.New("text is too long")
-	errParentMissing  = errors.New("parent task does not exist")
-	errTaskTooDeep    = errors.New("task nesting is too deep")
-	errNotFound       = errors.New("resource not found")
+	errDateInvalid     = errors.New("date is outside the game calendar")
+	errItemKeyInvalid  = errors.New("item key is malformed")
+	errTextRequired    = errors.New("text is required")
+	errTextTooLong     = errors.New("text is too long")
+	errParentMissing   = errors.New("parent task does not exist")
+	errTaskTooDeep     = errors.New("task nesting is too deep")
+	errAssigneeInvalid = errors.New("assignee is not a player")
+	errNotFound        = errors.New("resource not found")
 )
 
 var itemKeyPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*){2}$`)

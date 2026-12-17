@@ -54,10 +54,10 @@ func (r *SQLiteRepository) Load(ctx context.Context) (State, error) {
 		return State{}, fmt.Errorf("load collected items: %w", err)
 	}
 
-	err = r.each(ctx, `SELECT id, parent_id, title, done FROM stardew_tasks ORDER BY id`, func(rows *sql.Rows) error {
+	err = r.each(ctx, `SELECT id, parent_id, title, done, assignee FROM stardew_tasks ORDER BY id`, func(rows *sql.Rows) error {
 		var task Task
 		var parentID sql.NullInt64
-		if err := rows.Scan(&task.ID, &parentID, &task.Title, &task.Done); err != nil {
+		if err := rows.Scan(&task.ID, &parentID, &task.Title, &task.Done, &task.Assignee); err != nil {
 			return err
 		}
 		if parentID.Valid {
@@ -181,6 +181,10 @@ func (r *SQLiteRepository) SetTaskDone(ctx context.Context, id int64, done bool)
 }
 
 // DeleteTask removes a task; the foreign key cascade removes its subtree.
+func (r *SQLiteRepository) AssignTask(ctx context.Context, id int64, assignee int) error {
+	return r.execOne(ctx, "assign task", `UPDATE stardew_tasks SET assignee = ? WHERE id = ?`, assignee, id)
+}
+
 func (r *SQLiteRepository) DeleteTask(ctx context.Context, id int64) error {
 	return r.execOne(ctx, "delete task", `DELETE FROM stardew_tasks WHERE id = ?`, id)
 }
