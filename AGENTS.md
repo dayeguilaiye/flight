@@ -18,3 +18,5 @@ Before calling a change done:
 gofmt -l . && go vet ./... && go test ./...
 pnpm --dir frontend lint && pnpm --dir frontend typecheck && pnpm --dir frontend test
 ```
+
+Do not build or run the Docker image to verify a change locally; the release workflow builds it.
