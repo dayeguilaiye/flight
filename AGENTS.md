@@ -16,6 +16,7 @@ Before calling a change done:
 
 ```bash
 gofmt -l . && go vet ./... && go test ./...
+go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./...
 pnpm --dir frontend lint && pnpm --dir frontend typecheck && pnpm --dir frontend test
 ```
 

@@ -340,6 +340,9 @@ func TestHandlerContract(t *testing.T) {
 		t.Fatalf("state = %+v", state)
 	}
 	recorder = serve(handler, cookie, http.MethodPost, "/api/v1/stardew/tasks", `{"title":"做酒桶","parentId":1}`)
+	if recorder.Code != http.StatusCreated {
+		t.Fatalf("create subtask status = %d body = %s", recorder.Code, recorder.Body)
+	}
 	recorder = serve(handler, cookie, http.MethodPatch, "/api/v1/stardew/tasks/1", `{"done":true}`)
 	state = decodeState(t, recorder)
 	if recorder.Code != http.StatusOK || len(state.Tasks) != 2 || !state.Tasks[1].Done || *state.Tasks[1].ParentID != 1 {
