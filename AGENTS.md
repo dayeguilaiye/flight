@@ -1,21 +1,18 @@
-<!-- TRELLIS:START -->
-# Trellis Instructions
+# Flight
 
-These instructions are for AI assistants working in this project.
+A personal site of independent tools and experiments: a React frontend embedded in one Go binary, with SQLite for the features that store data.
 
-This project is managed by Trellis. The working knowledge you need lives under `.trellis/`:
+- [PRODUCT.md](PRODUCT.md) — what the product is and what each page does. Update it when a feature is added or changes.
+- [docs/architecture.md](docs/architecture.md) — layout, API boundaries and the build.
+- [DESIGN.md](DESIGN.md) — the implemented visual tokens and named design rules.
+- [docs/conventions/](docs/conventions/) — coding conventions for `backend/` and `frontend/`. Read the files for the layer you are about to change.
+- [docs/deployment.md](docs/deployment.md) — deployment, backups and rollback.
 
-- `.trellis/workflow.md` — development phases, when to create tasks, skill routing
-- `.trellis/spec/` — package- and layer-scoped coding guidelines (read before writing code in a given layer)
-- `.trellis/workspace/` — per-developer journals and session traces
-- `.trellis/tasks/` — active and archived tasks (PRDs, research, jsonl context)
+A feature is a vertical slice: `internal/features/<feature>` and `frontend/src/features/<feature>`. Features do not import each other.
 
-If a Trellis command is available on your platform (e.g. `/trellis:finish-work`, `/trellis:continue`), prefer it over manual steps. Not every platform exposes every command.
+Before calling a change done:
 
-If you're using Codex or another agent-capable tool, additional project-scoped helpers may live in:
-- `.agents/skills/` — reusable Trellis skills
-- `.codex/agents/` — optional custom subagents
-
-Managed by Trellis. Edits outside this block are preserved; edits inside may be overwritten by a future `trellis update`.
-
-<!-- TRELLIS:END -->
+```bash
+gofmt -l . && go vet ./... && go test ./...
+pnpm --dir frontend lint && pnpm --dir frontend typecheck && pnpm --dir frontend test
+```

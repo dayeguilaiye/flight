@@ -12,7 +12,7 @@ Flight is a collection of unrelated experiments and tools. The architecture opti
 
 The repository is intentionally a modular monolith, not a microservice system. A feature is a vertical slice; `shared` and `platform` are supporting modules, not dumping grounds.
 
-Frontend visual decisions live in `.trellis/spec/frontend/visual-design.md` and `.trellis/spec/frontend/surface-modes.md`. A feature task may choose a mode and local accent, but it must inherit the project tokens and accessibility rules.
+Frontend visual decisions live in `docs/conventions/frontend/visual-design.md` and `docs/conventions/frontend/surface-modes.md`. A feature may choose a mode and local accent, but it must inherit the project tokens and accessibility rules.
 
 ## 2. Repository layout
 
