@@ -156,6 +156,65 @@ describe('StardewPage', () => {
     expect(screen.getByRole('checkbox', { name: '已收集香味浆果' })).toBeTruthy()
   })
 
+  it('searches bundle items by name or pinyin and says plainly when nothing needs it', async () => {
+    const user = userEvent.setup()
+    const { calls } = stubBackend({ authenticated: true })
+    renderPage()
+
+    const opener = await screen.findByRole('button', { name: '搜物品：名字、拼音或首字母' })
+    await user.click(opener)
+    const dialog = screen.getByRole('dialog', { name: '搜索献祭物品' })
+    const field = within(dialog).getByRole('searchbox', { name: '物品名字、拼音或首字母' })
+    expect(document.activeElement).toBe(field)
+    expect(within(dialog).getByText(/输入名字、全拼或首字母/)).toBeTruthy()
+
+    await user.type(field, '南瓜')
+    expect(within(dialog).getByText('找到 2 个，还缺 2 个')).toBeTruthy()
+    expect(within(dialog).getByText('茶水间 · 秋季作物收集包')).toBeTruthy()
+    expect(within(dialog).getByText('茶水间 · 高品质作物收集包')).toBeTruthy()
+
+    // Ticking a result saves it and leaves the row where it is, under the finger.
+    await user.click(within(dialog).getAllByRole('checkbox', { name: '已收集南瓜' })[0])
+    await waitFor(() => expect(within(dialog).getAllByRole('checkbox', { name: '已收集南瓜' }).map((box) => box.getAttribute('aria-checked'))).toEqual(['true', 'false']))
+    expect(calls).toContainEqual({ method: 'PUT', url: '/api/v1/stardew/collected', body: { key: 'pantry/fall-crops/pumpkin', collected: true } })
+    expect(within(dialog).getByText('找到 2 个，还缺 1 个')).toBeTruthy()
+
+    await user.click(within(dialog).getByRole('button', { name: '清空搜索' }))
+    await user.type(field, 'ng')
+    expect(within(dialog).getAllByRole('checkbox', { name: '已收集南瓜' })).toHaveLength(2)
+
+    await user.clear(field)
+    await user.type(field, '猪肉')
+    expect(within(dialog).getByText('献祭不需要「猪肉」')).toBeTruthy()
+    expect(within(dialog).getByText('没有找到这个名字的物品。')).toBeTruthy()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(opener)
+  })
+
+  it('jumps from a search result to the item in its bundle', async () => {
+    const user = userEvent.setup()
+    stubBackend({ authenticated: true })
+    renderPage()
+
+    // Pumpkins grow in fall, so this filter would hide them in spring.
+    await user.click(await screen.findByRole('button', { name: '只看春季能拿的' }))
+    await user.click(screen.getByRole('button', { name: '搜物品：名字、拼音或首字母' }))
+    const dialog = screen.getByRole('dialog', { name: '搜索献祭物品' })
+    await user.type(within(dialog).getByRole('searchbox'), 'nangua')
+    const row = within(dialog).getByText('茶水间 · 高品质作物收集包').closest('li')
+    if (!row) throw new Error('result row is missing')
+    await user.click(within(row).getByRole('button', { expanded: false }))
+    await user.click(within(row).getByRole('button', { name: '在收集包里查看' }))
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('tab', { name: /茶水间/ }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('button', { name: '只看春季能拿的' }).getAttribute('aria-pressed')).toBe('false')
+    const revealed = document.querySelector<HTMLElement>('[data-item-key="pantry/quality-crops/pumpkin"]')
+    expect(revealed && within(revealed).getByText('获取方式')).toBeTruthy()
+  })
+
   it('keeps the calendar on top, opens a day and advances the date', async () => {
     const user = userEvent.setup()
     const { calls } = stubBackend({

@@ -16,6 +16,11 @@ export function availabilityIn(item: Pick<BundleItem, 'seasons'>, season: Season
   return item.seasons.length >= 4 ? 'any' : 'limited'
 }
 
+/** A vault payment in gold, as opposed to an item such as the gold bar (`gold-bar`). */
+export function isGoldPayment(item: Pick<BundleItem, 'id'>): boolean {
+  return /^gold-\d+$/.test(item.id)
+}
+
 export type BundleProgress = { collected: number; slots: number; complete: boolean }
 
 export function bundleProgress(room: Room, bundle: Bundle, collected: ReadonlySet<string>): BundleProgress {

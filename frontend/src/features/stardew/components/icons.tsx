@@ -21,6 +21,7 @@ export const IconCopy = (props: IconProps) => <Icon {...props}><rect height="12"
 export const IconLock = (props: IconProps) => <Icon {...props}><rect height="10" rx="2" width="14" x="5" y="10" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></Icon>
 export const IconUnlock = (props: IconProps) => <Icon {...props}><rect height="10" rx="2" width="14" x="5" y="10" /><path d="M8 10V7a4 4 0 0 1 7.5-2" /></Icon>
 export const IconMoon = (props: IconProps) => <Icon {...props}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></Icon>
+export const IconSearch = (props: IconProps) => <Icon {...props}><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></Icon>
 export const IconStar = (props: IconProps) => <Icon {...props}><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor" /></Icon>
 /** Tab icons: a junimo-hut-like bundle chest, a checklist, a clipboard and a sprout. */
 export const IconBundle = (props: IconProps) => <Icon {...props}><path d="M4 10h16v9H4zM4 10l2-5h12l2 5M12 10v9M9.5 14h5" /></Icon>

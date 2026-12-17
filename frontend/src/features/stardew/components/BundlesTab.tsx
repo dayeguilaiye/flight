@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../../shared/i18n/I18nProvider'
-import { itemKey, rooms, type Bundle, type BundleItem, type Room } from '../data/catalog'
-import { availabilityIn, bundleProgress, overallProgress, roomProgress, type Availability } from '../domain/bundles'
+import { itemKey, rooms, type Bundle, type Room } from '../data/catalog'
+import { availabilityIn, bundleProgress, overallProgress, roomProgress } from '../domain/bundles'
+import type { SearchEntry } from '../domain/search'
 import type { Season } from '../types'
-import { SeasonMarks, ToggleChip, formatGold } from './controls'
-import { IconCheck, IconChevron, IconStar } from './icons'
+import { ToggleChip } from './controls'
+import { BundleSearch } from './BundleSearch'
+import { IconCheck, IconSearch } from './icons'
+import { ItemRow } from './ItemRow'
 
 type BundlesTabProps = {
   season: Season
@@ -20,14 +23,41 @@ export function BundlesTab({ season, collected, canEdit, onToggle }: BundlesTabP
   const [hideDone, setHideDone] = useState(false)
   const [onlyNow, setOnlyNow] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
+  const [searching, setSearching] = useState(false)
+  const section = useRef<HTMLElement>(null)
+  // An item revealed from the search, to scroll to once its room has rendered.
+  const pendingReveal = useRef<string | null>(null)
   const room = rooms.find((candidate) => candidate.id === roomId) ?? rooms[0]
   const overall = useMemo(() => overallProgress(rooms, collected), [collected])
   const seasonName = t(`stardew.seasonLong.${season}`)
 
+  useEffect(() => {
+    const key = pendingReveal.current
+    if (!key) return
+    pendingReveal.current = null
+    const row = section.current?.querySelector<HTMLElement>(`[data-item-key="${key}"]`)
+    if (!row) return
+    // Centre the row in the part of the screen the sticky header leaves visible.
+    const header = document.querySelector<HTMLElement>('.sdv-top')
+    const pinned = header && getComputedStyle(header).position === 'sticky'
+    row.style.scrollMarginTop = pinned ? `${header.getBoundingClientRect().height}px` : ''
+    row.querySelector<HTMLElement>('.sdv-item__main')?.focus({ preventScroll: true })
+    row.scrollIntoView?.({ block: 'center' })
+  })
+
+  function reveal(entry: SearchEntry) {
+    setSearching(false)
+    setRoomId(entry.room.id)
+    if (hideDone && bundleProgress(entry.room, entry.bundle, collected).complete) setHideDone(false)
+    if (onlyNow && availabilityIn(entry.item, season) === 'unavailable') setOnlyNow(false)
+    setOpen(entry.key)
+    pendingReveal.current = entry.key
+  }
+
   const bundles = room.bundles.filter((bundle) => !hideDone || !bundleProgress(room, bundle, collected).complete)
 
   return (
-    <section aria-label={t('stardew.tab.bundles')} className="sdv-panel">
+    <section aria-label={t('stardew.tab.bundles')} className="sdv-panel" ref={section}>
       <div className="sdv-overall">
         <p>
           <strong>{t('stardew.bundles.overall', { complete: overall.complete, total: overall.total })}</strong>
@@ -35,6 +65,14 @@ export function BundlesTab({ season, collected, canEdit, onToggle }: BundlesTabP
         </p>
         <progress aria-label={t('stardew.bundles.overallLabel')} max={overall.total} value={overall.complete} />
       </div>
+
+      <button className="sdv-search-entry" onClick={() => setSearching(true)} type="button">
+        <IconSearch size={18} />
+        <span>{t('stardew.search.placeholder')}</span>
+      </button>
+      {searching ? (
+        <BundleSearch canEdit={canEdit} collected={collected} onClose={() => setSearching(false)} onReveal={reveal} onToggle={onToggle} season={season} />
+      ) : null}
 
       <div aria-label={t('stardew.bundles.rooms')} className="sdv-rooms" role="tablist">
         {rooms.map((candidate) => {
@@ -138,6 +176,7 @@ function BundleCard({ room, bundle, season, collected, canEdit, onlyNow, open, o
               canEdit={canEdit}
               collected={collected.has(key)}
               item={item}
+              itemKey={key}
               key={key}
               onOpen={() => onOpen(open === key ? null : key)}
               onToggle={(next) => onToggle(key, next)}
@@ -149,79 +188,5 @@ function BundleCard({ room, bundle, season, collected, canEdit, onlyNow, open, o
         })}
       </ul>
     </article>
-  )
-}
-
-type ItemRowProps = {
-  item: BundleItem
-  season: Season
-  availability: Availability
-  collected: boolean
-  /** The bundle is already complete without this item. */
-  spare: boolean
-  canEdit: boolean
-  open: boolean
-  onOpen: () => void
-  onToggle: (collected: boolean) => void
-}
-
-function ItemRow({ item, season, availability, collected, spare, canEdit, open, onOpen, onToggle }: ItemRowProps) {
-  const { t } = useI18n()
-  const isGold = item.id.startsWith('gold-')
-  const amount = isGold ? formatGold(item.quantity) : item.quantity > 1 ? `×${item.quantity}` : ''
-  const seasonName = t(`stardew.seasonLong.${season}`)
-  const name = isGold ? amount : item.name
-
-  return (
-    <li className="sdv-item" data-availability={availability} data-collected={collected || undefined} data-spare={spare || undefined}>
-      <div className="sdv-item__row">
-        <button
-          aria-checked={collected}
-          aria-label={t('stardew.bundles.collectedLabel', { name })}
-          className="sdv-check"
-          disabled={!canEdit}
-          onClick={() => onToggle(!collected)}
-          role="checkbox"
-          type="button"
-        >
-          {collected ? <IconCheck size={18} /> : null}
-        </button>
-        <button aria-expanded={open} className="sdv-item__main" onClick={onOpen} type="button">
-          <span className="sdv-item__name">
-            {name}
-            {!isGold && amount ? <span className="sdv-item__qty">{amount}</span> : null}
-            {item.quality ? (
-              <span className="sdv-item__quality" data-quality={item.quality}>
-                <IconStar size={12} />
-                {t(`stardew.quality.${item.quality}`)}
-              </span>
-            ) : null}
-          </span>
-          <span className="sdv-item__source">{item.source}</span>
-          <span className="sdv-item__tags">
-            {availability === 'only' ? <span className="sdv-badge sdv-badge--accent">{t('stardew.bundles.only', { season: seasonName })}</span> : null}
-            {availability === 'unavailable' ? <span className="sdv-badge sdv-badge--off">{t('stardew.bundles.unavailable')}</span> : null}
-            {spare ? <span className="sdv-badge">{t('stardew.bundles.spare')}</span> : null}
-            {availability === 'limited' || availability === 'unavailable' ? <SeasonMarks available={item.seasons} /> : null}
-          </span>
-          <IconChevron className="sdv-item__chevron" size={18} />
-        </button>
-      </div>
-      {open ? (
-        <div className="sdv-item__detail">
-          <p className="sdv-item__how">{t('stardew.bundles.howTo')}</p>
-          <ul>
-            {item.tips.map((tip) => (
-              <li key={tip}>{tip}</li>
-            ))}
-          </ul>
-          <p className="sdv-item__when">
-            {item.seasons.length >= 4
-              ? t('stardew.bundles.anySeason')
-              : t('stardew.bundles.availableIn', { seasons: item.seasons.map((entry) => t(`stardew.seasonLong.${entry}`)).join(t('stardew.listSeparator')) })}
-          </p>
-        </div>
-      ) : null}
-    </li>
   )
 }
