@@ -11,6 +11,7 @@ export const deskObjectIds = [
   'notebook',
   'keyboard',
   'console',
+  'crate',
   'lamp',
   'mug',
   'plant',
@@ -83,9 +84,11 @@ function closeUps(placements: Record<DeskObjectId, Placement>, shots: Record<Foc
 
 /** Each spot leaves room for the plane (16 cm nose to tail, 9 cm across) at any yaw within its spread. */
 const landscapeSpots = [
-  spot('console', 0.53, 0, 0.08, 20, 30),
+  spot('crate', 0.53, 0, 0.08, 20, 30),
   spot('notebook', -0.47, MAT_THICKNESS, -0.07, 180, 30),
   spot('keyboard', -0.39, MAT_THICKNESS, 0.25, 180, 8),
+  // Behind the console, on the mat between the mug and the calendar.
+  spot('console', 0.21, MAT_THICKNESS, -0.19, -20, 20),
 ]
 
 /** Landscape: the mat spans x ∈ [−0.48, 0.44], z ∈ [−0.28, 0.34]. */
@@ -94,6 +97,7 @@ const landscapePlacements: Record<DeskObjectId, Placement> = {
   notebook: onMat(-0.2, -0.04, 6),
   keyboard: onMat(-0.04, 0.22, 2),
   console: onMat(0.3, -0.02, -14),
+  crate: onDesk(0.56, -0.08, -10),
   lamp: onDesk(-0.6, -0.26, -35),
   mug: onDesk(0.08, -0.32, 20),
   plant: onDesk(0.58, -0.27, 0),
@@ -107,6 +111,9 @@ const landscapePlacements: Record<DeskObjectId, Placement> = {
 const portraitSpots = [
   spot('notebook', -0.05, MAT_THICKNESS, 0.035, -95, 15),
   spot('console', 0.148, MAT_THICKNESS, -0.33, 90, 10),
+  // The same strip of mat as the console's spot, nose toward the crate; the plane is only ever on one of them.
+  // Turned this far from the wall, its glide in is long enough to stay above the clutter.
+  spot('crate', 0.05, MAT_THICKNESS, -0.33, 150, 8),
   spot('keyboard', 0.15, MAT_THICKNESS, 0.22, 0, 8),
 ]
 
@@ -116,6 +123,7 @@ const portraitPlacements: Record<DeskObjectId, Placement> = {
   notebook: onMat(-0.07, -0.17, 0),
   keyboard: onMat(0.04, 0.36, 0),
   console: onMat(0.19, -0.14, -6),
+  crate: onMat(-0.13, -0.34, 4),
   // Far enough left that its shade stays out of the notebook close-up; at night its light still lands on the notebook.
   lamp: onDesk(-0.5, -0.36, -35),
   mug: onMat(-0.19, 0.08, 20),
@@ -139,6 +147,7 @@ export const layouts: Record<LayoutId, DeskLayout> = {
       keyboard: { azimuth: 2, elevation: 42, frame: [0.52, 0.22], fov: 30, offset: [0, 0.01, 0] },
       // The console is picked up: this is where it is held, upright in front of the camera.
       console: { azimuth: -4, elevation: 40, frame: [0.25, 0.24], fov: 30, offset: [-0.05, 0.16, 0.14] },
+      crate: { azimuth: -14, elevation: 44, frame: [0.22, 0.17], fov: 30, offset: [0, 0.045, 0] },
     }),
   },
   portrait: {
@@ -153,6 +162,7 @@ export const layouts: Record<LayoutId, DeskLayout> = {
       // About one octave across a phone, so each white key is a comfortable target.
       keyboard: { azimuth: 0, elevation: 62, frame: [0.2, 0.17], fov: 34, offset: [-0.07, 0.01, -0.04] },
       console: { azimuth: 0, elevation: 58, frame: [0.1, 0.236], fov: 34, offset: [-0.07, 0.16, 0.1] },
+      crate: { azimuth: 0, elevation: 60, frame: [0.19, 0.2], fov: 34, offset: [0, 0.045, 0] },
     }),
   },
 }

@@ -1,0 +1,845 @@
+{
+ "crops": [
+  {
+   "id": "blue-jazz",
+   "name": "蓝爵",
+   "seedName": "蓝爵士种子",
+   "seasons": [
+    "spring"
+   ],
+   "growDays": 7,
+   "regrowDays": null,
+   "seedPrice": 30,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 50,
+   "harvestYield": 1,
+   "notes": [
+    "花卉"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "carrot",
+   "name": "胡萝卜",
+   "seedName": "胡萝卜种子",
+   "seasons": [
+    "spring"
+   ],
+   "growDays": 3,
+   "regrowDays": null,
+   "seedPrice": 0,
+   "seedSource": "种子点挖掘 / 浣熊商店交换（商店不售）",
+   "availableFromDay": null,
+   "sellPrice": 35,
+   "harvestYield": 1,
+   "notes": [
+    "1.6 新作物，商店不出售种子",
+    "冬21日–春23日可从种子点挖到；浣熊商店用枫树种子换"
+   ],
+   "shop": "none",
+   "minYear": 1
+  },
+  {
+   "id": "cauliflower",
+   "name": "花椰菜",
+   "seedName": "花椰菜种子",
+   "seasons": [
+    "spring"
+   ],
+   "growDays": 12,
+   "regrowDays": null,
+   "seedPrice": 80,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 175,
+   "harvestYield": 1,
+   "notes": [
+    "巨大作物"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "coffee-bean",
+   "name": "咖啡豆",
+   "seedName": "咖啡豆",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "growDays": 10,
+   "regrowDays": 2,
+   "seedPrice": 2500,
+   "seedSource": "旅行货车",
+   "availableFromDay": null,
+   "sellPrice": 15,
+   "harvestYield": 4.02,
+   "notes": [
+    "种子即产物，每次收获 4 颗（2% 几率更多）",
+    "旅行货车价格随机（秋冬特价栏 2500g）；尘灵 1% 掉落",
+    "每次收获后保留植株，春夏两季连续生长"
+   ],
+   "shop": "cart",
+   "minYear": 1
+  },
+  {
+   "id": "garlic",
+   "name": "蒜",
+   "seedName": "大蒜种子",
+   "seasons": [
+    "spring"
+   ],
+   "growDays": 4,
+   "regrowDays": null,
+   "seedPrice": 40,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 60,
+   "harvestYield": 1,
+   "notes": [
+    "种子第 2 年起才在皮埃尔处出售"
+   ],
+   "shop": "pierre",
+   "minYear": 2
+  },
+  {
+   "id": "green-bean",
+   "name": "青豆",
+   "seedName": "青豆种子",
+   "seasons": [
+    "spring"
+   ],
+   "growDays": 10,
+   "regrowDays": 3,
+   "seedPrice": 60,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 40,
+   "harvestYield": 1,
+   "notes": [
+    "需要搭架，不能穿行",
+    "每次收获后保留植株"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "kale",
+   "name": "甘蓝菜",
+   "seedName": "甘蓝种子",
+   "seasons": [
+    "spring"
+   ],
+   "growDays": 6,
+   "regrowDays": null,
+   "seedPrice": 70,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 110,
+   "harvestYield": 1,
+   "notes": [
+    "用镰刀收获"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "parsnip",
+   "name": "防风草",
+   "seedName": "防风草种子",
+   "seasons": [
+    "spring"
+   ],
+   "growDays": 4,
+   "regrowDays": null,
+   "seedPrice": 20,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 35,
+   "harvestYield": 1,
+   "notes": [],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "potato",
+   "name": "土豆",
+   "seedName": "土豆种子",
+   "seasons": [
+    "spring"
+   ],
+   "growDays": 6,
+   "regrowDays": null,
+   "seedPrice": 50,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 80,
+   "harvestYield": 1.25,
+   "notes": [
+    "20% 几率连续额外产出，平均每株 1.25 个"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "rhubarb",
+   "name": "大黄",
+   "seedName": "大黄种子",
+   "seasons": [
+    "spring"
+   ],
+   "growDays": 13,
+   "regrowDays": null,
+   "seedPrice": 100,
+   "seedSource": "绿洲（沙漠）",
+   "availableFromDay": null,
+   "sellPrice": 220,
+   "harvestYield": 1,
+   "notes": [
+    "在绿洲商店购买，需先修好巴士"
+   ],
+   "shop": "oasis",
+   "minYear": 1
+  },
+  {
+   "id": "strawberry",
+   "name": "草莓",
+   "seedName": "草莓种子",
+   "seasons": [
+    "spring"
+   ],
+   "growDays": 8,
+   "regrowDays": 4,
+   "seedPrice": 100,
+   "seedSource": "复活节（皮埃尔摊位）",
+   "availableFromDay": 13,
+   "sellPrice": 120,
+   "harvestYield": 1.02,
+   "notes": [
+    "种子只在复活节（春季 13 日）出售",
+    "每次收获后保留植株"
+   ],
+   "shop": "festival",
+   "minYear": 1
+  },
+  {
+   "id": "tulip",
+   "name": "郁金香",
+   "seedName": "郁金香球茎",
+   "seasons": [
+    "spring"
+   ],
+   "growDays": 6,
+   "regrowDays": null,
+   "seedPrice": 20,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 30,
+   "harvestYield": 1,
+   "notes": [
+    "花卉"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "unmilled-rice",
+   "name": "未碾米",
+   "seedName": "稻苗",
+   "seasons": [
+    "spring"
+   ],
+   "growDays": 8,
+   "regrowDays": null,
+   "seedPrice": 40,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 30,
+   "harvestYield": 1.11,
+   "notes": [
+    "种子第 2 年起才在皮埃尔处出售",
+    "种在水边约 3 格内视为灌溉：6 天成熟且无需浇水",
+    "用镰刀收获，10% 几率额外产出"
+   ],
+   "shop": "pierre",
+   "minYear": 2
+  },
+  {
+   "id": "blueberry",
+   "name": "蓝莓",
+   "seedName": "蓝莓种子",
+   "seasons": [
+    "summer"
+   ],
+   "growDays": 13,
+   "regrowDays": 4,
+   "seedPrice": 80,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 50,
+   "harvestYield": 3.02,
+   "notes": [
+    "每次收获 3 个（2% 几率更多）",
+    "每次收获后保留植株"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "corn",
+   "name": "玉米",
+   "seedName": "玉米种子",
+   "seasons": [
+    "summer",
+    "fall"
+   ],
+   "growDays": 14,
+   "regrowDays": 4,
+   "seedPrice": 150,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 50,
+   "harvestYield": 1,
+   "notes": [
+    "夏秋两季连续生长",
+    "每次收获后保留植株"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "hops",
+   "name": "啤酒花",
+   "seedName": "啤酒花种子",
+   "seasons": [
+    "summer"
+   ],
+   "growDays": 11,
+   "regrowDays": 1,
+   "seedPrice": 60,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 25,
+   "harvestYield": 1,
+   "notes": [
+    "需要搭架，不能穿行",
+    "每天可收获，保留植株"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "hot-pepper",
+   "name": "辣椒",
+   "seedName": "辣椒种子",
+   "seasons": [
+    "summer"
+   ],
+   "growDays": 5,
+   "regrowDays": 3,
+   "seedPrice": 40,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 40,
+   "harvestYield": 1.03,
+   "notes": [
+    "每次收获后保留植株"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "melon",
+   "name": "甜瓜",
+   "seedName": "甜瓜种子",
+   "seasons": [
+    "summer"
+   ],
+   "growDays": 12,
+   "regrowDays": null,
+   "seedPrice": 80,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 250,
+   "harvestYield": 1,
+   "notes": [
+    "巨大作物"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "poppy",
+   "name": "虞美人花",
+   "seedName": "虞美人种子",
+   "seasons": [
+    "summer"
+   ],
+   "growDays": 7,
+   "regrowDays": null,
+   "seedPrice": 100,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 140,
+   "harvestYield": 1,
+   "notes": [
+    "花卉"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "radish",
+   "name": "萝卜",
+   "seedName": "萝卜种子",
+   "seasons": [
+    "summer"
+   ],
+   "growDays": 6,
+   "regrowDays": null,
+   "seedPrice": 40,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 90,
+   "harvestYield": 1,
+   "notes": [],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "red-cabbage",
+   "name": "红叶卷心菜",
+   "seedName": "红叶卷心菜种子",
+   "seasons": [
+    "summer"
+   ],
+   "growDays": 9,
+   "regrowDays": null,
+   "seedPrice": 100,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 260,
+   "harvestYield": 1,
+   "notes": [
+    "种子第 2 年起才在皮埃尔处出售"
+   ],
+   "shop": "pierre",
+   "minYear": 2
+  },
+  {
+   "id": "starfruit",
+   "name": "杨桃",
+   "seedName": "杨桃种子",
+   "seasons": [
+    "summer"
+   ],
+   "growDays": 13,
+   "regrowDays": null,
+   "seedPrice": 400,
+   "seedSource": "绿洲（沙漠）",
+   "availableFromDay": null,
+   "sellPrice": 750,
+   "harvestYield": 1,
+   "notes": [
+    "在绿洲商店购买，需先修好巴士"
+   ],
+   "shop": "oasis",
+   "minYear": 1
+  },
+  {
+   "id": "summer-spangle",
+   "name": "夏季亮片",
+   "seedName": "夏季亮片种子",
+   "seasons": [
+    "summer"
+   ],
+   "growDays": 8,
+   "regrowDays": null,
+   "seedPrice": 50,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 90,
+   "harvestYield": 1,
+   "notes": [
+    "花卉"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "summer-squash",
+   "name": "金皮西葫芦",
+   "seedName": "金皮西葫芦种子",
+   "seasons": [
+    "summer"
+   ],
+   "growDays": 6,
+   "regrowDays": 3,
+   "seedPrice": 0,
+   "seedSource": "种子点挖掘 / 浣熊商店交换（商店不售）",
+   "availableFromDay": null,
+   "sellPrice": 45,
+   "harvestYield": 1,
+   "notes": [
+    "1.6 新作物，商店不出售种子",
+    "春24日–夏20日可从种子点挖到；浣熊商店用 15 树液换",
+    "每次收获后保留植株"
+   ],
+   "shop": "none",
+   "minYear": 1
+  },
+  {
+   "id": "sunflower",
+   "name": "向日葵",
+   "seedName": "向日葵种子",
+   "seasons": [
+    "summer",
+    "fall"
+   ],
+   "growDays": 8,
+   "regrowDays": null,
+   "seedPrice": 200,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 80,
+   "harvestYield": 1,
+   "notes": [
+    "Joja 超市只卖 125g",
+    "收获时额外掉落 0–2 颗向日葵种子（平均 1 颗）",
+    "夏秋两季连续生长"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "tomato",
+   "name": "西红柿",
+   "seedName": "西红柿种子",
+   "seasons": [
+    "summer"
+   ],
+   "growDays": 11,
+   "regrowDays": 4,
+   "seedPrice": 50,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 60,
+   "harvestYield": 1.05,
+   "notes": [
+    "每次收获后保留植株"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "wheat",
+   "name": "小麦",
+   "seedName": "小麦种子",
+   "seasons": [
+    "summer",
+    "fall"
+   ],
+   "growDays": 4,
+   "regrowDays": null,
+   "seedPrice": 10,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 25,
+   "harvestYield": 1,
+   "notes": [
+    "用镰刀收获时 40% 几率额外获得干草",
+    "夏秋两季均可种植"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "amaranth",
+   "name": "苋菜",
+   "seedName": "苋菜种子",
+   "seasons": [
+    "fall"
+   ],
+   "growDays": 7,
+   "regrowDays": null,
+   "seedPrice": 70,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 150,
+   "harvestYield": 1,
+   "notes": [
+    "用镰刀收获"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "artichoke",
+   "name": "洋蓟",
+   "seedName": "洋蓟种子",
+   "seasons": [
+    "fall"
+   ],
+   "growDays": 8,
+   "regrowDays": null,
+   "seedPrice": 30,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 160,
+   "harvestYield": 1,
+   "notes": [
+    "种子第 2 年起才在皮埃尔处出售"
+   ],
+   "shop": "pierre",
+   "minYear": 2
+  },
+  {
+   "id": "beet",
+   "name": "甜菜",
+   "seedName": "甜菜种子",
+   "seasons": [
+    "fall"
+   ],
+   "growDays": 6,
+   "regrowDays": null,
+   "seedPrice": 20,
+   "seedSource": "绿洲（沙漠）",
+   "availableFromDay": null,
+   "sellPrice": 100,
+   "harvestYield": 1,
+   "notes": [
+    "在绿洲商店购买，需先修好巴士"
+   ],
+   "shop": "oasis",
+   "minYear": 1
+  },
+  {
+   "id": "bok-choy",
+   "name": "小白菜",
+   "seedName": "小白菜种子",
+   "seasons": [
+    "fall"
+   ],
+   "growDays": 4,
+   "regrowDays": null,
+   "seedPrice": 50,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 80,
+   "harvestYield": 1,
+   "notes": [],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "broccoli",
+   "name": "西蓝花",
+   "seedName": "西蓝花种子",
+   "seasons": [
+    "fall"
+   ],
+   "growDays": 8,
+   "regrowDays": 4,
+   "seedPrice": 0,
+   "seedSource": "种子点挖掘 / 浣熊商店交换（商店不售）",
+   "availableFromDay": null,
+   "sellPrice": 70,
+   "harvestYield": 1,
+   "notes": [
+    "1.6 新作物，商店不出售种子",
+    "夏21日–秋20日可从种子点挖到；浣熊商店用 5 苔藓换",
+    "每次收获后保留植株"
+   ],
+   "shop": "none",
+   "minYear": 1
+  },
+  {
+   "id": "cranberries",
+   "name": "蔓越莓",
+   "seedName": "蔓越莓种子",
+   "seasons": [
+    "fall"
+   ],
+   "growDays": 7,
+   "regrowDays": 5,
+   "seedPrice": 240,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 75,
+   "harvestYield": 2.11,
+   "notes": [
+    "每次收获 2 个（10% 几率更多）",
+    "每次收获后保留植株"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "eggplant",
+   "name": "茄子",
+   "seedName": "茄子种子",
+   "seasons": [
+    "fall"
+   ],
+   "growDays": 5,
+   "regrowDays": 5,
+   "seedPrice": 20,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 60,
+   "harvestYield": 1,
+   "notes": [
+    "每次收获后保留植株"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "fairy-rose",
+   "name": "玫瑰仙子",
+   "seedName": "玫瑰仙子种子",
+   "seasons": [
+    "fall"
+   ],
+   "growDays": 12,
+   "regrowDays": null,
+   "seedPrice": 200,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 290,
+   "harvestYield": 1,
+   "notes": [
+    "花卉"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "grape",
+   "name": "葡萄",
+   "seedName": "葡萄种子",
+   "seasons": [
+    "fall"
+   ],
+   "growDays": 10,
+   "regrowDays": 3,
+   "seedPrice": 60,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 80,
+   "harvestYield": 1,
+   "notes": [
+    "需要搭架，不能穿行",
+    "每次收获后保留植株"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "pumpkin",
+   "name": "南瓜",
+   "seedName": "南瓜种子",
+   "seasons": [
+    "fall"
+   ],
+   "growDays": 13,
+   "regrowDays": null,
+   "seedPrice": 100,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 320,
+   "harvestYield": 1,
+   "notes": [
+    "巨大作物"
+   ],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "sweet-gem-berry",
+   "name": "宝石甜莓",
+   "seedName": "稀有种子",
+   "seasons": [
+    "fall"
+   ],
+   "growDays": 24,
+   "regrowDays": null,
+   "seedPrice": 1000,
+   "seedSource": "旅行货车",
+   "availableFromDay": null,
+   "sellPrice": 3000,
+   "harvestYield": 1,
+   "notes": [
+    "稀有种子仅在春夏的旅行货车出售，每次限量",
+    "秋季种植"
+   ],
+   "shop": "cart",
+   "minYear": 1
+  },
+  {
+   "id": "yam",
+   "name": "山药",
+   "seedName": "山药种子",
+   "seasons": [
+    "fall"
+   ],
+   "growDays": 10,
+   "regrowDays": null,
+   "seedPrice": 60,
+   "seedSource": "皮埃尔的杂货店",
+   "availableFromDay": null,
+   "sellPrice": 160,
+   "harvestYield": 1,
+   "notes": [],
+   "shop": "pierre",
+   "minYear": 1
+  },
+  {
+   "id": "powdermelon",
+   "name": "霜瓜",
+   "seedName": "霜瓜种子",
+   "seasons": [
+    "winter"
+   ],
+   "growDays": 7,
+   "regrowDays": null,
+   "seedPrice": 0,
+   "seedSource": "种子点挖掘 / 浣熊商店交换（商店不售）",
+   "availableFromDay": null,
+   "sellPrice": 60,
+   "harvestYield": 1,
+   "notes": [
+    "1.6 新作物，商店不出售种子；冬季作物",
+    "秋21日–冬20日可从种子点挖到；浣熊商店用 2 松果换",
+    "巨大作物"
+   ],
+   "shop": "none",
+   "minYear": 1
+  },
+  {
+   "id": "ancient-fruit",
+   "name": "上古水果",
+   "seedName": "上古种子",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall"
+   ],
+   "growDays": 28,
+   "regrowDays": 7,
+   "seedPrice": 0,
+   "seedSource": "工艺制作（捐赠古代种子文物后获配方）",
+   "availableFromDay": null,
+   "sellPrice": 550,
+   "harvestYield": 1,
+   "notes": [
+    "任何商店都不出售（1.6.3 起旅行货车也不卖）",
+    "每次收获后保留植株，春夏秋连续生长"
+   ],
+   "shop": "none",
+   "minYear": 1
+  }
+ ]
+}

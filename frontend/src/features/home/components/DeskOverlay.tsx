@@ -10,6 +10,7 @@ const objectHints: Record<FocusableId, TranslationKey> = {
   notebook: 'home.desk.hint.notebook',
   keyboard: 'home.desk.hint.keyboard',
   console: 'home.desk.hint.console',
+  crate: 'home.desk.hint.crate',
 }
 
 /** Computer-key shortcuts, only worth showing where there is a keyboard. */

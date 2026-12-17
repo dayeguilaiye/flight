@@ -114,6 +114,13 @@ Frontend decodes this object once at its API boundary, stores code/metadata, and
 | Coin balance below reward cost | 409 | `coins_insufficient` | none |
 | Workout deletion would overdraw coins | 409 | `workout_delete_would_overdraw` | none |
 | Reward already eaten | 409 | `item_already_eaten` | none |
+| Stardew date outside the game calendar | 400 | `stardew_date_invalid` | `{ "days": 28 }` |
+| Stardew bundle item key malformed | 400 | `stardew_item_key_invalid` | `key` |
+| Stardew parent task does not exist | 400 | `stardew_parent_missing` | `parentId` |
+| Stardew task nested too deep | 400 | `stardew_task_too_deep` | `parentId`, `{ "max": 6 }` |
+| Stardew text field empty | 400 | `stardew_text_required` | the field (`title`, `label`, `content`) |
+| Stardew text field too long | 400 | `stardew_text_too_long` | the field, `{ "max": <limit> }` |
+| Stardew task, clip or event not found | 404 | `not_found` | none |
 | Unexpected internal failure | 500 | `internal_error` | optional `requestId` only |
 
 Add a row and matching frontend translations when a new condition needs distinct user recovery. Reuse a code only when status, recovery and safe presentation are genuinely the same.

@@ -10,6 +10,7 @@ import { useTimeOfDay } from '../hooks/useTimeOfDay'
 import { useWebMidi } from '../hooks/useWebMidi'
 import { DeskContext, useDesk, useDeskLayout, type DeskState } from './DeskContext'
 import { HandheldConsole } from './objects/console/HandheldConsole'
+import { HarvestCrate } from './objects/crate/HarvestCrate'
 import { DeskCalendar } from './objects/calendar/DeskCalendar'
 import { Headphones } from './objects/headphones/Headphones'
 import { Mug } from './objects/mug/Mug'
@@ -81,6 +82,9 @@ function DeskObjects({ instrument }: { instrument: Instrument }) {
       </FocusableObject>
       <FocusableObject id="console" placement={placements.console} proxyAt={[0, 0.03, 0.01]}>
         <HandheldConsole />
+      </FocusableObject>
+      <FocusableObject id="crate" placement={placements.crate} proxyAt={[0, 0.09, 0]}>
+        <HarvestCrate />
       </FocusableObject>
       <Toy id="lamp" placement={placements.lamp}>
         <Lamp />

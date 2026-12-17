@@ -42,6 +42,14 @@ const errorKeys: Record<string, TranslationKey> = {
   item_already_eaten: 'error.item_already_eaten',
   fitness_load_failed: 'error.fitness_load_failed',
   fitness_action_failed: 'error.fitness_action_failed',
+  stardew_load_failed: 'error.stardew_load_failed',
+  stardew_action_failed: 'error.stardew_action_failed',
+  stardew_date_invalid: 'error.stardew_date_invalid',
+  stardew_item_key_invalid: 'error.stardew_item_key_invalid',
+  stardew_text_required: 'error.stardew_text_required',
+  stardew_text_too_long: 'error.stardew_text_too_long',
+  stardew_parent_missing: 'error.stardew_parent_missing',
+  stardew_task_too_deep: 'error.stardew_task_too_deep',
 }
 
 export function translateDisplayError(

@@ -2,6 +2,7 @@ import { musicTheoryEn, musicTheoryZhCN } from './musicTheoryResources'
 import { databaseCompareEn, databaseCompareZhCN } from './databaseCompareResources'
 import { fitnessEn, fitnessZhCN } from './fitnessResources'
 import { homeEn, homeZhCN } from './homeResources'
+import { stardewEn, stardewZhCN } from './stardewResources'
 
 export const zhCN = {
   'document.title': 'Flight · 自学与练习',
@@ -113,7 +114,16 @@ export const zhCN = {
   'error.generic': '操作未能完成，请稍后重试。',
   ...musicTheoryZhCN,
   ...databaseCompareZhCN,
+  'error.stardew_load_failed': '星露谷助手加载失败，请重试。',
+  'error.stardew_action_failed': '没有保存成功，请再试一次。',
+  'error.stardew_date_invalid': '日期不在游戏日历里（每季 {{days}} 天）。',
+  'error.stardew_item_key_invalid': '这个物品无法识别。',
+  'error.stardew_text_required': '请先填写内容。',
+  'error.stardew_text_too_long': '内容太长，最多 {{max}} 个字。',
+  'error.stardew_parent_missing': '父任务已经不存在了。',
+  'error.stardew_task_too_deep': '子任务最多嵌套 {{max}} 层。',
   ...fitnessZhCN,
+  ...stardewZhCN,
   ...homeZhCN,
 } as const
 
@@ -230,7 +240,16 @@ export const en = {
   'error.generic': 'The operation could not be completed. Try again later.',
   ...musicTheoryEn,
   ...databaseCompareEn,
+  'error.stardew_load_failed': 'The Stardew companion could not be loaded. Try again.',
+  'error.stardew_action_failed': 'The change was not saved. Try again.',
+  'error.stardew_date_invalid': 'That date is outside the game calendar ({{days}} days a season).',
+  'error.stardew_item_key_invalid': 'That item is not recognised.',
+  'error.stardew_text_required': 'Fill this in first.',
+  'error.stardew_text_too_long': 'Too long: at most {{max}} characters.',
+  'error.stardew_parent_missing': 'The parent task no longer exists.',
+  'error.stardew_task_too_deep': 'Subtasks can be nested at most {{max}} levels.',
   ...fitnessEn,
+  ...stardewEn,
   ...homeEn,
 } satisfies Record<TranslationKey, string>
 

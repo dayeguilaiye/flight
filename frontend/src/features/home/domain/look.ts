@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /** Desk objects that have a close-up. Each one carries the sticker of one work. */
-export const focusableIds = ['notebook', 'keyboard', 'console'] as const
+export const focusableIds = ['notebook', 'keyboard', 'console', 'crate'] as const
 export type FocusableId = (typeof focusableIds)[number]
 
 const lookSchema = z.enum(focusableIds)

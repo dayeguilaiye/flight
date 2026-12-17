@@ -12,7 +12,7 @@ function StickerSheet() {
 
   return (
     <nav aria-label={t('home.stickers.label')}>
-      <ul className="grid gap-3 rounded-[22px] bg-[#fbf8f1] p-4 shadow-[0_1px_0_rgb(32_32_29/0.05),0_24px_48px_-28px_rgb(32_32_29/0.45)] ring-1 ring-ink/10 sm:grid-cols-3 sm:gap-6 sm:p-7">
+      <ul className="grid gap-3 rounded-[22px] bg-[#fbf8f1] p-4 shadow-[0_1px_0_rgb(32_32_29/0.05),0_24px_48px_-28px_rgb(32_32_29/0.45)] ring-1 ring-ink/10 sm:grid-cols-2 sm:gap-6 sm:p-7">
         {works.map((work) => {
           const title = t(work.titleKey)
           return (

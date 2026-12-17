@@ -1,7 +1,7 @@
 import type { TranslationKey } from '../../../shared/i18n/resources'
 import type { FocusableId } from '../domain/look'
 
-export type WorkId = 'gorm-vs-sqlc' | 'music-theory' | 'fitness'
+export type WorkId = 'gorm-vs-sqlc' | 'music-theory' | 'fitness' | 'stardew'
 
 export type Work = {
   id: WorkId
@@ -52,6 +52,18 @@ export const works: ReadonlyArray<Work> = [
     launchedOn: '2026-11-18',
     // The console's sky.
     surface: '#a9ddff',
+  },
+  {
+    id: 'stardew',
+    path: '/stardew',
+    object: 'crate',
+    titleKey: 'home.stardew.title',
+    descriptionKey: 'home.stardew.description',
+    // Anyone can read it; the owner password only unlocks editing.
+    ownerOnly: false,
+    launchedOn: '2026-12-17',
+    // The packing slip on the crate's lid.
+    surface: '#fffaf0',
   },
 ]
 

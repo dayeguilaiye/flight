@@ -5,6 +5,7 @@ import { LlmApiTesterPage } from '../features/llm-api-tester/pages/LlmApiTesterP
 import { MusicTheoryPage } from '../features/music-theory/pages/MusicTheoryPage'
 import { DatabaseComparePage } from '../features/database-compare/pages/DatabaseComparePage'
 import { FitnessPage } from '../features/fitness/pages/FitnessPage'
+import { StardewPage } from '../features/stardew/pages/StardewPage'
 import { useI18n } from '../shared/i18n/I18nProvider'
 
 export function AppRoutes() {
@@ -14,6 +15,7 @@ export function AppRoutes() {
       <Route element={<DatabaseComparePage />} path="/gorm-vs-sqlc" />
       <Route element={<LlmApiTesterPage />} path="/llm-api-tester" />
       <Route element={<FitnessPage />} path="/fitness" />
+      <Route element={<StardewPage />} path="/stardew" />
       <Route element={<MusicTheoryPage />} path="/music-theory" />
       <Route element={<MusicTheoryPage />} path="/music-theory/lab" />
       <Route element={<MusicTheoryPage />} path="/music-theory/:chapterSlug/:lessonSlug" />

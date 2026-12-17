@@ -75,8 +75,8 @@ describe('the loop', () => {
   const { planeSpots: spots, planeLoop: loop } = layouts.landscape
 
   it('banks into the turn: left wing down while circling counter-clockwise', () => {
-    // Thrown toward the far left from beside the console, the plane circles the room.
-    const from = spots.find((spot) => spot.id === 'console')!
+    // Thrown toward the far left from the right of the desk, beside the crate, the plane circles the room.
+    const from = spots.find((spot) => spot.id === 'crate')!
     const flight = planFlight(from, Math.PI * 0.95, spots, loop)
     const all = samples(flight)
     let turning = 0
