@@ -4,11 +4,11 @@ Flight runs at `https://www.hitnrun.cn` on the existing Tencent Cloud k3s server
 
 ## Release flow
 
-`.github/workflows/deploy.yml` verifies pull requests. Application and deployment changes pushed to `main` trigger verification, image publication to `hkccr.ccs.tencentyun.com/dayeguilaiye/flight` (Tencent CCR, Hong Kong), and a Helm upgrade in namespace `flight`. **Actions → Flight → Run workflow**, selecting `main`, also starts a release.
+Work is committed straight to `main`; there are no pull requests. Application and deployment changes pushed to `main` run `.github/workflows/deploy.yml`: verification, image publication to `hkccr.ccs.tencentyun.com/dayeguilaiye/flight` (Tencent CCR, Hong Kong), and a Helm upgrade in namespace `flight`. **Actions → Flight → Run workflow**, selecting `main`, also starts a release.
 
-Verification runs the frontend tests and production build, `go vet`, race-enabled Go tests, golangci-lint, Helm lint and shell syntax checks. The image contains the frontend and Go API in one executable, plus CA certificates and the SQLite backup tool. Builds target Linux amd64; the frontend and Go compiler run on the builder's native architecture.
+Verification runs the frontend tests and production build, `go vet`, race-enabled Go tests, golangci-lint, Helm lint and shell syntax checks. It all happens in one job, so the executable that passed the checks is the one that ships: the image wraps `build/flight` (the frontend and Go API in one Linux amd64 executable) with CA certificates and the SQLite backup tool. A manual run from another branch stops after verification.
 
-The publish job tags images with `sha-<commit>`; Helm deploys the returned immutable digest. The server cannot reach GHCR, and GitHub runners push to the Hong Kong CCR much faster than to Guangzhou. Jobs are serialized per branch, and a queued deployment checks that its commit is still the current `main`. The workflow waits for readiness, then checks HTTPS, `/api/health`, frontend deep links and a JavaScript asset.
+The workflow tags images with `sha-<commit>`; Helm deploys the returned immutable digest. The server cannot reach GHCR, and GitHub runners push to the Hong Kong CCR much faster than to Guangzhou. Runs are serialized per branch, and a queued deployment checks that its commit is still the current `main`. The workflow waits for readiness, then checks HTTPS, `/api/health`, frontend deep links and a JavaScript asset.
 
 ## First installation
 
@@ -43,6 +43,7 @@ For a first local installation before the workflow is pushed, build and import t
 
 ```bash
 release_tag="bootstrap-$(date -u +%Y%m%dT%H%M%SZ)"
+GOOS=linux GOARCH=amd64 bash scripts/build.sh
 docker buildx build --platform linux/amd64 --load \
   -t "hkccr.ccs.tencentyun.com/dayeguilaiye/flight:$release_tag" .
 docker save "hkccr.ccs.tencentyun.com/dayeguilaiye/flight:$release_tag" | gzip | \

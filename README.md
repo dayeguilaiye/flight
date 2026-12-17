@@ -41,6 +41,6 @@ Production builds use `bash scripts/build.sh`, which builds the frontend and emb
 
 ## Deployment
 
-The production site is served at <https://www.hitnrun.cn>. GitHub Actions tests changes on pull requests, then builds and deploys an immutable container image when application or deployment changes reach `main`.
+The production site is served at <https://www.hitnrun.cn>. Work is committed straight to `main`; when application or deployment changes are pushed there, GitHub Actions tests them, then builds and deploys an immutable container image.
 
 See [Deployment and recovery](docs/deployment.md) for server bootstrap, registry setup (Tencent CCR), runtime credentials, daily backups and rollback.

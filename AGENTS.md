@@ -10,6 +10,8 @@ A personal site of independent tools and experiments: a React frontend embedded 
 
 A feature is a vertical slice: `internal/features/<feature>` and `frontend/src/features/<feature>`. Features do not import each other.
 
+This is a personal project with one author. Commit straight to `main`: no feature branches and no pull or merge requests, even where a general rule says to branch first. Pushing `main` deploys to production (see [docs/deployment.md](docs/deployment.md)), so commit and push only when asked.
+
 Before calling a change done:
 
 ```bash
