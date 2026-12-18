@@ -457,6 +457,35 @@
   background: #fff;
 }
 
+/* A festival tints its day amber, apart from today's solid accent and the note dot. */
+.sdv .sdv-cal__day[data-festival] {
+  color: #5a3a00;
+  background: #f6d48a;
+}
+
+.sdv .sdv-cal__day[data-festival][data-past] {
+  background: #f8e4b8;
+}
+
+.sdv .sdv-cal__day[aria-current='date'][data-festival] {
+  color: #fff;
+  background: var(--sdv-accent-deep);
+  box-shadow: inset 0 0 0 2px #f6d48a, 0 2px 0 rgb(58 42 28 / 0.25);
+}
+
+/* A birthday puts a small pink dot in the corner. */
+.sdv-cal__day[data-birthday]::before {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e0679a;
+  box-shadow: 0 0 0 1px var(--sdv-paper);
+  content: '';
+}
+
 .sdv-reminders {
   display: flex;
   gap: 6px;
@@ -509,7 +538,7 @@
   left: 0;
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--sdv-paper);
   border-top: 2px solid var(--sdv-line);
@@ -564,6 +593,10 @@
 .sdv-panel {
   display: grid;
   gap: 12px;
+}
+
+.sdv-panel[hidden] {
+  display: none;
 }
 
 .sdv-card {
@@ -868,7 +901,8 @@ textarea.sdv-input {
 .sdv-sleep:active:not(:disabled),
 .sdv-stepper__btn:active:not(:disabled),
 .sdv-icon-btn--framed:active,
-.sdv-search-entry:active {
+.sdv-search-entry:active,
+.sdv-wiki-chip:active {
   box-shadow: none;
   transform: translateY(2px);
 }
@@ -879,7 +913,14 @@ textarea.sdv-input {
 .sdv-tabs__btn:active,
 .sdv-players__btn:active,
 .sdv-seasons__btn:active,
-.sdv-today:active {
+.sdv-today:active,
+.sdv-wiki-row__main:active,
+.sdv-wiki-line:active,
+.sdv-wiki-fold__head:active,
+.sdv-wiki-route__toggle:active,
+.sdv-wiki-link:active,
+.sdv-wiki-out:active,
+.sdv-day-entry:active {
   background-color: rgb(106 68 35 / 0.1);
 }
 
@@ -1864,6 +1905,652 @@ textarea.sdv-input {
   }
 }
 
+/* ---------- Wiki ---------- */
+
+/* The day's festival and birthdays, above the player's own notes. */
+.sdv-day-entries {
+  display: grid;
+  gap: 8px;
+}
+
+.sdv-day-entry {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--sdv-line);
+  border-radius: 12px;
+  text-align: left;
+  background: var(--sdv-paper-deep);
+}
+
+.sdv-day-entry[data-kind='festival'] {
+  border-color: #e3b65a;
+  background: #fbeccb;
+}
+
+.sdv-day-entry strong {
+  font-weight: 700;
+}
+
+.sdv-day-entry span {
+  color: var(--sdv-muted);
+  font-size: 13.5px;
+}
+
+.sdv-wiki-headline {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sdv-wiki-quiet {
+  color: var(--sdv-muted);
+  font-size: 14px;
+}
+
+.sdv-wiki-today-list {
+  display: grid;
+  gap: 12px;
+}
+
+.sdv-wiki-today {
+  gap: 6px;
+}
+
+.sdv-wiki-today__head {
+  display: grid;
+  gap: 1px;
+}
+
+.sdv-wiki-today__head h3 {
+  font-size: 15px;
+}
+
+.sdv-wiki-today__head p {
+  color: var(--sdv-muted);
+  font-size: 13px;
+}
+
+.sdv .sdv-wiki-today[data-urgent] {
+  border-color: var(--sdv-wood);
+  background: var(--sdv-paper-deep);
+}
+
+.sdv .sdv-wiki-today[data-urgent] .sdv-wiki-today__head p {
+  color: var(--sdv-ink);
+  font-weight: 700;
+}
+
+.sdv-wiki-today .sdv-btn {
+  justify-self: start;
+}
+
+/* A tappable line in a Today card: the name bold, what it means below. */
+.sdv-wiki-lines {
+  display: grid;
+  margin: 0 -6px;
+}
+
+.sdv-wiki-line {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  background: transparent;
+}
+
+.sdv-wiki-line strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-weight: 700;
+}
+
+.sdv-wiki-line > span {
+  color: var(--sdv-muted);
+  font-size: 13.5px;
+}
+
+.sdv-wiki-line > .sdv-wiki-line__note {
+  font-size: 13px;
+}
+
+.sdv-wiki-line--strong strong {
+  color: var(--sdv-danger);
+}
+
+.sdv-wiki-when {
+  color: var(--sdv-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sdv .sdv-wiki-when[data-today] {
+  color: var(--sdv-accent-deep);
+  font-weight: 800;
+}
+
+/* Lists of rows that expand in place, like the bundle items. */
+.sdv-wiki-list {
+  overflow: hidden;
+  border: 1.5px solid var(--sdv-line);
+  border-radius: 14px;
+  background: var(--sdv-paper);
+  box-shadow: 0 2px 0 var(--sdv-line);
+}
+
+.sdv-wiki-row + .sdv-wiki-row {
+  border-top: 1px solid var(--sdv-line);
+}
+
+.sdv-wiki-row__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px 8px 12px;
+  border: 0;
+  text-align: left;
+  background: transparent;
+}
+
+.sdv-wiki-row__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sdv-wiki-row__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.sdv-wiki-row__title {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.sdv-wiki-row__line > .sdv-wiki-status,
+.sdv-wiki-row__line > .sdv-wiki-rule,
+.sdv-wiki-row__line > .sdv-verdict {
+  margin-left: auto;
+}
+
+.sdv-wiki-row__hours {
+  color: var(--sdv-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A service's weekly rule, quiet; "今天休息" replaces it when it bites today. */
+.sdv-wiki-rule {
+  flex: none;
+  padding: 0 8px;
+  border: 1px solid var(--sdv-line);
+  border-radius: 999px;
+  color: var(--sdv-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.sdv-wiki-row__single {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sdv-wiki-row__role {
+  color: var(--sdv-muted);
+  font-size: 13px;
+}
+
+.sdv-wiki-row__sub {
+  color: var(--sdv-muted);
+  font-size: 13px;
+}
+
+.sdv-wiki-row__clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.sdv-wiki-row[data-open] .sdv-wiki-row__clamp {
+  display: block;
+}
+
+.sdv-wiki-row__context {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sdv-wiki-row__context > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sdv-wiki-row__detail {
+  padding: 0 14px 14px;
+}
+
+.sdv-wiki-row[data-open] .sdv-item__chevron,
+.sdv-wiki-fold[data-open] .sdv-item__chevron,
+.sdv-wiki-route[data-open] .sdv-item__chevron {
+  transform: rotate(180deg);
+}
+
+.sdv-wiki-group {
+  display: grid;
+  gap: 8px;
+}
+
+/* The detail of any entry: short blocks, each with a small heading. */
+.sdv-wiki-detail {
+  display: grid;
+  gap: 12px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.sdv-wiki-summary {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.sdv-wiki-needs-line {
+  font-weight: 700;
+}
+
+.sdv-wiki-block {
+  display: grid;
+  gap: 4px;
+}
+
+.sdv-wiki-block__title {
+  color: var(--sdv-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.sdv .sdv-wiki-bullets {
+  padding-left: 1.15em;
+  list-style: disc;
+}
+
+.sdv-wiki-bullets li {
+  text-wrap: pretty;
+}
+
+.sdv-wiki-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 0;
+}
+
+.sdv-wiki-facts dt {
+  color: var(--sdv-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.85;
+}
+
+.sdv-wiki-facts dd {
+  margin: 0;
+}
+
+.sdv-wiki-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sdv-wiki-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1.5px solid var(--sdv-edge);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--sdv-paper);
+  box-shadow: 0 2px 0 var(--sdv-line);
+}
+
+/* A name nothing here knows more about goes straight to the wiki. */
+.sdv .sdv-wiki-chip--out {
+  color: var(--sdv-ink);
+  text-decoration: none;
+}
+
+.sdv-wiki-chip--out svg {
+  color: var(--sdv-muted);
+}
+
+.sdv-wiki-chips__more {
+  align-self: center;
+  color: var(--sdv-muted);
+  font-size: 13px;
+}
+
+/* An inline cross-link: underlined text, padded up to a finger-sized target. */
+.sdv-wiki-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin: -8px -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--sdv-edge);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  background: transparent;
+}
+
+.sdv-wiki-out {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  min-height: 40px;
+  margin-left: -4px;
+  padding: 0 4px;
+  border-radius: 6px;
+  color: var(--sdv-accent-deep);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sdv-wiki-status {
+  flex: none;
+  padding: 1px 8px;
+  border: 1px solid var(--sdv-line);
+  border-radius: 999px;
+  color: #5c4f41;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--sdv-off);
+}
+
+.sdv .sdv-wiki-status[data-status='closed'] {
+  color: #fff;
+  background: var(--sdv-danger);
+  border-color: var(--sdv-danger);
+}
+
+/* What to do with an item: a word, and a colour to scan by. */
+.sdv-verdict {
+  flex: none;
+  padding: 0 8px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.sdv-verdict[data-verdict='keep'] {
+  color: #2c5e29;
+  background: #e2f0d6;
+  border-color: #7fb26f;
+}
+
+.sdv-verdict[data-verdict='sell'] {
+  color: #6e4a00;
+  background: #fbefc6;
+  border-color: #d6ac3c;
+}
+
+.sdv-verdict[data-verdict='process'] {
+  color: #5f2f7a;
+  background: #f1e4f7;
+  border-color: #b48ccb;
+}
+
+.sdv-verdict[data-verdict='use'] {
+  color: #24527c;
+  background: #dcebf7;
+  border-color: #84b2d9;
+}
+
+.sdv-verdict[data-verdict='mixed'] {
+  color: #5c4f41;
+  background: var(--sdv-off);
+  border-color: var(--sdv-edge);
+}
+
+/* Bundle slots an item fills, with whether it is still needed. */
+.sdv-wiki-needs {
+  display: grid;
+  gap: 4px;
+}
+
+.sdv-wiki-needs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+
+.sdv-wiki-needs__where {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.sdv-wiki-needs__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sdv-wiki-needs li[data-state='needed'] .sdv-wiki-needs__state {
+  color: var(--sdv-accent-deep);
+}
+
+.sdv-wiki-needs li[data-state='collected'] .sdv-wiki-needs__state {
+  color: var(--sdv-leaf-deep);
+}
+
+.sdv-wiki-needs li[data-state='collected'] .sdv-wiki-needs__where,
+.sdv-wiki-needs li[data-state='spare'] {
+  color: var(--sdv-muted);
+}
+
+/* Folding cards: friendship rules, things easy to regret. */
+.sdv-wiki-fold {
+  gap: 0;
+  padding: 0;
+}
+
+.sdv-wiki-fold__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 10px 0 14px;
+  border: 0;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  background: transparent;
+}
+
+.sdv-wiki-fold__head > span:first-child {
+  flex: 1;
+}
+
+.sdv-wiki-fold__body {
+  display: grid;
+  gap: 8px;
+  padding: 0 14px 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.sdv-wiki-cautions {
+  display: grid;
+  gap: 10px;
+}
+
+.sdv-wiki-cautions p {
+  color: var(--sdv-muted);
+}
+
+.sdv-wiki-cautions__title {
+  display: inline-flex;
+  font-weight: 700;
+}
+
+.sdv-wiki-cautions .sdv-wiki-link {
+  margin: -8px -4px -6px;
+}
+
+/* Money routes and goals. */
+.sdv-wiki-routes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+
+.sdv-wiki-route {
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.sdv-wiki-route__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% + 12px);
+  min-height: 44px;
+  margin: 0 -6px;
+  padding: 0 4px 0 6px;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  background: transparent;
+}
+
+.sdv-wiki-route__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+}
+
+.sdv-wiki-income {
+  color: var(--sdv-leaf-deep);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.sdv-wiki-route__summary {
+  font-size: 14px;
+}
+
+.sdv-wiki-requires {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sdv-wiki-route .sdv-wiki-detail {
+  padding-top: 8px;
+  border-top: 1px solid var(--sdv-line);
+}
+
+.sdv-wiki-detail > .sdv-btn {
+  justify-self: start;
+}
+
+/* Adding a route is the point of its card: full width on phones, right under the steps. */
+.sdv .sdv-wiki-detail > .sdv-wiki-route-add {
+  justify-self: stretch;
+}
+
+@media (min-width: 600px) {
+  .sdv .sdv-wiki-detail > .sdv-wiki-route-add {
+    justify-self: start;
+  }
+}
+
+/* Tablets: Today's cards and the route cards in two columns; the lists stay one column. */
+@media (min-width: 768px) and (min-height: 521px) {
+  .sdv-wiki-today-list,
+  .sdv-wiki-routes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .sdv-wiki-today-list > :not(.sdv-wiki-today) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A read-only preview of the task tree a route becomes. */
+.sdv-wiki-steps {
+  display: grid;
+  gap: 2px;
+}
+
+.sdv-wiki-steps .sdv-wiki-steps {
+  margin: 2px 0 2px 9px;
+  padding-left: 12px;
+  border-left: 2px solid var(--sdv-line);
+}
+
+.sdv-wiki-steps__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.sdv-wiki-steps__box {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  border: 2px solid var(--sdv-edge);
+  border-radius: 5px;
+  background: #fff;
+}
+
 /* ---------- Sheets and toast ---------- */
 
 .sdv-sheet {
@@ -1909,7 +2596,13 @@ textarea.sdv-input {
   background: var(--sdv-paper);
 }
 
+.sdv-sheet__back {
+  margin-left: -10px;
+}
+
 .sdv-sheet__head h2 {
+  flex: 1;
+  min-width: 0;
   font-family: var(--sdv-title);
   font-size: 19px;
 }
@@ -2175,6 +2868,7 @@ textarea.sdv-input {
   .sdv-stepper__btn:active:not(:disabled),
   .sdv-icon-btn--framed:active,
   .sdv-search-entry:active,
+  .sdv-wiki-chip:active,
   .sdv-check:active:not(:disabled)::before {
     transform: none;
   }

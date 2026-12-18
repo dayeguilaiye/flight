@@ -118,6 +118,7 @@ Frontend decodes this object once at its API boundary, stores code/metadata, and
 | Stardew bundle item key malformed | 400 | `stardew_item_key_invalid` | `key` |
 | Stardew parent task does not exist | 400 | `stardew_parent_missing` | `parentId` |
 | Stardew task nested too deep | 400 | `stardew_task_too_deep` | `parentId`, `{ "max": 6 }` |
+| Stardew task tree deeper than 6 levels or over 60 tasks | 400 | `stardew_task_tree_invalid` | `children`, `{ "maxDepth": 6, "maxNodes": 60 }` |
 | Stardew task assignee outside 0–4 | 400 | `stardew_assignee_invalid` | `assignee`, `{ "max": 4 }` |
 | Stardew text field empty | 400 | `stardew_text_required` | the field (`title`, `label`, `content`) |
 | Stardew text field too long | 400 | `stardew_text_too_long` | the field, `{ "max": <limit> }` |

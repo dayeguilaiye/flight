@@ -20,6 +20,8 @@ const (
 	MaxTaskDepth = 6
 	// MaxPlayers is how many co-op players a task can be assigned to; they are numbered from 1.
 	MaxPlayers = 4
+	// MaxTreeNodes bounds how many tasks one task tree request may create.
+	MaxTreeNodes = 60
 	// Text limits, in characters (runes).
 	MaxTitleLength   = 120
 	MaxNoteLength    = 500
@@ -94,6 +96,12 @@ type State struct {
 	Events    []Event  `json:"events"`
 }
 
+// TaskNode is a task to create together with its subtasks, in order.
+type TaskNode struct {
+	Title    string     `json:"title"`
+	Children []TaskNode `json:"children"`
+}
+
 // TaskPatch changes a task; nil fields are left alone.
 type TaskPatch struct {
 	Title    *string
@@ -120,6 +128,7 @@ var (
 	errParentMissing   = errors.New("parent task does not exist")
 	errTaskTooDeep     = errors.New("task nesting is too deep")
 	errAssigneeInvalid = errors.New("assignee is not a player")
+	errTreeInvalid     = errors.New("task tree is too deep or too large")
 	errNotFound        = errors.New("resource not found")
 )
 
@@ -174,4 +183,31 @@ func cleanEvent(event Event) (Event, error) {
 	}
 	event.Title, event.Note = title, note
 	return event, nil
+}
+
+// cleanTree trims every title in a task tree and checks that the tree fits:
+// at most MaxTaskDepth levels including the root, and at most MaxTreeNodes tasks.
+func cleanTree(root TaskNode) (TaskNode, error) {
+	count := 0
+	var clean func(node TaskNode, depth int) (TaskNode, error)
+	clean = func(node TaskNode, depth int) (TaskNode, error) {
+		count++
+		if depth > MaxTaskDepth || count > MaxTreeNodes {
+			return TaskNode{}, errTreeInvalid
+		}
+		title, err := cleanText("title", node.Title, MaxTitleLength, true)
+		if err != nil {
+			return TaskNode{}, err
+		}
+		cleaned := TaskNode{Title: title, Children: make([]TaskNode, 0, len(node.Children))}
+		for _, child := range node.Children {
+			child, err := clean(child, depth+1)
+			if err != nil {
+				return TaskNode{}, err
+			}
+			cleaned.Children = append(cleaned.Children, child)
+		}
+		return cleaned, nil
+	}
+	return clean(root, 1)
 }

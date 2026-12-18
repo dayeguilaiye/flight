@@ -51,5 +51,5 @@ export const players = [1, 2, 3, 4] as const
 export type Player = (typeof players)[number]
 export type PlayerOrNone = Player | 0
 
-export const tabs = ['bundles', 'tasks', 'clips', 'planner'] as const
+export const tabs = ['bundles', 'tasks', 'wiki', 'clips', 'planner'] as const
 export type Tab = (typeof tabs)[number]

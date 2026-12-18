@@ -439,3 +439,106 @@ func TestTaskAssignment(t *testing.T) {
 		t.Fatalf("missing task: err = %v, want errNotFound", err)
 	}
 }
+
+func TestAddTaskTree(t *testing.T) {
+	ctx := context.Background()
+	service := newTestService(t)
+
+	state, err := service.AddTaskTree(ctx, TaskNode{Title: " 种杨桃 ", Children: []TaskNode{
+		{Title: "解锁沙漠", Children: []TaskNode{{Title: "修好巴士"}}},
+		{Title: "买种子"},
+		{Title: "种下去"},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(state.Tasks) != 5 {
+		t.Fatalf("tasks = %+v", state.Tasks)
+	}
+	root := taskByTitle(t, state, "种杨桃")
+	if root.ParentID != nil {
+		t.Fatalf("root has a parent: %+v", root)
+	}
+	desert := taskByTitle(t, state, "解锁沙漠")
+	if *desert.ParentID != root.ID || *taskByTitle(t, state, "修好巴士").ParentID != desert.ID || *taskByTitle(t, state, "种下去").ParentID != root.ID {
+		t.Fatalf("tree shape is wrong: %+v", state.Tasks)
+	}
+	// Children keep their order.
+	var children []string
+	for _, task := range state.Tasks {
+		if task.ParentID != nil && *task.ParentID == root.ID {
+			children = append(children, task.Title)
+		}
+	}
+	if strings.Join(children, ",") != "解锁沙漠,买种子,种下去" {
+		t.Fatalf("children order = %v", children)
+	}
+
+	// Depth: MaxTaskDepth levels fit, one more does not.
+	deep := TaskNode{Title: "叶"}
+	for range MaxTaskDepth - 1 {
+		deep = TaskNode{Title: "层", Children: []TaskNode{deep}}
+	}
+	if _, err := service.AddTaskTree(ctx, deep); err != nil {
+		t.Fatalf("depth %d: %v", MaxTaskDepth, err)
+	}
+	if _, err := service.AddTaskTree(ctx, TaskNode{Title: "太深", Children: []TaskNode{deep}}); !errors.Is(err, errTreeInvalid) {
+		t.Fatalf("too deep error = %v", err)
+	}
+
+	// Size: MaxTreeNodes tasks fit, one more does not.
+	wide := TaskNode{Title: "根"}
+	for range MaxTreeNodes - 1 {
+		wide.Children = append(wide.Children, TaskNode{Title: "子"})
+	}
+	before := len(state.Tasks)
+	if state, err = service.AddTaskTree(ctx, wide); err != nil {
+		t.Fatalf("%d nodes: %v", MaxTreeNodes, err)
+	}
+	wide.Children = append(wide.Children, TaskNode{Title: "多"})
+	if _, err := service.AddTaskTree(ctx, wide); !errors.Is(err, errTreeInvalid) {
+		t.Fatalf("too many error = %v", err)
+	}
+
+	// A blank title anywhere rejects the whole tree and stores nothing.
+	count := len(state.Tasks)
+	if count <= before {
+		t.Fatalf("wide tree was not stored")
+	}
+	if _, err := service.AddTaskTree(ctx, TaskNode{Title: "根", Children: []TaskNode{{Title: "  "}}}); !errors.Is(err, errTextRequired) {
+		t.Fatalf("blank child error = %v", err)
+	}
+	if state, _ = service.State(ctx); len(state.Tasks) != count {
+		t.Fatalf("a rejected tree left %d tasks behind", len(state.Tasks)-count)
+	}
+}
+
+func TestHandlerTaskTree(t *testing.T) {
+	handler, cookie := newTestHandler(t)
+
+	if recorder := serve(handler, nil, http.MethodPost, "/api/v1/stardew/tasks/tree", `{"title":"x","children":[]}`); recorder.Code != http.StatusUnauthorized {
+		t.Fatalf("guest tree status = %d", recorder.Code)
+	}
+	recorder := serve(handler, cookie, http.MethodPost, "/api/v1/stardew/tasks/tree", `{"title":"种杨桃","children":[{"title":"买种子","children":[]},{"title":"种下去"}]}`)
+	if recorder.Code != http.StatusCreated {
+		t.Fatalf("tree status = %d body = %s", recorder.Code, recorder.Body)
+	}
+	if state := decodeState(t, recorder); len(state.Tasks) != 3 || !state.CanEdit || *state.Tasks[2].ParentID != state.Tasks[0].ID {
+		t.Fatalf("tree state = %+v", state)
+	}
+
+	tooMany := `{"title":"根","children":[` + strings.TrimSuffix(strings.Repeat(`{"title":"子"},`, MaxTreeNodes), ",") + `]}`
+	recorder = serve(handler, cookie, http.MethodPost, "/api/v1/stardew/tasks/tree", tooMany)
+	publicError := decodePublicError(t, recorder)
+	if recorder.Code != http.StatusBadRequest || publicError.Code != "stardew_task_tree_invalid" || publicError.Params["maxNodes"].(float64) != MaxTreeNodes {
+		t.Fatalf("too many: status = %d error = %+v", recorder.Code, publicError)
+	}
+	recorder = serve(handler, cookie, http.MethodPost, "/api/v1/stardew/tasks/tree", `{"title":"根","children":[{"title":""}]}`)
+	if publicError := decodePublicError(t, recorder); recorder.Code != http.StatusBadRequest || publicError.Code != "stardew_text_required" || publicError.Field != "title" {
+		t.Fatalf("blank child: status = %d error = %+v", recorder.Code, publicError)
+	}
+	recorder = serve(handler, cookie, http.MethodPost, "/api/v1/stardew/tasks/tree", `{"title":"根","steps":[]}`)
+	if decodePublicError(t, recorder).Code != "invalid_json" {
+		t.Fatalf("unknown field: body = %s", recorder.Body)
+	}
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError, toDisplayError, type DisplayError } from '../../../shared/api/errors'
 import * as api from '../api/client'
+import type { TaskTree } from '../domain/wiki'
 import type { ClipDraft, EventDraft, GameDate, StardewState } from '../types'
 
 /**
@@ -119,6 +120,8 @@ export function useStardew() {
           collected: collected ? [...new Set([...current.collected, key])] : current.collected.filter((entry) => entry !== key),
         })),
       addTask: (title: string, parentId: number | null) => mutate('task:add', () => api.addTask(title, parentId)),
+      /** Creates a root task with all its subtasks in one request. */
+      addTaskTree: (tree: TaskTree) => mutate('task:tree', () => api.addTaskTree(tree)),
       renameTask: (id: number, title: string) => mutate(`task:${id}`, () => api.updateTask(id, { title })),
       setTaskDone: (id: number, done: boolean) =>
         // Shown at once with the server's own rule: finishing takes the subtasks along, reopening reopens what is above.

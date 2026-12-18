@@ -10,7 +10,8 @@
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
     "dev:lan": "vite --host --mode lan",
-    "fonts:notebook": "node scripts/subset-notebook-fonts.mjs"
+    "fonts:notebook": "node scripts/subset-notebook-fonts.mjs",
+    "stardew:pinyin": "node scripts/stardew-pinyin.mjs"
   },
   "dependencies": {
     "@fontsource/noto-serif-sc": "^5.2.8",
@@ -34,6 +35,7 @@
     "@vitejs/plugin-basic-ssl": "2.3.0",
     "autoprefixer": "latest",
     "jsdom": "^30.0.1",
+    "pinyin-pro": "3.29.5",
     "postcss": "latest",
     "subset-font": "2.9.0",
     "tailwindcss": "^3.4.17",

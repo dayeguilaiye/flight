@@ -1,0 +1,2425 @@
+{
+ "cautions": [
+  {
+   "id": "shipping-bin",
+   "title": "出货箱只能撤回一件",
+   "text": "放进出货箱后只能拿回最后放进去的那一组，前面的当晚就卖掉了。拿不准的东西先放箱子里别卖。",
+   "item": null,
+   "wiki": "售卖"
+  },
+  {
+   "id": "pass-out",
+   "title": "别熬到凌晨 2 点",
+   "text": "凌晨 2 点还没睡会晕倒，第二天体力不满，不在家里晕倒还会被扣钱（最多 1000g）。1 点半前往家走。",
+   "item": null,
+   "wiki": null
+  },
+  {
+   "id": "fruit-tree-space",
+   "title": "果树长大前周围 8 格要空着",
+   "text": "果树苗长大前四周 8 格有东西就不长，长成后才能在旁边放东西。种下后挪不了，只能砍掉重种。",
+   "item": null,
+   "wiki": "果树"
+  },
+  {
+   "id": "season-change",
+   "title": "换季时作物会枯死",
+   "text": "不属于下个季节的作物在换季第一天全部枯死，熟了没收的也一样。月底前看清成熟天数，来不及就别种；温室里不受影响。",
+   "item": null,
+   "wiki": "农作物"
+  },
+  {
+   "id": "bundle-last",
+   "title": "收集包要的东西别卖光",
+   "text": "社区中心收集包需要的物品，至少留 1 个（品质够）再卖，尤其是只在某个季节出现的。",
+   "item": null,
+   "wiki": "收集包"
+  },
+  {
+   "id": "donate-first",
+   "title": "矿物古物先捐博物馆",
+   "text": "第一次拿到的矿物和古物先捐给博物馆，捐够数量有奖励，有的很难再拿到。",
+   "item": null,
+   "wiki": "博物馆"
+  },
+  {
+   "id": "profession",
+   "title": "5 级和 10 级的职业选择",
+   "text": "选了职业马上生效。选错可以去下水道的不确定雕像花 10000g 重选这项技能的两个职业，下水道要先捐满 60 件博物馆藏品才能进。",
+   "item": null,
+   "wiki": "技能"
+  },
+  {
+   "id": "tool-upgrade",
+   "title": "升级工具要等两天",
+   "text": "工具交给克林特后，第二天整天用不了，第三天才能取。升级水壶挑天气预报说要下雨的时候，别在作物等着浇水时交。",
+   "item": null,
+   "wiki": "工具"
+  },
+  {
+   "id": "mine-death",
+   "title": "矿井里倒下会丢东西",
+   "text": "在矿井里血量归零会丢掉部分物品和最多 15000g，丢的东西只能找探险家公会的马龙花钱买回一件。血少就吃东西或上楼。",
+   "item": null,
+   "wiki": "矿井"
+  },
+  {
+   "id": "joja",
+   "title": "别买 Joja 会员",
+   "text": "在 Joja 超市花 5000g 买会员后社区中心会变成 Joja 仓库，收集包这条线就没了，无法撤回。想做收集包就别买。",
+   "item": null,
+   "wiki": "Joja超市"
+  },
+  {
+   "id": "cave",
+   "title": "山洞的蘑菇和果蝠只能选一次",
+   "text": "累计赚到 25000g 后德米特里厄斯会来问，选定后不能改。两个都不亏：选蘑菇还送一台烘干机，果蝠给的水果能酿酒。",
+   "item": null,
+   "wiki": "山洞"
+  },
+  {
+   "id": "prismatic-shard",
+   "title": "第一块五彩碎片别卖",
+   "text": "修好巴士后拿着它走到沙漠三根柱子中间，会消耗 1 块换出银河剑。之后的碎片也别乱卖，附魔每次要 1 块。",
+   "item": "五彩碎片",
+   "wiki": "五彩碎片"
+  },
+  {
+   "id": "dino-egg",
+   "title": "恐龙蛋先孵化",
+   "text": "第一个恐龙蛋先放大鸡舍的孵化器孵出恐龙，恐龙每 7 天下一个蛋，再拿一个去捐博物馆。",
+   "item": "恐龙蛋",
+   "wiki": "恐龙蛋"
+  },
+  {
+   "id": "ancient-seed",
+   "title": "古代种子别卖",
+   "text": "这件古物捐给博物馆会换回 1 包上古种子和它的配方，种出上古水果再用种子生产器扩种，是后期主力收入。",
+   "item": "古代种子",
+   "wiki": "古代种子"
+  },
+  {
+   "id": "sweet-gem",
+   "title": "留 1 颗宝石甜莓",
+   "text": "秘密森林里的老师傅香炸奶酪卷雕像收 1 颗宝石甜莓，换一颗星之果实。别全卖了。",
+   "item": "宝石甜莓",
+   "wiki": "宝石甜莓"
+  },
+  {
+   "id": "legendary-fish",
+   "title": "传说鱼别卖",
+   "text": "五条传说鱼每条每个角色只能钓 1 次。1.6.9 起可以放进鱼塘，但每塘只能放 1 条、不会繁殖，只产鱼籽。",
+   "item": "传说之鱼",
+   "wiki": "鱼塘"
+  },
+  {
+   "id": "gift-limit",
+   "title": "送礼每周两次",
+   "text": "每人每周只能送 2 次礼物，生日当天另外能送 1 次，效果是平时 8 倍。最爱的礼物留到生日送。",
+   "item": null,
+   "wiki": "友谊"
+  },
+  {
+   "id": "marriage",
+   "title": "结婚要想清楚",
+   "text": "离婚要在镇长家花 50000g，前任好感度清零、之后对你冷淡。挑定了再送美人鱼吊坠。",
+   "item": null,
+   "wiki": "婚姻"
+  }
+ ],
+ "items": [
+  {
+   "name": "纤维",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "别卖，只值 1g，后期稻草人、茶苗、织布机和祝尼魔屋都要大量用。",
+   "uses": [
+    "祝尼魔屋：每座 100 个",
+    "虫饵盒 50 个、豪华稻草人 40 个",
+    "织布机 30 个、稻草人 20 个",
+    "农场图腾：每个 20 个",
+    "茶苗：每株 5 个"
+   ],
+   "sellPrice": 1,
+   "processing": [],
+   "wiki": "纤维"
+  },
+  {
+   "name": "树液",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "别卖，只值 2g，做肥料、火把要用，砍树顺手就有。",
+   "uses": [
+    "初级肥料：每份 2 个",
+    "高级肥料：4 个加 1 条鱼",
+    "火把：每个 2 个",
+    "纤维种子：每份 5 个"
+   ],
+   "sellPrice": 2,
+   "processing": [],
+   "wiki": "树液"
+  },
+  {
+   "name": "硬木",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "别卖，全部囤着，马厩、房屋升级、图腾和蘑菇树桩都要。",
+   "uses": [
+    "马厩 100 个",
+    "第二次房屋升级 100 个",
+    "各种传送图腾",
+    "蘑菇树桩：每个 10 个",
+    "压酪机 10 个、产油机 20 个"
+   ],
+   "sellPrice": 15,
+   "processing": [],
+   "wiki": "硬木"
+  },
+  {
+   "name": "粘土",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "留 50 个左右，筒仓、花盆和保湿土壤都要，多的可以卖。",
+   "uses": [
+    "筒仓：每座 10 个",
+    "花盆：每个 1 个",
+    "高级保湿土壤",
+    "烘干机：每台 2 个"
+   ],
+   "sellPrice": 20,
+   "processing": [],
+   "wiki": "粘土"
+  },
+  {
+   "name": "木材",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "别卖，盖鸡舍畜棚要几百个，前期永远不够用。",
+   "uses": [
+    "鸡舍 300、畜棚 350",
+    "罐头瓶 50、小桶 30",
+    "稻草人 50",
+    "各种升级和栅栏"
+   ],
+   "sellPrice": 2,
+   "processing": [],
+   "wiki": "木材"
+  },
+  {
+   "name": "石头",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "别卖，熔炉、鱼塘、史莱姆屋都要几百个，囤满一箱。",
+   "uses": [
+    "史莱姆屋 500",
+    "鱼塘 200",
+    "筒仓 100",
+    "罐头瓶 40、熔炉 25"
+   ],
+   "sellPrice": 2,
+   "processing": [],
+   "wiki": "石头"
+  },
+  {
+   "name": "煤炭",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "别卖，熔炼每块锭都要 1 个，前期常常卡在它上面。",
+   "uses": [
+    "熔炼金属锭：每次 1 个",
+    "罐头瓶 8、蜂房 8",
+    "种子生产器 10",
+    "熏鱼机：每条鱼 1 个",
+    "炸弹"
+   ],
+   "sellPrice": 15,
+   "processing": [
+    {
+     "machine": "煤炭窑",
+     "product": "煤炭",
+     "price": 15,
+     "time": "10 个木材约 30 分钟出 1 个"
+    }
+   ],
+   "wiki": "煤炭"
+  },
+  {
+   "name": "混合种子",
+   "kind": "resource",
+   "verdict": "use",
+   "summary": "直接种下，会长出当季随机作物，比卖划算。",
+   "uses": [
+    "当季随机作物",
+    "纤维种子的原料"
+   ],
+   "sellPrice": null,
+   "processing": [],
+   "wiki": "混合种子"
+  },
+  {
+   "name": "苔藓",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "留着，做蘑菇树桩要 10 个，长苔藓的树上用工具刮。",
+   "uses": [
+    "蘑菇树桩：每个 10 个",
+    "生长激素 5 个",
+    "高级鱼饵 2 个、高级虫饵盒 30 个"
+   ],
+   "sellPrice": 5,
+   "processing": [],
+   "wiki": "苔藓"
+  },
+  {
+   "name": "电池组",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "留几个，宝石复制机和铱制洒水器都要，多了再卖。",
+   "uses": [
+    "铱制洒水器：每个 1 个",
+    "宝石复制机：每台 1 个",
+    "史莱姆压蛋器 1 个"
+   ],
+   "sellPrice": 500,
+   "processing": [],
+   "wiki": "电池组"
+  },
+  {
+   "name": "精炼石英",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "留着，优质洒水器、避雷针、花盆都要它。",
+   "uses": [
+    "优质洒水器：每个 1 个",
+    "避雷针：每个 1 个",
+    "太阳能板 10 个",
+    "史莱姆屋 10 个"
+   ],
+   "sellPrice": 50,
+   "processing": [],
+   "wiki": "精炼石英"
+  },
+  {
+   "name": "铜矿石",
+   "kind": "resource",
+   "verdict": "process",
+   "summary": "别卖，5 个加 1 煤炭熔成铜锭，前期工具和机器都靠它。",
+   "uses": [
+    "工具升级：每次 5 个铜锭",
+    "熔炉 20 个、樱桃炸弹 4 个"
+   ],
+   "sellPrice": 5,
+   "processing": [
+    {
+     "machine": "熔炉",
+     "product": "铜锭",
+     "price": 60,
+     "time": "约 30 分钟"
+    }
+   ],
+   "wiki": "铜矿石"
+  },
+  {
+   "name": "铁矿石",
+   "kind": "resource",
+   "verdict": "process",
+   "summary": "别卖，熔成铁锭，小桶、洒水器、蟹笼都要。",
+   "uses": [
+    "优质洒水器、小桶、蟹笼",
+    "工具升级",
+    "炸弹 4 个"
+   ],
+   "sellPrice": 10,
+   "processing": [
+    {
+     "machine": "熔炉",
+     "product": "铁锭",
+     "price": 120,
+     "time": "约 2 小时"
+    }
+   ],
+   "wiki": "铁矿石"
+  },
+  {
+   "name": "黄金矿石",
+   "kind": "resource",
+   "verdict": "process",
+   "summary": "别卖，熔成金锭，优质洒水器和种子生产器要用。",
+   "uses": [
+    "优质洒水器、种子生产器",
+    "太阳能板、宝石复制机",
+    "超级炸弹 4 个"
+   ],
+   "sellPrice": 25,
+   "processing": [
+    {
+     "machine": "熔炉",
+     "product": "金锭",
+     "price": 250,
+     "time": "约 5 小时"
+    }
+   ],
+   "wiki": "黄金矿石"
+  },
+  {
+   "name": "铱矿石",
+   "kind": "resource",
+   "verdict": "process",
+   "summary": "别卖，熔成铱锭，铱制洒水器和铱制工具全靠它。",
+   "uses": [
+    "铱制洒水器",
+    "铱制工具升级",
+    "宝石复制机",
+    "豪华稻草人、沙漠图腾直接用矿石"
+   ],
+   "sellPrice": 100,
+   "processing": [
+    {
+     "machine": "熔炉",
+     "product": "铱锭",
+     "price": 1000,
+     "time": "约 8 小时"
+    }
+   ],
+   "wiki": "铱矿石"
+  },
+  {
+   "name": "放射性矿石",
+   "kind": "resource",
+   "verdict": "process",
+   "summary": "留着熔成放射性矿锭，做重型树液采集器和加料器。",
+   "uses": [
+    "重型树液采集器",
+    "加料器",
+    "顶级生长激素、魔法鱼饵"
+   ],
+   "sellPrice": 300,
+   "processing": [
+    {
+     "machine": "熔炉",
+     "product": "放射性矿锭",
+     "price": 3000,
+     "time": "约 9 小时 20 分"
+    }
+   ],
+   "wiki": "放射性矿石"
+  },
+  {
+   "name": "铜锭",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "别卖，升级工具和做洒水器、树液采集器都要。",
+   "uses": [
+    "工具升级 5 个",
+    "树液采集器 2 个",
+    "小桶、洒水器各 1 个"
+   ],
+   "sellPrice": 60,
+   "processing": [],
+   "wiki": "铜锭"
+  },
+  {
+   "name": "铁锭",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "别卖，优质洒水器、小桶、蟹笼都要，长期缺。",
+   "uses": [
+    "优质洒水器 1 个",
+    "小桶 1 个",
+    "蟹笼 3 个",
+    "工具升级 5 个"
+   ],
+   "sellPrice": 120,
+   "processing": [],
+   "wiki": "铁锭"
+  },
+  {
+   "name": "金锭",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "别卖，优质洒水器和种子生产器要用。",
+   "uses": [
+    "优质洒水器 1 个",
+    "种子生产器 1 个",
+    "太阳能板 5 个、宝石复制机 5 个"
+   ],
+   "sellPrice": 250,
+   "processing": [],
+   "wiki": "金锭"
+  },
+  {
+   "name": "铱锭",
+   "kind": "resource",
+   "verdict": "keep",
+   "summary": "别卖，铱制洒水器、宝石复制机和铱制工具都要。",
+   "uses": [
+    "铱制洒水器 1 个",
+    "宝石复制机 2 个",
+    "铱制工具升级 5 个"
+   ],
+   "sellPrice": 1000,
+   "processing": [],
+   "wiki": "铱锭"
+  },
+  {
+   "name": "石英",
+   "kind": "mineral",
+   "verdict": "process",
+   "summary": "留 1 个捐博物馆，其余加煤炭熔成精炼石英。",
+   "uses": [
+    "精炼石英"
+   ],
+   "sellPrice": 25,
+   "processing": [
+    {
+     "machine": "熔炉",
+     "product": "精炼石英",
+     "price": 50,
+     "time": "约 1.5 小时"
+    }
+   ],
+   "wiki": "石英"
+  },
+  {
+   "name": "火水晶",
+   "kind": "mineral",
+   "verdict": "keep",
+   "summary": "留几个，做烘干机要用，熔炉里 1 个能出 3 个精炼石英。",
+   "uses": [
+    "烘干机：每台 1 个",
+    "史莱姆压蛋器 1 个",
+    "熔出精炼石英 ×3"
+   ],
+   "sellPrice": 100,
+   "processing": [
+    {
+     "machine": "熔炉",
+     "product": "精炼石英 ×3",
+     "price": 50,
+     "time": "约 1.5 小时"
+    }
+   ],
+   "wiki": "火水晶"
+  },
+  {
+   "name": "泪晶",
+   "kind": "mineral",
+   "verdict": "sell",
+   "summary": "留 1 个捐博物馆，其余可以卖。",
+   "uses": [
+    "战士戒指 10 个"
+   ],
+   "sellPrice": 75,
+   "processing": [],
+   "wiki": "泪晶"
+  },
+  {
+   "name": "地晶",
+   "kind": "mineral",
+   "verdict": "mixed",
+   "summary": "留 1 个捐博物馆、几个做蛋黄酱机，其余可以卖。",
+   "uses": [
+    "蛋黄酱机：每台 1 个"
+   ],
+   "sellPrice": 50,
+   "processing": [],
+   "wiki": "地晶"
+  },
+  {
+   "name": "钻石",
+   "kind": "mineral",
+   "verdict": "mixed",
+   "summary": "留 1 个捐博物馆，其余送礼很受欢迎，或卖 750。",
+   "uses": [
+    "几乎人人喜欢",
+    "宝石复制机能复制",
+    "由巴的戒指、晶球破开器"
+   ],
+   "sellPrice": 750,
+   "processing": [],
+   "wiki": "钻石"
+  },
+  {
+   "name": "五彩碎片",
+   "kind": "mineral",
+   "verdict": "keep",
+   "summary": "第一块别卖别送，拿到沙漠三根柱子中间换银河剑。",
+   "uses": [
+    "沙漠三柱中间换银河剑（消耗 1 块）",
+    "附魔：每次 1 块",
+    "几乎人人最爱（海莉讨厌）",
+    "捐博物馆"
+   ],
+   "sellPrice": 2000,
+   "processing": [],
+   "wiki": "五彩碎片"
+  },
+  {
+   "name": "绿宝石",
+   "kind": "mineral",
+   "verdict": "sell",
+   "summary": "留 1 个捐博物馆、1 个给姜岛宝石鸟，其余可以卖。",
+   "uses": [
+    "姜岛宝石鸟谜题 1 个",
+    "锻造：武器加速度"
+   ],
+   "sellPrice": 250,
+   "processing": [],
+   "wiki": "绿宝石"
+  },
+  {
+   "name": "海蓝宝石",
+   "kind": "mineral",
+   "verdict": "sell",
+   "summary": "留 1 个捐博物馆、1 个给染料收集包，其余可以卖。",
+   "uses": [
+    "染料收集包 1 个",
+    "姜岛宝石鸟谜题 1 个",
+    "锻造：武器加暴击率"
+   ],
+   "sellPrice": 180,
+   "processing": [],
+   "wiki": "海蓝宝石"
+  },
+  {
+   "name": "红宝石",
+   "kind": "mineral",
+   "verdict": "sell",
+   "summary": "留 1 个捐博物馆、1 个给姜岛宝石鸟，其余可以卖。",
+   "uses": [
+    "姜岛宝石鸟谜题 1 个",
+    "锻造：武器加攻击"
+   ],
+   "sellPrice": 250,
+   "processing": [],
+   "wiki": "红宝石"
+  },
+  {
+   "name": "紫水晶",
+   "kind": "mineral",
+   "verdict": "sell",
+   "summary": "留 1 个捐博物馆、1 个给姜岛宝石鸟，其余卖或送礼。",
+   "uses": [
+    "姜岛宝石鸟谜题 1 个",
+    "锻造：武器加击退"
+   ],
+   "sellPrice": 100,
+   "processing": [],
+   "wiki": "紫水晶"
+  },
+  {
+   "name": "黄水晶",
+   "kind": "mineral",
+   "verdict": "sell",
+   "summary": "留 1 个捐博物馆、1 个给姜岛宝石鸟，其余可以卖。",
+   "uses": [
+    "姜岛宝石鸟谜题 1 个",
+    "锻造：武器加防御"
+   ],
+   "sellPrice": 80,
+   "processing": [],
+   "wiki": "黄水晶"
+  },
+  {
+   "name": "翡翠",
+   "kind": "mineral",
+   "verdict": "sell",
+   "summary": "留 1 个捐博物馆，其余可以卖。",
+   "uses": [
+    "锻造：武器加暴击伤害"
+   ],
+   "sellPrice": 200,
+   "processing": [],
+   "wiki": "翡翠"
+  },
+  {
+   "name": "晶球",
+   "kind": "mineral",
+   "verdict": "process",
+   "summary": "别直接卖，拿给克林特 25g 打开，开出的东西先捐博物馆。",
+   "uses": [],
+   "sellPrice": 50,
+   "processing": [
+    {
+     "machine": "克林特开晶球",
+     "product": "随机矿物或古物",
+     "price": null,
+     "time": "立即"
+    }
+   ],
+   "wiki": "晶球"
+  },
+  {
+   "name": "冰封晶球",
+   "kind": "mineral",
+   "verdict": "process",
+   "summary": "留 1 个给土地研究收集包，其余给克林特打开。",
+   "uses": [],
+   "sellPrice": 100,
+   "processing": [
+    {
+     "machine": "克林特开晶球",
+     "product": "随机矿物或古物",
+     "price": null,
+     "time": "立即"
+    }
+   ],
+   "wiki": "冰封晶球"
+  },
+  {
+   "name": "岩浆晶球",
+   "kind": "mineral",
+   "verdict": "process",
+   "summary": "给克林特 25g 打开，开出的东西先捐博物馆。",
+   "uses": [],
+   "sellPrice": 150,
+   "processing": [
+    {
+     "machine": "克林特开晶球",
+     "product": "随机矿物或古物",
+     "price": null,
+     "time": "立即"
+    }
+   ],
+   "wiki": "岩浆晶球"
+  },
+  {
+   "name": "万象晶球",
+   "kind": "mineral",
+   "verdict": "process",
+   "summary": "给克林特打开，什么矿物都可能开出，包括五彩碎片。",
+   "uses": [],
+   "sellPrice": null,
+   "processing": [
+    {
+     "machine": "克林特开晶球",
+     "product": "随机矿物或古物",
+     "price": null,
+     "time": "立即"
+    }
+   ],
+   "wiki": "万象晶球"
+  },
+  {
+   "name": "谜之盒",
+   "kind": "mineral",
+   "verdict": "process",
+   "summary": "卖不了钱，拿给克林特 25g 打开，里面是随机物品。",
+   "uses": [],
+   "sellPrice": null,
+   "processing": [
+    {
+     "machine": "克林特打开",
+     "product": "随机物品",
+     "price": null,
+     "time": "立即"
+    }
+   ],
+   "wiki": "谜之盒"
+  },
+  {
+   "name": "红蘑菇",
+   "kind": "forage",
+   "verdict": "keep",
+   "summary": "留 1 个做生命药水、1 个给染料收集包，其余可以卖。",
+   "uses": [
+    "生命药水 1 个",
+    "染料收集包 1 个"
+   ],
+   "sellPrice": 75,
+   "processing": [],
+   "wiki": "红蘑菇"
+  },
+  {
+   "name": "紫蘑菇",
+   "kind": "forage",
+   "verdict": "keep",
+   "summary": "留几个做生命药水，多的 5 个一组烘干再卖。",
+   "uses": [
+    "生命药水 1 个"
+   ],
+   "sellPrice": 250,
+   "processing": [
+    {
+     "machine": "脱水机",
+     "product": "蘑菇干",
+     "price": 1900,
+     "time": "5 个一组，约 1 天"
+    }
+   ],
+   "wiki": "紫蘑菇"
+  },
+  {
+   "name": "羊肚菌",
+   "kind": "forage",
+   "verdict": "keep",
+   "summary": "留几个做生命药水，多的 5 个一组烘干。",
+   "uses": [
+    "生命药水 1 个"
+   ],
+   "sellPrice": 150,
+   "processing": [
+    {
+     "machine": "脱水机",
+     "product": "蘑菇干",
+     "price": 1150,
+     "time": "5 个一组，约 1 天"
+    }
+   ],
+   "wiki": "羊肚菌"
+  },
+  {
+   "name": "鸡油菌",
+   "kind": "forage",
+   "verdict": "process",
+   "summary": "留 1 个做生命药水，多的 5 个一组烘干，比直接卖多一半。",
+   "uses": [
+    "生命药水 1 个"
+   ],
+   "sellPrice": 160,
+   "processing": [
+    {
+     "machine": "脱水机",
+     "product": "蘑菇干",
+     "price": 1225,
+     "time": "5 个一组，约 1 天"
+    }
+   ],
+   "wiki": "鸡油菌"
+  },
+  {
+   "name": "椰子",
+   "kind": "forage",
+   "verdict": "keep",
+   "summary": "留几个，沙漠图腾要用，其余可以卖。",
+   "uses": [
+    "沙漠图腾：每个 1 个"
+   ],
+   "sellPrice": 100,
+   "processing": [],
+   "wiki": "椰子"
+  },
+  {
+   "name": "仙人掌果子",
+   "kind": "forage",
+   "verdict": "process",
+   "summary": "放小桶酿果酒，价格是原价 3 倍。",
+   "uses": [],
+   "sellPrice": 75,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 225,
+     "time": "约 7 天"
+    },
+    {
+     "machine": "罐头瓶",
+     "product": "果酱",
+     "price": 200,
+     "time": "约 3 天"
+    }
+   ],
+   "wiki": "仙人掌果子"
+  },
+  {
+   "name": "海草",
+   "kind": "forage",
+   "verdict": "keep",
+   "summary": "留 5 个建鱼塘，其余可以做菜或卖。",
+   "uses": [
+    "鱼塘：5 个",
+    "生鱼寿司"
+   ],
+   "sellPrice": 20,
+   "processing": [],
+   "wiki": "海草"
+  },
+  {
+   "name": "绿藻",
+   "kind": "forage",
+   "verdict": "keep",
+   "summary": "留 5 个建鱼塘，其余可以卖。",
+   "uses": [
+    "鱼塘：5 个",
+    "海藻汤"
+   ],
+   "sellPrice": 15,
+   "processing": [],
+   "wiki": "绿藻"
+  },
+  {
+   "name": "珊瑚",
+   "kind": "forage",
+   "verdict": "keep",
+   "summary": "留几个，海滩图腾每个要 2 个，鱼饵制造机要 3 个。",
+   "uses": [
+    "海滩图腾：每个 2 个",
+    "鱼饵制造机 3 个"
+   ],
+   "sellPrice": 80,
+   "processing": [],
+   "wiki": "珊瑚"
+  },
+  {
+   "name": "海胆",
+   "kind": "forage",
+   "verdict": "sell",
+   "summary": "留 1 个给收集包、1 个做鱼饵制造机，其余可以卖。",
+   "uses": [
+    "染料收集包 1 个",
+    "鱼饵制造机 1 个"
+   ],
+   "sellPrice": 160,
+   "processing": [],
+   "wiki": "海胆"
+  },
+  {
+   "name": "姜",
+   "kind": "forage",
+   "verdict": "keep",
+   "summary": "留几块做姜岛图腾，其余卖或做菜。",
+   "uses": [
+    "姜岛图腾：每个 1 块"
+   ],
+   "sellPrice": 60,
+   "processing": [],
+   "wiki": "姜"
+  },
+  {
+   "name": "野梅",
+   "kind": "forage",
+   "verdict": "process",
+   "summary": "放罐头瓶做果酱，比直接卖多一倍。",
+   "uses": [],
+   "sellPrice": 80,
+   "processing": [
+    {
+     "machine": "罐头瓶",
+     "product": "果酱",
+     "price": 210,
+     "time": "约 3 天"
+    }
+   ],
+   "wiki": "野梅"
+  },
+  {
+   "name": "防风草",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "留 5 个金星的给收集包，其余放罐头瓶做腌菜。",
+   "uses": [],
+   "sellPrice": 35,
+   "processing": [
+    {
+     "machine": "罐头瓶",
+     "product": "腌菜",
+     "price": 120,
+     "time": "约 3 天"
+    }
+   ],
+   "wiki": "防风草"
+  },
+  {
+   "name": "土豆",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "罐头瓶做腌菜比卖多一倍多，机器不够就直接卖。",
+   "uses": [],
+   "sellPrice": 80,
+   "processing": [
+    {
+     "machine": "罐头瓶",
+     "product": "腌菜",
+     "price": 210,
+     "time": "约 3 天"
+    },
+    {
+     "machine": "小桶",
+     "product": "果汁",
+     "price": 180,
+     "time": "约 4 天"
+    }
+   ],
+   "wiki": "土豆"
+  },
+  {
+   "name": "花椰菜",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "罐头瓶做腌菜，比小桶快，价格差不多。",
+   "uses": [],
+   "sellPrice": 175,
+   "processing": [
+    {
+     "machine": "罐头瓶",
+     "product": "腌菜",
+     "price": 400,
+     "time": "约 3 天"
+    },
+    {
+     "machine": "小桶",
+     "product": "果汁",
+     "price": 393,
+     "time": "约 4 天"
+    }
+   ],
+   "wiki": "花椰菜"
+  },
+  {
+   "name": "草莓",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "放小桶酿果酒，价格翻 3 倍。",
+   "uses": [],
+   "sellPrice": 120,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 360,
+     "time": "约 7 天"
+    },
+    {
+     "machine": "罐头瓶",
+     "product": "果酱",
+     "price": 290,
+     "time": "约 3 天"
+    }
+   ],
+   "wiki": "草莓"
+  },
+  {
+   "name": "蓝莓",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "产量大，放罐头瓶做果酱更快，小桶酿酒同价但要一周。",
+   "uses": [],
+   "sellPrice": 50,
+   "processing": [
+    {
+     "machine": "罐头瓶",
+     "product": "果酱",
+     "price": 150,
+     "time": "约 3 天"
+    },
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 150,
+     "time": "约 7 天"
+    }
+   ],
+   "wiki": "蓝莓"
+  },
+  {
+   "name": "甜瓜",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "留 5 个金星的给收集包，其余放小桶酿果酒。",
+   "uses": [],
+   "sellPrice": 250,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 750,
+     "time": "约 7 天"
+    },
+    {
+     "machine": "罐头瓶",
+     "product": "果酱",
+     "price": 550,
+     "time": "约 3 天"
+    }
+   ],
+   "wiki": "甜瓜"
+  },
+  {
+   "name": "辣椒",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "便宜量大，放罐头瓶做果酱，留几个做香辣鳗鱼。",
+   "uses": [
+    "香辣鳗鱼"
+   ],
+   "sellPrice": 40,
+   "processing": [
+    {
+     "machine": "罐头瓶",
+     "product": "果酱",
+     "price": 130,
+     "time": "约 3 天"
+    }
+   ],
+   "wiki": "辣椒"
+  },
+  {
+   "name": "啤酒花",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "每天都能收，放小桶酿淡啤酒，一天多出一瓶翻 12 倍。",
+   "uses": [],
+   "sellPrice": 25,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "淡啤酒",
+     "price": 300,
+     "time": "1 到 2 天"
+    }
+   ],
+   "wiki": "啤酒花"
+  },
+  {
+   "name": "杨桃",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "全放小桶酿果酒，一瓶 2250，夏季最赚钱。",
+   "uses": [
+    "祝尼魔屋：每座 9 个"
+   ],
+   "sellPrice": 750,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 2250,
+     "time": "约 7 天"
+    }
+   ],
+   "wiki": "杨桃"
+  },
+  {
+   "name": "蔓越莓",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "罐头瓶做果酱最快，小桶酿酒价更高但要一周。",
+   "uses": [],
+   "sellPrice": 75,
+   "processing": [
+    {
+     "machine": "罐头瓶",
+     "product": "果酱",
+     "price": 200,
+     "time": "约 3 天"
+    },
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 225,
+     "time": "约 7 天"
+    }
+   ],
+   "wiki": "蔓越莓"
+  },
+  {
+   "name": "南瓜",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "留 5 个金星的给收集包，其余放小桶做果汁。",
+   "uses": [],
+   "sellPrice": 320,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "果汁",
+     "price": 720,
+     "time": "约 4 天"
+    },
+    {
+     "machine": "罐头瓶",
+     "product": "腌菜",
+     "price": 690,
+     "time": "约 3 天"
+    }
+   ],
+   "wiki": "南瓜"
+  },
+  {
+   "name": "上古水果",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "留 5 个金星的给收集包，其余放小桶酿果酒。",
+   "uses": [
+    "种子生产器换更多种子"
+   ],
+   "sellPrice": 550,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 1650,
+     "time": "约 7 天"
+    },
+    {
+     "machine": "种子生产器",
+     "product": "上古种子",
+     "price": null,
+     "time": "约 20 分钟"
+    }
+   ],
+   "wiki": "上古水果"
+  },
+  {
+   "name": "咖啡豆",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "留一些自己种，其余 5 个一组放小桶做咖啡。",
+   "uses": [
+    "本身就是种子"
+   ],
+   "sellPrice": 15,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "咖啡",
+     "price": 150,
+     "time": "5 个一组，约 2 小时"
+    }
+   ],
+   "wiki": "咖啡豆"
+  },
+  {
+   "name": "茶叶",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "放小桶做绿茶，几小时就好，价格翻倍。",
+   "uses": [],
+   "sellPrice": 50,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "绿茶",
+     "price": 100,
+     "time": "约 3 小时"
+    }
+   ],
+   "wiki": "茶叶"
+  },
+  {
+   "name": "小麦",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "留 10 个给收集包，其余放小桶酿啤酒，一两天就好。",
+   "uses": [],
+   "sellPrice": 25,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "啤酒",
+     "price": 200,
+     "time": "1 到 2 天"
+    },
+    {
+     "machine": "磨坊",
+     "product": "大麦粉",
+     "price": 50,
+     "time": "隔天"
+    }
+   ],
+   "wiki": "小麦"
+  },
+  {
+   "name": "未碾米",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "放磨坊隔天变大米卖 100；罐头瓶做腌菜 110 但要三天。",
+   "uses": [
+    "大米做寿司、醋"
+   ],
+   "sellPrice": 30,
+   "processing": [
+    {
+     "machine": "磨坊",
+     "product": "大米",
+     "price": 100,
+     "time": "隔天"
+    },
+    {
+     "machine": "罐头瓶",
+     "product": "腌菜",
+     "price": 110,
+     "time": "约 3 天"
+    }
+   ],
+   "wiki": "未碾米"
+  },
+  {
+   "name": "大米",
+   "kind": "resource",
+   "verdict": "mixed",
+   "summary": "做菜用的原料，多的直接卖或放小桶做醋。",
+   "uses": [
+    "生鱼寿司、大米布丁",
+    "小桶：1 份做 2 份醋"
+   ],
+   "sellPrice": 100,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "醋 ×2",
+     "price": 100,
+     "time": "约 10 小时"
+    }
+   ],
+   "wiki": "大米"
+  },
+  {
+   "name": "向日葵",
+   "kind": "crop",
+   "verdict": "sell",
+   "summary": "留 1 个给染料收集包，其余直接卖，掉的种子留着再种。",
+   "uses": [],
+   "sellPrice": 80,
+   "processing": [
+    {
+     "machine": "产油机",
+     "product": "油",
+     "price": 100,
+     "time": "约 1 小时"
+    }
+   ],
+   "wiki": "向日葵"
+  },
+  {
+   "name": "宝石甜莓",
+   "kind": "crop",
+   "verdict": "keep",
+   "summary": "留 1 颗给秘密森林的雕像换星之果实，其余卖 3000。",
+   "uses": [
+    "换星之果实（1 次）",
+    "种子生产器换稀有种子"
+   ],
+   "sellPrice": 3000,
+   "processing": [],
+   "wiki": "宝石甜莓"
+  },
+  {
+   "name": "大黄",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "放小桶酿果酒，价格翻 3 倍。",
+   "uses": [],
+   "sellPrice": 220,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 660,
+     "time": "约 7 天"
+    }
+   ],
+   "wiki": "大黄"
+  },
+  {
+   "name": "葡萄",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "放小桶酿果酒，或 5 个一组烘干成葡萄干。",
+   "uses": [],
+   "sellPrice": 80,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 240,
+     "time": "约 7 天"
+    },
+    {
+     "machine": "脱水机",
+     "product": "葡萄干",
+     "price": 600,
+     "time": "5 个一组，约 1 天"
+    }
+   ],
+   "wiki": "葡萄"
+  },
+  {
+   "name": "玫瑰仙子",
+   "kind": "crop",
+   "verdict": "use",
+   "summary": "种在蜂房旁边，蜂蜜涨到 680，花本身不卖。",
+   "uses": [
+    "蜂房周围的花"
+   ],
+   "sellPrice": 290,
+   "processing": [],
+   "wiki": "玫瑰仙子"
+  },
+  {
+   "name": "苹果",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "留 3 个给饲料收集包，其余放罐头瓶或小桶。",
+   "uses": [],
+   "sellPrice": 100,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 300,
+     "time": "约 7 天"
+    },
+    {
+     "machine": "罐头瓶",
+     "product": "果酱",
+     "price": 250,
+     "time": "约 3 天"
+    }
+   ],
+   "wiki": "苹果"
+  },
+  {
+   "name": "樱桃",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "放罐头瓶做果酱，比直接卖多一倍多。",
+   "uses": [],
+   "sellPrice": 80,
+   "processing": [
+    {
+     "machine": "罐头瓶",
+     "product": "果酱",
+     "price": 210,
+     "time": "约 3 天"
+    },
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 240,
+     "time": "约 7 天"
+    }
+   ],
+   "wiki": "樱桃"
+  },
+  {
+   "name": "桃子",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "放小桶酿果酒，价格翻 3 倍。",
+   "uses": [],
+   "sellPrice": 140,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 420,
+     "time": "约 7 天"
+    },
+    {
+     "machine": "罐头瓶",
+     "product": "果酱",
+     "price": 330,
+     "time": "约 3 天"
+    }
+   ],
+   "wiki": "桃子"
+  },
+  {
+   "name": "石榴",
+   "kind": "crop",
+   "verdict": "process",
+   "summary": "留 1 个给收集包，其余放小桶酿果酒。",
+   "uses": [],
+   "sellPrice": 140,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "果酒",
+     "price": 420,
+     "time": "约 7 天"
+    },
+    {
+     "machine": "罐头瓶",
+     "product": "果酱",
+     "price": 330,
+     "time": "约 3 天"
+    }
+   ],
+   "wiki": "石榴"
+  },
+  {
+   "name": "稀有种子",
+   "kind": "crop",
+   "verdict": "use",
+   "summary": "秋天种下长宝石甜莓，比卖种子赚得多。",
+   "uses": [
+    "种出宝石甜莓"
+   ],
+   "sellPrice": 200,
+   "processing": [],
+   "wiki": "稀有种子"
+  },
+  {
+   "name": "鸡蛋",
+   "kind": "animal",
+   "verdict": "process",
+   "summary": "放蛋黄酱机，3 小时变 190，接近 4 倍。",
+   "uses": [],
+   "sellPrice": 50,
+   "processing": [
+    {
+     "machine": "蛋黄酱机",
+     "product": "蛋黄酱",
+     "price": 190,
+     "time": "约 3 小时"
+    }
+   ],
+   "wiki": "蛋"
+  },
+  {
+   "name": "大鸡蛋（白色）",
+   "kind": "animal",
+   "verdict": "process",
+   "summary": "留 1 个给收集包，其余做金星蛋黄酱。",
+   "uses": [],
+   "sellPrice": 95,
+   "processing": [
+    {
+     "machine": "蛋黄酱机",
+     "product": "金星蛋黄酱",
+     "price": 285,
+     "time": "约 3 小时"
+    }
+   ],
+   "wiki": "大鸡蛋"
+  },
+  {
+   "name": "大鸡蛋（棕色）",
+   "kind": "animal",
+   "verdict": "process",
+   "summary": "留 1 个给收集包，其余做金星蛋黄酱。",
+   "uses": [],
+   "sellPrice": 95,
+   "processing": [
+    {
+     "machine": "蛋黄酱机",
+     "product": "金星蛋黄酱",
+     "price": 285,
+     "time": "约 3 小时"
+    }
+   ],
+   "wiki": "大鸡蛋"
+  },
+  {
+   "name": "鸭蛋",
+   "kind": "animal",
+   "verdict": "process",
+   "summary": "留 1 个给收集包，其余做鸭蛋黄酱。",
+   "uses": [],
+   "sellPrice": 95,
+   "processing": [
+    {
+     "machine": "蛋黄酱机",
+     "product": "鸭蛋黄酱",
+     "price": 375,
+     "time": "约 3 小时"
+    }
+   ],
+   "wiki": "鸭蛋"
+  },
+  {
+   "name": "虚空蛋",
+   "kind": "animal",
+   "verdict": "keep",
+   "summary": "留 1 个做虚空蛋黄酱给任务用，其余可孵虚空鸡。",
+   "uses": [
+    "“哥布林问题”任务要虚空蛋黄酱"
+   ],
+   "sellPrice": 65,
+   "processing": [
+    {
+     "machine": "蛋黄酱机",
+     "product": "虚空蛋黄酱",
+     "price": 275,
+     "time": "约 3 小时"
+    }
+   ],
+   "wiki": "虚空蛋"
+  },
+  {
+   "name": "恐龙蛋",
+   "kind": "animal",
+   "verdict": "keep",
+   "summary": "先放孵化器孵出恐龙，之后再捐博物馆。",
+   "uses": [
+    "孵化恐龙，会持续下蛋",
+    "捐博物馆"
+   ],
+   "sellPrice": 350,
+   "processing": [
+    {
+     "machine": "蛋黄酱机",
+     "product": "恐龙蛋黄酱",
+     "price": 800,
+     "time": "约 3 小时"
+    }
+   ],
+   "wiki": "恐龙蛋"
+  },
+  {
+   "name": "鸵鸟蛋",
+   "kind": "animal",
+   "verdict": "keep",
+   "summary": "先放鸵鸟孵化器孵出鸵鸟，之后的蛋放蛋黄酱机出 10 瓶。",
+   "uses": [
+    "孵化鸵鸟"
+   ],
+   "sellPrice": 600,
+   "processing": [
+    {
+     "machine": "蛋黄酱机",
+     "product": "蛋黄酱 ×10",
+     "price": 190,
+     "time": "约 3 小时"
+    }
+   ],
+   "wiki": "鸵鸟蛋"
+  },
+  {
+   "name": "牛奶",
+   "kind": "animal",
+   "verdict": "process",
+   "summary": "放压酪机做奶酪，3 小时左右，价格接近翻倍。",
+   "uses": [],
+   "sellPrice": 125,
+   "processing": [
+    {
+     "machine": "压酪机",
+     "product": "奶酪",
+     "price": 230,
+     "time": "约 3 小时"
+    }
+   ],
+   "wiki": "牛奶"
+  },
+  {
+   "name": "大壶牛奶",
+   "kind": "animal",
+   "verdict": "process",
+   "summary": "留 1 个给收集包，其余做金星奶酪。",
+   "uses": [],
+   "sellPrice": 190,
+   "processing": [
+    {
+     "machine": "压酪机",
+     "product": "金星奶酪",
+     "price": 345,
+     "time": "约 3 小时"
+    }
+   ],
+   "wiki": "大壶牛奶"
+  },
+  {
+   "name": "羊奶",
+   "kind": "animal",
+   "verdict": "process",
+   "summary": "放压酪机做山羊奶酪，价格接近翻倍。",
+   "uses": [],
+   "sellPrice": 225,
+   "processing": [
+    {
+     "machine": "压酪机",
+     "product": "山羊奶酪",
+     "price": 400,
+     "time": "约 3 小时"
+    }
+   ],
+   "wiki": "羊奶"
+  },
+  {
+   "name": "大瓶羊奶",
+   "kind": "animal",
+   "verdict": "process",
+   "summary": "留 1 个给收集包，其余做金星山羊奶酪。",
+   "uses": [],
+   "sellPrice": 345,
+   "processing": [
+    {
+     "machine": "压酪机",
+     "product": "金星山羊奶酪",
+     "price": 600,
+     "time": "约 3 小时"
+    }
+   ],
+   "wiki": "大瓶羊奶"
+  },
+  {
+   "name": "动物毛",
+   "kind": "animal",
+   "verdict": "process",
+   "summary": "留 1 个给收集包，其余放织布机做布料。",
+   "uses": [],
+   "sellPrice": 340,
+   "processing": [
+    {
+     "machine": "织布机",
+     "product": "布料",
+     "price": 470,
+     "time": "约 4 小时"
+    }
+   ],
+   "wiki": "动物毛"
+  },
+  {
+   "name": "鸭毛",
+   "kind": "animal",
+   "verdict": "sell",
+   "summary": "留 1 个给收集包，其余可以卖 250。",
+   "uses": [],
+   "sellPrice": 250,
+   "processing": [],
+   "wiki": "鸭毛"
+  },
+  {
+   "name": "兔子的脚",
+   "kind": "animal",
+   "verdict": "keep",
+   "summary": "留 1 个给收集包，其余拿去送礼，除了潘妮人人最爱。",
+   "uses": [
+    "除潘妮外所有村民最爱"
+   ],
+   "sellPrice": 565,
+   "processing": [],
+   "wiki": "兔子的脚"
+  },
+  {
+   "name": "松露",
+   "kind": "animal",
+   "verdict": "mixed",
+   "summary": "直接卖 625 不亏；有产油机就做松露油，一个要 6 小时。",
+   "uses": [
+    "松露油做雨水图腾"
+   ],
+   "sellPrice": 625,
+   "processing": [
+    {
+     "machine": "产油机",
+     "product": "松露油",
+     "price": 1065,
+     "time": "约 6 小时"
+    }
+   ],
+   "wiki": "松露"
+  },
+  {
+   "name": "奶酪",
+   "kind": "artisan",
+   "verdict": "sell",
+   "summary": "留 1 个给收集包，其余直接卖；有木桶可以在地窖陈化。",
+   "uses": [],
+   "sellPrice": 230,
+   "processing": [],
+   "wiki": "奶酪"
+  },
+  {
+   "name": "果酒",
+   "kind": "artisan",
+   "verdict": "sell",
+   "summary": "留 1 瓶给收集包，其余卖；地窖木桶陈化到铱星价格翻倍。",
+   "uses": [],
+   "sellPrice": null,
+   "processing": [
+    {
+     "machine": "木桶（地窖）",
+     "product": "铱星果酒",
+     "price": null,
+     "time": "约 56 天"
+    }
+   ],
+   "wiki": "果酒"
+  },
+  {
+   "name": "果酱",
+   "kind": "artisan",
+   "verdict": "sell",
+   "summary": "留 1 瓶给收集包，其余直接卖。",
+   "uses": [],
+   "sellPrice": null,
+   "processing": [],
+   "wiki": "果酱和腌菜"
+  },
+  {
+   "name": "蜂蜜",
+   "kind": "artisan",
+   "verdict": "mixed",
+   "summary": "野花蜂蜜放小桶酿蜜蜂酒卖 300，玫瑰仙子蜂蜜直接卖。",
+   "uses": [
+    "农场图腾：每个 1 个"
+   ],
+   "sellPrice": 100,
+   "processing": [
+    {
+     "machine": "小桶",
+     "product": "蜜蜂酒",
+     "price": 300,
+     "time": "约 10 小时"
+    }
+   ],
+   "wiki": "蜂蜜"
+  },
+  {
+   "name": "松露油",
+   "kind": "artisan",
+   "verdict": "sell",
+   "summary": "留 1 瓶给收集包、几瓶做雨水图腾，其余卖。",
+   "uses": [
+    "雨水图腾：每个 1 瓶"
+   ],
+   "sellPrice": 1065,
+   "processing": [],
+   "wiki": "松露油"
+  },
+  {
+   "name": "布料",
+   "kind": "artisan",
+   "verdict": "sell",
+   "summary": "留 1 块给收集包，其余卖或拿去裁缝。",
+   "uses": [
+    "便携帐篷、精装旋式鱼饵各 1 块",
+    "裁缝做衣服"
+   ],
+   "sellPrice": 470,
+   "processing": [],
+   "wiki": "布料"
+  },
+  {
+   "name": "淡啤酒",
+   "kind": "artisan",
+   "verdict": "sell",
+   "summary": "直接卖 300，是啤酒花的 12 倍；第一年夏天留 1 瓶给潘姆。",
+   "uses": [
+    "第一年夏 14 日潘姆要 1 瓶"
+   ],
+   "sellPrice": 300,
+   "processing": [],
+   "wiki": "淡啤酒"
+  },
+  {
+   "name": "咖啡",
+   "kind": "artisan",
+   "verdict": "use",
+   "summary": "留几杯跑图喝，加移动速度，多的卖。",
+   "uses": [
+    "速度 +1，约 1 分半",
+    "三倍浓缩咖啡：3 杯"
+   ],
+   "sellPrice": 150,
+   "processing": [],
+   "wiki": "咖啡"
+  },
+  {
+   "name": "鱼籽",
+   "kind": "artisan",
+   "verdict": "process",
+   "summary": "放罐头瓶做腌鱼籽，价格翻倍；鲟鱼籽做鱼籽酱。",
+   "uses": [],
+   "sellPrice": null,
+   "processing": [
+    {
+     "machine": "罐头瓶",
+     "product": "腌鱼籽",
+     "price": null,
+     "time": "约 3 天"
+    },
+    {
+     "machine": "罐头瓶（鲟鱼籽）",
+     "product": "鱼籽酱",
+     "price": 500,
+     "time": "约 4 天"
+    }
+   ],
+   "wiki": "鱼籽"
+  },
+  {
+   "name": "鱼籽酱",
+   "kind": "artisan",
+   "verdict": "keep",
+   "summary": "留 1 个给失踪的收集包，其余卖 500。",
+   "uses": [],
+   "sellPrice": 500,
+   "processing": [],
+   "wiki": "鱼籽酱"
+  },
+  {
+   "name": "橡树树脂",
+   "kind": "artisan",
+   "verdict": "keep",
+   "summary": "别卖，做小桶每个要 1 个，小桶越多越赚。",
+   "uses": [
+    "小桶：每个 1 个",
+    "高级生长激素 1 个"
+   ],
+   "sellPrice": 150,
+   "processing": [],
+   "wiki": "橡树树脂"
+  },
+  {
+   "name": "松焦油",
+   "kind": "artisan",
+   "verdict": "keep",
+   "summary": "留着，织布机和雨水图腾要用。",
+   "uses": [
+    "织布机 1 个",
+    "雨水图腾 5 个",
+    "生长激素 1 个"
+   ],
+   "sellPrice": 100,
+   "processing": [],
+   "wiki": "松焦油"
+  },
+  {
+   "name": "枫糖浆",
+   "kind": "artisan",
+   "verdict": "keep",
+   "summary": "别卖，做蜂房每个要 1 个。",
+   "uses": [
+    "蜂房：每个 1 个"
+   ],
+   "sellPrice": 200,
+   "processing": [],
+   "wiki": "枫糖浆"
+  },
+  {
+   "name": "熏鱼",
+   "kind": "artisan",
+   "verdict": "sell",
+   "summary": "直接卖，价格是原鱼的 2 倍，熏一条要 50 分钟和 1 个煤炭。",
+   "uses": [],
+   "sellPrice": null,
+   "processing": [],
+   "wiki": "熏鱼"
+  },
+  {
+   "name": "鲟鱼",
+   "kind": "fish",
+   "verdict": "use",
+   "summary": "养进鱼塘产鱼籽，罐头瓶做成鱼籽酱卖 500。",
+   "uses": [
+    "鱼籽 → 鱼籽酱"
+   ],
+   "sellPrice": 200,
+   "processing": [
+    {
+     "machine": "鱼塘",
+     "product": "鲟鱼鱼籽",
+     "price": null,
+     "time": "每天有概率"
+    },
+    {
+     "machine": "罐头瓶",
+     "product": "鱼籽酱",
+     "price": 500,
+     "time": "约 4 天"
+    }
+   ],
+   "wiki": "鲟鱼"
+  },
+  {
+   "name": "岩浆鳗鱼",
+   "kind": "fish",
+   "verdict": "sell",
+   "summary": "直接卖 700 就行，也可以养进鱼塘产鱼籽。",
+   "uses": [],
+   "sellPrice": 700,
+   "processing": [],
+   "wiki": "岩浆鳗鱼"
+  },
+  {
+   "name": "河豚",
+   "kind": "fish",
+   "verdict": "sell",
+   "summary": "留 1 条给收集包，其余直接卖。",
+   "uses": [],
+   "sellPrice": 200,
+   "processing": [],
+   "wiki": "河豚"
+  },
+  {
+   "name": "鲶鱼",
+   "kind": "fish",
+   "verdict": "sell",
+   "summary": "只在雨天出现，留 1 条给收集包，其余卖。",
+   "uses": [],
+   "sellPrice": 200,
+   "processing": [],
+   "wiki": "鲶鱼"
+  },
+  {
+   "name": "沙丁鱼",
+   "kind": "fish",
+   "verdict": "sell",
+   "summary": "普通鱼留 1 条给收集包，其余卖或烟熏翻倍。",
+   "uses": [
+    "高级肥料：1 条鱼做 2 份"
+   ],
+   "sellPrice": 40,
+   "processing": [
+    {
+     "machine": "熏鱼机",
+     "product": "熏鱼",
+     "price": 80,
+     "time": "约 50 分钟"
+    }
+   ],
+   "wiki": "沙丁鱼"
+  },
+  {
+   "name": "绯红鱼",
+   "kind": "fish",
+   "verdict": "use",
+   "summary": "别卖，放进鱼塘慢慢出鱼籽；只能放 1 条。",
+   "uses": [
+    "鱼塘产鱼籽"
+   ],
+   "sellPrice": 1500,
+   "processing": [
+    {
+     "machine": "鱼塘",
+     "product": "鱼籽",
+     "price": 780,
+     "time": "每隔几天 1 个"
+    }
+   ],
+   "wiki": "绯红鱼"
+  },
+  {
+   "name": "鮟鱇鱼",
+   "kind": "fish",
+   "verdict": "use",
+   "summary": "别卖，放进鱼塘慢慢出鱼籽；只能放 1 条。",
+   "uses": [
+    "鱼塘产鱼籽"
+   ],
+   "sellPrice": 900,
+   "processing": [
+    {
+     "machine": "鱼塘",
+     "product": "鱼籽",
+     "price": 480,
+     "time": "每隔几天 1 个"
+    }
+   ],
+   "wiki": "鮟鱇鱼"
+  },
+  {
+   "name": "冰川鱼",
+   "kind": "fish",
+   "verdict": "use",
+   "summary": "别卖，放进鱼塘慢慢出鱼籽；只能放 1 条。",
+   "uses": [
+    "鱼塘产鱼籽"
+   ],
+   "sellPrice": 1000,
+   "processing": [
+    {
+     "machine": "鱼塘",
+     "product": "鱼籽",
+     "price": 530,
+     "time": "每隔几天 1 个"
+    }
+   ],
+   "wiki": "冰川鱼"
+  },
+  {
+   "name": "变种鲤鱼",
+   "kind": "fish",
+   "verdict": "use",
+   "summary": "别卖，放进鱼塘慢慢出鱼籽；只能放 1 条。",
+   "uses": [
+    "鱼塘产鱼籽"
+   ],
+   "sellPrice": 1000,
+   "processing": [
+    {
+     "machine": "鱼塘",
+     "product": "鱼籽",
+     "price": 530,
+     "time": "每隔几天 1 个"
+    }
+   ],
+   "wiki": "变种鲤鱼"
+  },
+  {
+   "name": "传说之鱼",
+   "kind": "fish",
+   "verdict": "use",
+   "summary": "别卖，放进鱼塘，鱼籽一个约 2500，比卖鱼划算。",
+   "uses": [
+    "鱼塘产鱼籽"
+   ],
+   "sellPrice": 5000,
+   "processing": [
+    {
+     "machine": "鱼塘",
+     "product": "鱼籽",
+     "price": 2530,
+     "time": "每隔几天 1 个"
+    }
+   ],
+   "wiki": "传说之鱼"
+  },
+  {
+   "name": "垃圾",
+   "kind": "fish",
+   "verdict": "process",
+   "summary": "别扔，放回收机能出石头、煤炭或铁矿石。",
+   "uses": [],
+   "sellPrice": null,
+   "processing": [
+    {
+     "machine": "回收机",
+     "product": "石头 / 煤炭 / 铁矿石",
+     "price": null,
+     "time": "约 1 小时"
+    }
+   ],
+   "wiki": "垃圾（物品）"
+  },
+  {
+   "name": "浮木",
+   "kind": "fish",
+   "verdict": "process",
+   "summary": "放回收机变木材或煤炭。",
+   "uses": [],
+   "sellPrice": null,
+   "processing": [
+    {
+     "machine": "回收机",
+     "product": "木材 / 煤炭",
+     "price": null,
+     "time": "约 1 小时"
+    }
+   ],
+   "wiki": "浮木"
+  },
+  {
+   "name": "破损的眼镜",
+   "kind": "fish",
+   "verdict": "process",
+   "summary": "放回收机变精炼石英。",
+   "uses": [],
+   "sellPrice": null,
+   "processing": [
+    {
+     "machine": "回收机",
+     "product": "精炼石英",
+     "price": 50,
+     "time": "约 1 小时"
+    }
+   ],
+   "wiki": "破损的眼镜"
+  },
+  {
+   "name": "破损的CD",
+   "kind": "fish",
+   "verdict": "process",
+   "summary": "放回收机变精炼石英。",
+   "uses": [],
+   "sellPrice": null,
+   "processing": [
+    {
+     "machine": "回收机",
+     "product": "精炼石英",
+     "price": 50,
+     "time": "约 1 小时"
+    }
+   ],
+   "wiki": "破损的CD"
+  },
+  {
+   "name": "湿透的报纸",
+   "kind": "fish",
+   "verdict": "process",
+   "summary": "放回收机变火把或布料。",
+   "uses": [],
+   "sellPrice": null,
+   "processing": [
+    {
+     "machine": "回收机",
+     "product": "火把 ×3 / 布料",
+     "price": null,
+     "time": "约 1 小时"
+    }
+   ],
+   "wiki": "湿透的报纸"
+  },
+  {
+   "name": "史莱姆泥",
+   "kind": "monster",
+   "verdict": "keep",
+   "summary": "留 99 个给冒险家收集包，多的做史莱姆蛋或产油机。",
+   "uses": [
+    "史莱姆压蛋器：100 个出 1 个蛋",
+    "产油机 50 个"
+   ],
+   "sellPrice": 5,
+   "processing": [],
+   "wiki": "史莱姆泥"
+  },
+  {
+   "name": "虫肉",
+   "kind": "monster",
+   "verdict": "keep",
+   "summary": "留着做鱼饵，1 个虫肉做 5 个鱼饵。",
+   "uses": [
+    "鱼饵：1 个做 5 个",
+    "万能鱼饵 5 个"
+   ],
+   "sellPrice": 8,
+   "processing": [],
+   "wiki": "虫肉"
+  },
+  {
+   "name": "蝙蝠翅膀",
+   "kind": "monster",
+   "verdict": "keep",
+   "summary": "留 10 个给收集包，避雷针每个还要 5 个。",
+   "uses": [
+    "避雷针：每个 5 个"
+   ],
+   "sellPrice": 15,
+   "processing": [],
+   "wiki": "蝙蝠翅膀"
+  },
+  {
+   "name": "太阳精华",
+   "kind": "monster",
+   "verdict": "keep",
+   "summary": "别卖，铱环要 50 个，超级炸弹也要。",
+   "uses": [
+    "铱环 50 个",
+    "超级炸弹 1 个"
+   ],
+   "sellPrice": 40,
+   "processing": [],
+   "wiki": "太阳精华"
+  },
+  {
+   "name": "虚空精华",
+   "kind": "monster",
+   "verdict": "keep",
+   "summary": "别卖，铱环要 50 个，超级炸弹也要。",
+   "uses": [
+    "铱环 50 个",
+    "超级炸弹 1 个"
+   ],
+   "sellPrice": 50,
+   "processing": [],
+   "wiki": "虚空精华"
+  },
+  {
+   "name": "骨头碎片",
+   "kind": "monster",
+   "verdict": "keep",
+   "summary": "留着，鸵鸟孵化器和荆棘戒指各要 50 个。",
+   "uses": [
+    "鸵鸟孵化器 50 个",
+    "荆棘戒指 50 个",
+    "高级生长激素 5 个、碎骨机 10 个"
+   ],
+   "sellPrice": 12,
+   "processing": [],
+   "wiki": "骨头碎片"
+  },
+  {
+   "name": "古代种子",
+   "kind": "artifact",
+   "verdict": "keep",
+   "summary": "别卖，捐博物馆会换回 1 包上古种子和它的配方。",
+   "uses": [
+    "捐出后得到上古种子",
+    "之后可用配方拿古代种子做上古种子"
+   ],
+   "sellPrice": 5,
+   "processing": [],
+   "wiki": "古代种子"
+  },
+  {
+   "name": "幸运午餐",
+   "kind": "food",
+   "verdict": "use",
+   "summary": "下矿或去骷髅洞前吃，运气 +3，别卖。",
+   "uses": [
+    "运气 +3"
+   ],
+   "sellPrice": 250,
+   "processing": [],
+   "wiki": "幸运午餐"
+  },
+  {
+   "name": "香辣鳗鱼",
+   "kind": "food",
+   "verdict": "use",
+   "summary": "下矿时吃，运气和移动速度各 +1。",
+   "uses": [
+    "运气 +1",
+    "速度 +1"
+   ],
+   "sellPrice": 175,
+   "processing": [],
+   "wiki": "香辣鳗鱼"
+  },
+  {
+   "name": "蟹黄糕",
+   "kind": "food",
+   "verdict": "use",
+   "summary": "打怪时吃，防御和速度各 +1，持续很久。",
+   "uses": [
+    "防御 +1",
+    "速度 +1"
+   ],
+   "sellPrice": 275,
+   "processing": [],
+   "wiki": "蟹黄糕"
+  },
+  {
+   "name": "三倍浓缩咖啡",
+   "kind": "food",
+   "verdict": "use",
+   "summary": "留着赶路吃，加速持续时间长。",
+   "uses": [
+    "速度 +1，约 4 分钟"
+   ],
+   "sellPrice": 450,
+   "processing": [],
+   "wiki": "三倍浓缩咖啡"
+  },
+  {
+   "name": "工作小食",
+   "kind": "food",
+   "verdict": "use",
+   "summary": "橡子、枫树种子、松果各 1 个做，前期回体力用。",
+   "uses": [],
+   "sellPrice": 20,
+   "processing": [],
+   "wiki": "工作小食"
+  },
+  {
+   "name": "生命药水",
+   "kind": "food",
+   "verdict": "keep",
+   "summary": "留几瓶下矿保命，红蘑菇、紫蘑菇、羊肚菌、鸡油菌各 1 个做。",
+   "uses": [
+    "回满生命"
+   ],
+   "sellPrice": 250,
+   "processing": [],
+   "wiki": "生命药水"
+  },
+  {
+   "name": "能量滋补水",
+   "kind": "food",
+   "verdict": "keep",
+   "summary": "留着体力见底时喝，一瓶回 500 体力。",
+   "uses": [
+    "回 500 体力"
+   ],
+   "sellPrice": 500,
+   "processing": [],
+   "wiki": "哈维的诊所"
+  },
+  {
+   "name": "星之果实",
+   "kind": "special",
+   "verdict": "use",
+   "summary": "马上吃，永久增加最大体力。",
+   "uses": [
+    "最大体力 +34"
+   ],
+   "sellPrice": null,
+   "processing": [],
+   "wiki": "星之果实"
+  },
+  {
+   "name": "黄金南瓜",
+   "kind": "special",
+   "verdict": "mixed",
+   "summary": "送人人人最爱，不送就卖 2500。",
+   "uses": [
+    "所有村民最爱"
+   ],
+   "sellPrice": 2500,
+   "processing": [],
+   "wiki": "黄金南瓜"
+  },
+  {
+   "name": "珍珠",
+   "kind": "special",
+   "verdict": "mixed",
+   "summary": "送人人人最爱，不送就卖 2500。",
+   "uses": [
+    "所有村民最爱"
+   ],
+   "sellPrice": 2500,
+   "processing": [],
+   "wiki": "珍珠"
+  },
+  {
+   "name": "兑奖券",
+   "kind": "special",
+   "verdict": "use",
+   "summary": "别卖，攒着去镇长家的兑奖机兑奖。",
+   "uses": [
+    "兑换奖品"
+   ],
+   "sellPrice": 1,
+   "processing": [],
+   "wiki": "兑奖券"
+  },
+  {
+   "name": "财宝箱",
+   "kind": "special",
+   "verdict": "sell",
+   "summary": "直接卖 5000，或送人，村民都喜欢。",
+   "uses": [
+    "村民普遍喜欢",
+    "裁缝做海盗帽"
+   ],
+   "sellPrice": 5000,
+   "processing": [],
+   "wiki": "财宝箱"
+  },
+  {
+   "name": "书",
+   "kind": "special",
+   "verdict": "use",
+   "summary": "拿到先读，能力之书永久加成，重复的再读给经验。",
+   "uses": [
+    "能力之书：永久加成，共 19 本",
+    "技能之书：加对应技能经验",
+    "潘妮最爱，艾利欧特喜欢"
+   ],
+   "sellPrice": null,
+   "processing": [],
+   "wiki": "书"
+  },
+  {
+   "name": "齐钻",
+   "kind": "special",
+   "verdict": "use",
+   "summary": "在齐先生的核桃房换稀有物品，不能卖。",
+   "uses": [
+    "齐先生的商店兑换"
+   ],
+   "sellPrice": null,
+   "processing": [],
+   "wiki": "齐钻"
+  },
+  {
+   "name": "金色核桃",
+   "kind": "special",
+   "verdict": "use",
+   "summary": "交给姜岛的鹦鹉解锁农舍、传送等设施，共 130 个。",
+   "uses": [
+    "姜岛农场小屋 20 个",
+    "全部设施共 116 个",
+    "多的在齐先生的核桃房换齐钻"
+   ],
+   "sellPrice": null,
+   "processing": [],
+   "wiki": "金色核桃"
+  }
+ ]
+}

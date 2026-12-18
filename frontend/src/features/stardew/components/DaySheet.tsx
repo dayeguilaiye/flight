@@ -1,6 +1,8 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useI18n } from '../../../shared/i18n/I18nProvider'
+import { wiki } from '../data/wikiIndex'
 import { weekdayOf } from '../domain/calendar'
+import { birthdaysOn, festivalOn, type WikiTarget } from '../domain/wiki'
 import type { StardewActions } from '../hooks/useStardew'
 import type { CalendarEvent, GameDate, Season } from '../types'
 import { SeasonPicker, Stepper } from './controls'
@@ -68,15 +70,19 @@ type DaySheetProps = {
   busy: boolean
   actions: StardewActions
   onClose: () => void
+  /** Opens the day's festival or a villager whose birthday it is. */
+  onOpenEntry: (target: WikiTarget) => void
 }
 
-/** The notes of one calendar day, with editing for the owner. */
-export function DaySheet({ season, day, today, events, canEdit, busy, actions, onClose }: DaySheetProps) {
+/** The day's festival and birthdays, then the player's own notes, with editing for the owner. */
+export function DaySheet({ season, day, today, events, canEdit, busy, actions, onClose, onOpenEntry }: DaySheetProps) {
   const { t } = useI18n()
   const [editing, setEditing] = useState<number | null>(null)
   const notes = events.filter((event) => event.season === season && event.day === day)
   const isToday = today.season === season && today.day === day
   const title = `${t('stardew.calendar.day', { season: t(`stardew.seasonLong.${season}`), day })} · ${t(weekdayLongKeys[weekdayOf(day)])}`
+  const festival = festivalOn(wiki.festivals, { season, day })
+  const birthdays = birthdaysOn(wiki.villagers, { season, day })
 
   return (
     <Sheet onClose={onClose} title={title}>
@@ -85,6 +91,27 @@ export function DaySheet({ season, day, today, events, canEdit, busy, actions, o
         <button className="sdv-btn sdv-btn--outline" disabled={busy} onClick={() => void actions.setDate({ year: today.year, season, day })} type="button">
           {t('stardew.calendar.setToday')}
         </button>
+      ) : null}
+
+      {festival || birthdays.length > 0 ? (
+        <ul className="sdv-day-entries">
+          {festival ? (
+            <li>
+              <button className="sdv-day-entry" data-kind="festival" onClick={() => onOpenEntry({ kind: 'festival', id: festival.id })} type="button">
+                <strong>{[festival.name, festival.hours, festival.place].join(' · ')}</strong>
+                <span>{festival.summary}</span>
+              </button>
+            </li>
+          ) : null}
+          {birthdays.map((villager) => (
+            <li key={villager.id}>
+              <button className="sdv-day-entry" data-kind="birthday" onClick={() => onOpenEntry({ kind: 'villager', id: villager.id })} type="button">
+                <strong>{t('stardew.wiki.birthdayOf', { name: villager.name })}</strong>
+                <span>{t('stardew.wiki.today.loves', { items: villager.loves.join(t('stardew.listSeparator')) })}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : null}
 
       {notes.length === 0 ? <p className="sdv-empty">{canEdit ? t('stardew.calendar.emptyEditable') : t('stardew.calendar.empty')}</p> : null}

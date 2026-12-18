@@ -7,6 +7,48 @@ import { I18nProvider } from '../../../shared/i18n/I18nProvider'
 import type { StardewState } from '../types'
 import { StardewPage } from './StardewPage'
 
+// A small, fixed set of reference data, so the wiki's answers for spring 12 (a Friday) are known.
+vi.mock('../data/wiki', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../data/wiki')>()
+  const base = { caveats: [], offers: [], unlock: null, closedDates: [], openWeekdays: null, seasons: null, closedWeekdays: [], keeper: null, hours: '9:00–17:00', place: '鹈鹕镇' }
+  const person = { role: '村民', marriageable: false, likes: [], avoid: [], whereabouts: ['平时在家'], perks: [] }
+  return {
+    ...actual,
+    services: [
+      { ...base, id: 'pierre', name: '皮埃尔的杂货店', needs: ['买种子', '买背包'], keeper: 'pierre', closedWeekdays: [2], wiki: '皮埃尔的杂货店' },
+      { ...base, id: 'ranch', name: '玛妮的牧场', needs: ['买动物', '买干草', '买牛奶桶'], keeper: 'marnie', closedWeekdays: [4], wiki: '玛妮的牧场' },
+      { ...base, id: 'cart', name: '旅行货车', needs: ['买稀有种子'], openWeekdays: [4, 6], place: '煤矿森林', hours: '6:00–20:00', wiki: '旅行货车' },
+      { ...base, id: 'night-market', name: '夜市', needs: ['看潜水艇'], seasons: ['winter'], place: '海滩', wiki: '夜市' },
+    ],
+    festivals: [
+      { id: 'egg', name: '复活节', season: 'spring', day: 13, lastDay: 13, place: '鹈鹕镇广场', hours: '9:00–14:00', closesShops: true, summary: '找彩蛋，能买草莓种子。', tips: [], wiki: '复活节' },
+    ],
+    villagers: [
+      { ...person, id: 'pierre', name: '皮埃尔', birthday: { season: 'spring', day: 26 }, role: '杂货店老板', loves: ['炸鱿鱼'], wiki: '皮埃尔' },
+      { ...person, id: 'haley', name: '海莉', birthday: { season: 'spring', day: 14 }, role: '爱拍照的姑娘', marriageable: true, loves: ['椰子', '向日葵', '水果沙拉', '粉红蛋糕'], perks: [{ hearts: 0, text: '偶尔寄来礼物' }, { hearts: 2, text: '寄来菜谱' }], wiki: '海莉' },
+      { ...person, id: 'marnie', name: '玛妮', birthday: { season: 'fall', day: 18 }, role: '牧场老板', loves: ['钻石'], whereabouts: ['平时在牧场柜台后'], wiki: '玛妮' },
+    ],
+    universalGifts: { loves: ['五彩碎片'], likes: [], hates: [] },
+    items: [{ name: '椰子', kind: 'forage', verdict: 'keep', summary: '献祭要一个，海莉也最爱。', uses: ['异国情调采集收集包'], sellPrice: 100, processing: [], wiki: '椰子' }],
+    cautions: [],
+    routes: [
+      {
+        id: 'starfruit',
+        title: '种杨桃',
+        kind: 'money',
+        stage: 'mid',
+        summary: '沙漠买种子，酿成酒最赚。',
+        income: '每株约 750g',
+        requires: ['修好巴士'],
+        caveats: [],
+        steps: [{ title: '修好巴士', steps: [{ title: '完成金库收集包' }] }, { title: '买杨桃种子' }],
+        related: ['杨桃'],
+        wiki: '杨桃',
+      },
+    ],
+  }
+})
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
@@ -51,6 +93,17 @@ function stubBackend(options: { authenticated: boolean; state?: Partial<StardewS
       if (url === '/api/v1/stardew/tasks' && method === 'POST') {
         nextId += 1
         state = { ...state, tasks: [...state.tasks, { id: nextId, parentId: body.parentId, title: body.title, done: false, assignee: 0 }] }
+        return json({ ...state, canEdit: true }, 201)
+      }
+      if (url === '/api/v1/stardew/tasks/tree' && method === 'POST') {
+        type Node = { title: string; children: Node[] }
+        const add = (node: Node, parentId: number | null) => {
+          nextId += 1
+          const id = nextId
+          state = { ...state, tasks: [...state.tasks, { id, parentId, title: node.title, done: false, assignee: 0 }] }
+          for (const child of node.children) add(child, id)
+        }
+        add(body, null)
         return json({ ...state, canEdit: true }, 201)
       }
       const taskMatch = /^\/api\/v1\/stardew\/tasks\/(\d+)$/.exec(url)
@@ -342,5 +395,159 @@ describe('StardewPage', () => {
     expect(screen.getByText('到季末净赚约 6,000g')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: '献祭' }))
     expect(screen.getByRole('tab', { name: /茶水间/ }).getAttribute('aria-selected')).toBe('true')
+  })
+  it('answers what today means on the wiki tab', async () => {
+    const user = userEvent.setup()
+    stubBackend({ authenticated: true })
+    renderPage('/stardew?tab=wiki')
+
+    expect(await screen.findByText('春 12 日 · 周五 · 离夏季还有 16 天')).toBeTruthy()
+    const card = (title: string) => {
+      const section = screen.getByRole('heading', { name: title }).closest('section')
+      if (!section) throw new Error(`card ${title} is missing`)
+      return section
+    }
+    // The ranch takes Fridays off; tomorrow is a festival.
+    expect(within(card('今天不开门')).getByRole('button', { name: /玛妮的牧场.*买动物、买干草/ })).toBeTruthy()
+    expect(within(card('明天不开门')).getByText('明天是复活节，镇上店铺不营业')).toBeTruthy()
+    expect(within(card('只有今天在')).getByText('煤矿森林 · 6:00–20:00')).toBeTruthy()
+    expect(within(card('节日')).getByText('明天 · 复活节 · 9:00–14:00 · 鹈鹕镇广场')).toBeTruthy()
+    expect(within(card('生日')).getByText('还有 2 天')).toBeTruthy()
+    expect(within(card('生日')).getByText('最爱：椰子、向日葵、水果沙拉')).toBeTruthy()
+    const missing = screen.getByRole('heading', { name: /^本季还差 \d+ 样$/ }).closest('section')
+    if (!missing) throw new Error('season card is missing')
+    expect(within(missing).getByRole('button', { name: '野山葵' })).toBeTruthy()
+
+    // A birthday opens the villager, whose loved gifts open the item, and back returns.
+    await user.click(within(card('生日')).getByRole('button', { name: /海莉/ }))
+    const sheet = screen.getByRole('dialog', { name: '海莉' })
+    expect(within(sheet).getByText('平时在家')).toBeTruthy()
+    expect(within(sheet).getByText('平时 — 偶尔寄来礼物')).toBeTruthy()
+    expect(within(sheet).getByText('2 心 — 寄来菜谱')).toBeTruthy()
+    // A gift nothing here knows more about links straight to the wiki instead of an empty sheet.
+    expect(within(sheet).getByRole('link', { name: /水果沙拉/ }).getAttribute('href')).toBe('https://zh.stardewvalleywiki.com/%E6%B0%B4%E6%9E%9C%E6%B2%99%E6%8B%89')
+    expect(within(sheet).getByRole('button', { name: '向日葵' })).toBeTruthy()
+    await user.click(within(sheet).getByRole('button', { name: '椰子' }))
+    const item = screen.getByRole('dialog', { name: '椰子' })
+    expect(within(item).getByText('献祭要一个，海莉也最爱。')).toBeTruthy()
+    expect(within(item).getByText(/工艺室 · 异国情调采集收集包/)).toBeTruthy()
+    expect(within(item).getByText('100g')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: '返回海莉' }))
+    expect(screen.getByRole('dialog', { name: '海莉' })).toBeTruthy()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    await user.click(within(missing).getByRole('button', { name: '去献祭页' }))
+    expect(await screen.findByRole('checkbox', { name: '已收集野山葵' })).toBeTruthy()
+  })
+
+  it('shows each service with what it is for and whether it is open today', async () => {
+    const user = userEvent.setup()
+    stubBackend({ authenticated: false })
+    renderPage('/stardew?tab=wiki')
+    await user.click(await screen.findByRole('button', { name: '跳过，只查看' }))
+    await user.click(screen.getByRole('tab', { name: '办事' }))
+
+    // Shut today: the strong tag, and the weekly rule moves to the start of line 2.
+    const ranch = screen.getByRole('button', { name: /^玛妮的牧场/ })
+    expect(within(ranch).getByText('9:00–17:00')).toBeTruthy()
+    expect(within(ranch).getByText('今天休息')).toBeTruthy()
+    expect(within(ranch).getByText('周五休息 · 玛妮 · 买动物、买干草、买牛奶桶')).toBeTruthy()
+    const night = screen.getByRole('button', { name: /^夜市/ })
+    expect(within(night).getByText('今天不在')).toBeTruthy()
+    expect(within(night).getByText('仅冬季 · 看潜水艇')).toBeTruthy()
+    // Open today: the weekly rule is a quiet tag.
+    const shop = screen.getByRole('button', { name: /^皮埃尔的杂货店/ })
+    expect(within(shop).getByText('周三休息')).toBeTruthy()
+    expect(within(shop).getByText('皮埃尔 · 买种子、买背包')).toBeTruthy()
+    expect(within(shop).queryByText(/今天/)).toBeNull()
+
+    // The keeper's whereabouts are one tap away.
+    await user.click(ranch)
+    await user.click(screen.getByRole('button', { name: '玛妮' }))
+    expect(within(screen.getByRole('dialog', { name: '玛妮' })).getByText('平时在牧场柜台后')).toBeTruthy()
+    await user.keyboard('{Escape}')
+
+    await user.click(screen.getByRole('button', { name: '只看今天开的' }))
+    expect(screen.queryByRole('button', { name: /^玛妮的牧场/ })).toBeNull()
+    expect(screen.getByRole('button', { name: /^皮埃尔的杂货店/ })).toBeTruthy()
+
+    // Visitors read routes but cannot add them to the tasks.
+    await user.click(screen.getByRole('tab', { name: '赚钱' }))
+    await user.click(screen.getByRole('button', { name: '种杨桃' }))
+    expect(screen.getByText('完成金库收集包')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '加到任务' })).toBeNull()
+  })
+
+  it('finds any item in the wiki search and says which bundles want it', async () => {
+    const user = userEvent.setup()
+    stubBackend({ authenticated: true, state: { collected: ['pantry/spring-crops/parsnip'] } })
+    renderPage('/stardew?tab=wiki')
+
+    await user.click(await screen.findByRole('button', { name: '搜物品、村民、店铺…' }))
+    const dialog = screen.getByRole('dialog', { name: '搜索百科' })
+    await user.type(within(dialog).getByRole('searchbox'), 'ffc')
+    expect(within(dialog).getByRole('heading', { name: '物品' })).toBeTruthy()
+    await user.click(within(dialog).getByRole('button', { name: /^防风草/ }))
+    const spring = within(dialog).getByText(/春季作物收集包/).closest('li')
+    const quality = within(dialog).getByText(/高品质作物收集包/).closest('li')
+    expect(spring && within(spring).getByText('已收集')).toBeTruthy()
+    expect(quality && within(quality).getByText('还缺')).toBeTruthy()
+    expect(quality && within(quality).getByText('金星')).toBeTruthy()
+
+    await user.clear(within(dialog).getByRole('searchbox'))
+    await user.type(within(dialog).getByRole('searchbox'), '猪肉')
+    expect(within(dialog).getByText('没有找到「猪肉」')).toBeTruthy()
+    expect(within(dialog).getByRole('link', { name: /去 wiki 搜/ }).getAttribute('href')).toBe('https://zh.stardewvalleywiki.com/index.php?search=%E7%8C%AA%E8%82%89')
+  })
+
+  it('adds a route to the tasks as a tree', async () => {
+    const user = userEvent.setup()
+    const { calls } = stubBackend({ authenticated: true })
+    renderPage('/stardew?tab=wiki')
+
+    await user.click(await screen.findByRole('tab', { name: '赚钱' }))
+    expect(screen.getByText('每株约 750g')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: '种杨桃' }))
+    // The button sits right under the steps, before the related items.
+    const add = screen.getByRole('button', { name: '加到任务' })
+    const related = screen.getByRole('heading', { name: '相关物品' })
+    expect(add.compareDocumentPosition(related) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByText('完成金库收集包').compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await user.click(add)
+
+    expect(await screen.findByText('已加到任务')).toBeTruthy()
+    expect(calls).toContainEqual({
+      method: 'POST',
+      url: '/api/v1/stardew/tasks/tree',
+      body: { title: '种杨桃', children: [{ title: '修好巴士', children: [{ title: '完成金库收集包', children: [] }] }, { title: '买杨桃种子', children: [] }] },
+    })
+    // Once added, the button says so instead of adding it twice.
+    expect(screen.getByRole('button', { name: '已在任务里' })).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: '去看看' }))
+    expect(await screen.findByRole('checkbox', { name: '完成“完成金库收集包”' })).toBeTruthy()
+    expect(screen.queryByText('已加到任务')).toBeNull()
+  })
+
+  it('marks festivals and birthdays on the calendar and in the reminders', async () => {
+    const user = userEvent.setup()
+    stubBackend({ authenticated: true })
+    renderPage('/stardew?tab=clips')
+
+    const calendar = await screen.findByRole('group', { name: '春季日历' })
+    const egg = within(calendar).getByRole('button', { name: /春季 13 日/ })
+    expect(egg.getAttribute('aria-label')).toContain('节日：复活节')
+    expect(egg.dataset.festival).toBe('true')
+    const birthday = within(calendar).getByRole('button', { name: /春季 14 日/ })
+    expect(birthday.getAttribute('aria-label')).toContain('生日：海莉')
+    expect(birthday.dataset.birthday).toBe('true')
+
+    // Tomorrow's festival joins the reminders and the pinned bar.
+    const reminders = screen.getByRole('list', { name: '今明两天的事项' })
+    await user.click(within(reminders).getByRole('button', { name: /复活节/ }))
+    const day = screen.getByRole('dialog', { name: /春季 13 日/ })
+    await user.click(within(day).getByRole('button', { name: /复活节 · 9:00–14:00/ }))
+    expect(within(screen.getByRole('dialog', { name: '复活节' })).getByText('找彩蛋，能买草莓种子。')).toBeTruthy()
   })
 })

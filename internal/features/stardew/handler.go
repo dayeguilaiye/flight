@@ -41,6 +41,14 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if path == "tasks/tree" && r.Method == http.MethodPost {
+		var request TaskNode
+		if decodeJSON(w, r, &request) {
+			h.respond(w, r, true, http.StatusCreated, func() (State, error) { return h.service.AddTaskTree(r.Context(), request) })
+		}
+		return
+	}
+
 	collection, idPart, hasID := strings.Cut(path, "/")
 	var id int64
 	if hasID {
@@ -186,6 +194,11 @@ func writeDomainError(w http.ResponseWriter, r *http.Request, err error) {
 		httpapi.WritePublicError(w, http.StatusBadRequest, httpapi.PublicError{
 			Code: "stardew_task_too_deep", Message: "Tasks cannot be nested any deeper.", Field: "parentId",
 			Params: map[string]any{"max": MaxTaskDepth},
+		})
+	case errors.Is(err, errTreeInvalid):
+		httpapi.WritePublicError(w, http.StatusBadRequest, httpapi.PublicError{
+			Code: "stardew_task_tree_invalid", Message: "The task tree is too deep or has too many tasks.", Field: "children",
+			Params: map[string]any{"maxDepth": MaxTaskDepth, "maxNodes": MaxTreeNodes},
 		})
 	case errors.As(err, &field) && errors.Is(err, errTextRequired):
 		httpapi.WritePublicError(w, http.StatusBadRequest, httpapi.PublicError{Code: "stardew_text_required", Message: "This field is required.", Field: field.field})

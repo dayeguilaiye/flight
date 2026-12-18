@@ -8,17 +8,25 @@ import { ClipsTab } from '../components/ClipsTab'
 import { SeasonPicker } from '../components/controls'
 import { DateSheet, DaySheet } from '../components/DaySheet'
 import { Gate } from '../components/Gate'
-import { IconBack, IconBundle, IconChevron, IconClips, IconClose, IconLock, IconMoon, IconSprout, IconTasks, IconUnlock } from '../components/icons'
+import { IconBack, IconBook, IconBundle, IconChevron, IconClips, IconClose, IconLock, IconMoon, IconSprout, IconTasks, IconUnlock } from '../components/icons'
 import { PlannerTab } from '../components/PlannerTab'
 import { SeasonCalendar, weekdayLongKeys } from '../components/SeasonCalendar'
 import { Sheet } from '../components/Sheet'
 import { TasksTab } from '../components/TasksTab'
+import { WikiContext, WikiSheet, type WikiContextValue } from '../components/WikiDetail'
+import { WikiTab } from '../components/WikiTab'
+import type { Route } from '../data/wiki'
+import { wiki } from '../data/wikiIndex'
 import { nextDay, weekdayOf } from '../domain/calendar'
+import { birthdaysOn, festivalOn, routeTree, type WikiTarget } from '../domain/wiki'
 import { useStardew } from '../hooks/useStardew'
 import { tabs, type GameDate, type Season, type Tab } from '../types'
 import './stardew.css'
 
-const tabIcons = { bundles: IconBundle, tasks: IconTasks, clips: IconClips, planner: IconSprout }
+const tabIcons = { bundles: IconBundle, tasks: IconTasks, wiki: IconBook, clips: IconClips, planner: IconSprout }
+
+/** Something for today or tomorrow, shown as a chip under the calendar: a note, a festival or a birthday. */
+type Reminder = { key: string; title: string; when: 'today' | 'tomorrow'; season: Season; day: number }
 
 function isTab(value: string | null): value is Tab {
   return tabs.some((tab) => tab === value)
@@ -42,7 +50,11 @@ export function StardewPage() {
   const [calendarOpen, setCalendarOpen] = useState(false)
   // The date before the last "sleep", kept briefly so a stray tap can be undone.
   const [slept, setSlept] = useState<GameDate | null>(null)
-  const scrolls = useRef<Record<Tab, number>>({ bundles: 0, tasks: 0, clips: 0, planner: 0 })
+  const scrolls = useRef<Record<Tab, number>>({ bundles: 0, tasks: 0, wiki: 0, clips: 0, planner: 0 })
+  // Wiki entries opened in the bottom sheet; links inside it stack up.
+  const [entries, setEntries] = useState<WikiTarget[]>([])
+  // A route was just added to the tasks.
+  const [added, setAdded] = useState(false)
 
   useEffect(() => {
     document.title = t('stardew.documentTitle')
@@ -76,6 +88,12 @@ export function StardewPage() {
   }, [calendarOpen])
 
   useEffect(() => {
+    if (!added) return
+    const timer = window.setTimeout(() => setAdded(false), 6000)
+    return () => window.clearTimeout(timer)
+  }, [added])
+
+  useEffect(() => {
     if (!slept) return
     const timer = window.setTimeout(() => setSlept(null), 6000)
     return () => window.clearTimeout(timer)
@@ -98,14 +116,27 @@ export function StardewPage() {
     window.scrollTo({ top: scrolls.current[tab] })
   }, [tab])
 
-  const reminders = useMemo(() => {
+  // The player's own notes first, then festivals, then birthdays.
+  const reminders = useMemo<Reminder[]>(() => {
     if (!state) return []
-    const tomorrow = nextDay(state.date)
-    return [
-      ...state.events.filter((event) => event.season === state.date.season && event.day === state.date.day).map((event) => ({ event, when: 'today' as const })),
-      ...state.events.filter((event) => event.season === tomorrow.season && event.day === tomorrow.day).map((event) => ({ event, when: 'tomorrow' as const })),
+    const days = [
+      { when: 'today' as const, date: state.date },
+      { when: 'tomorrow' as const, date: nextDay(state.date) },
     ]
-  }, [state])
+    const notes = days.flatMap(({ when, date }) =>
+      state.events.filter((event) => event.season === date.season && event.day === date.day).map((event) => ({ key: `note-${event.id}`, title: event.title, when, season: date.season, day: date.day })),
+    )
+    const festivals = days.flatMap(({ when, date }) => {
+      const festival = festivalOn(wiki.festivals, date)
+      return festival ? [{ key: `festival-${festival.id}`, title: festival.name, when, season: date.season, day: date.day }] : []
+    })
+    const birthdays = days.flatMap(({ when, date }) =>
+      birthdaysOn(wiki.villagers, date).map((villager) => ({ key: `birthday-${villager.id}`, title: t('stardew.wiki.birthdayOf', { name: villager.name }), when, season: date.season, day: date.day })),
+    )
+    // A festival of several days is mentioned once, on its first day here.
+    const seen = new Set<string>()
+    return [...notes, ...festivals, ...birthdays].filter((reminder) => !seen.has(reminder.key) && Boolean(seen.add(reminder.key)))
+  }, [state, t])
 
   function selectSeason(next: Season) {
     setPickedSeason(next === today?.season ? null : next)
@@ -135,10 +166,36 @@ export function StardewPage() {
     setOpenDay(day)
   }
 
-  function openReminder(event: { season: Season; day: number }) {
-    selectSeason(event.season)
-    selectDay(event.day)
+  function openReminder(reminder: { season: Season; day: number }) {
+    selectSeason(reminder.season)
+    selectDay(reminder.day)
   }
+
+  function goToTab(next: Tab) {
+    setEntries([])
+    setAdded(false)
+    if (next !== tab) selectTab(next)
+  }
+
+  function addRoute(route: Route) {
+    void actions.addTaskTree(routeTree(route)).then((saved) => {
+      if (saved) setAdded(true)
+    })
+  }
+
+  const wikiContext: WikiContextValue | null =
+    state && today
+      ? {
+          open: (target) => setEntries((current) => [...current, target]),
+          today,
+          collected,
+          tasks: state.tasks,
+          canEdit,
+          adding: pending === 'task:tree',
+          addRoute,
+          goToTab,
+        }
+      : null
 
   const dateShort = today ? t('stardew.date.short', { season: t(`stardew.season.${today.season}`), day: today.day }) : ''
   const dateFull = today ? t('stardew.date.full', { year: today.year, season: t(`stardew.seasonLong.${today.season}`), day: today.day }) : ''
@@ -174,13 +231,13 @@ export function StardewPage() {
         <SeasonCalendar events={state.events} onSelect={selectDay} season={season} today={today} />
         {reminders.length > 0 ? (
           <ul aria-label={t('stardew.reminders')} className="sdv-reminders">
-            {reminders.map(({ event, when }) => (
-              <li key={event.id}>
-                <button onClick={() => openReminder(event)} type="button">
-                  <span className="sdv-reminders__when" data-when={when}>
-                    {t(`stardew.calendar.${when}`)}
+            {reminders.map((reminder) => (
+              <li key={reminder.key}>
+                <button onClick={() => openReminder(reminder)} type="button">
+                  <span className="sdv-reminders__when" data-when={reminder.when}>
+                    {t(`stardew.calendar.${reminder.when}`)}
                   </span>
-                  {event.title}
+                  {reminder.title}
                 </button>
               </li>
             ))}
@@ -245,7 +302,7 @@ export function StardewPage() {
             {reminders.length > 0 ? (
               <span className="sdv-pin__note">
                 <span className="sdv-pin__when">{t(`stardew.calendar.${reminders[0].when}`)}</span>
-                <span className="sdv-pin__title">{reminders[0].event.title}</span>
+                <span className="sdv-pin__title">{reminders[0].title}</span>
                 {reminders.length > 1 ? <span className="sdv-pin__more">+{reminders.length - 1}</span> : null}
               </span>
             ) : null}
@@ -286,14 +343,17 @@ export function StardewPage() {
           </section>
         ) : null}
 
-        {phase === 'ready' && state && today ? (
-          <>
+        {phase === 'ready' && state && today && wikiContext ? (
+          <WikiContext.Provider value={wikiContext}>
             {/* Every tab stays mounted, so the room, the folded tasks and the planner's numbers survive a tab switch. */}
             <div hidden={tab !== 'bundles'}>
               <BundlesTab canEdit={canEdit} collected={collected} onToggle={(key, next) => void actions.setCollected(key, next)} season={season} />
             </div>
             <div hidden={tab !== 'tasks'}>
               <TasksTab actions={actions} busy={busy} canEdit={canEdit} tasks={state.tasks} />
+            </div>
+            <div hidden={tab !== 'wiki'}>
+              <WikiTab active={tab === 'wiki'} />
             </div>
             <div hidden={tab !== 'clips'}>
               <ClipsTab actions={actions} busy={busy} canEdit={canEdit} clips={state.clips} />
@@ -310,7 +370,8 @@ export function StardewPage() {
               ) : null}
               <p>{t('stardew.footnote')}</p>
             </footer>
-          </>
+            {entries.length > 0 ? <WikiSheet onBack={() => setEntries((current) => current.slice(0, -1))} onClose={() => setEntries([])} stack={entries} /> : null}
+          </WikiContext.Provider>
         ) : null}
       </div>
 
@@ -323,7 +384,16 @@ export function StardewPage() {
         </div>
       ) : null}
 
-      {phase === 'ready' && slept && today && !stardew.error ? (
+      {phase === 'ready' && added && !stardew.error ? (
+        <div className="sdv-toast sdv-toast--note" role="status">
+          <p>{t('stardew.wiki.route.added')}</p>
+          <button className="sdv-toast__action" onClick={() => goToTab('tasks')} type="button">
+            {t('stardew.wiki.route.look')}
+          </button>
+        </div>
+      ) : null}
+
+      {phase === 'ready' && slept && today && !stardew.error && !added ? (
         <div className="sdv-toast sdv-toast--note" role="status">
           <p>{t('stardew.date.slept', { date: dateShort })}</p>
           <button
@@ -340,7 +410,20 @@ export function StardewPage() {
       ) : null}
 
       {phase === 'ready' && state && today && openDay !== null ? (
-        <DaySheet actions={actions} busy={busy} canEdit={canEdit} day={openDay} events={state.events} onClose={() => setOpenDay(null)} season={season} today={today} />
+        <DaySheet
+          actions={actions}
+          busy={busy}
+          canEdit={canEdit}
+          day={openDay}
+          events={state.events}
+          onClose={() => setOpenDay(null)}
+          onOpenEntry={(target) => {
+            setOpenDay(null)
+            setEntries([target])
+          }}
+          season={season}
+          today={today}
+        />
       ) : null}
       {phase === 'ready' && today && editingDate && canEdit ? <DateSheet busy={busy} onClose={() => setEditingDate(false)} onSave={actions.setDate} today={today} /> : null}
       {phase === 'ready' && stardew.unlocking && !canEdit ? (

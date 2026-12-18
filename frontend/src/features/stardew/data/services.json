@@ -1,0 +1,997 @@
+{
+  "services": [
+    {
+      "id": "pierre",
+      "needs": [
+        "买种子",
+        "买背包",
+        "买树苗",
+        "买肥料",
+        "买做菜材料"
+      ],
+      "name": "皮埃尔的杂货店",
+      "keeper": "pierre",
+      "place": "鹈鹕镇广场北边",
+      "hours": "9:00–17:00",
+      "closedWeekdays": [
+        2
+      ],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "每周三休息，周三要买种子只能去Joja超市。",
+        "收集包完成或拿到小镇钥匙后，周三也营业。",
+        "17:00 皮埃尔离开柜台，之后买不了东西。"
+      ],
+      "offers": [
+        "当季种子",
+        "背包升级：2000g 和 10000g",
+        "果树树苗",
+        "肥料和保湿土壤",
+        "糖、大麦粉、油、大米、醋"
+      ],
+      "unlock": null,
+      "wiki": "皮埃尔的杂货店"
+    },
+    {
+      "id": "blacksmith",
+      "needs": [
+        "升级工具",
+        "开晶球",
+        "买矿石",
+        "升级垃圾桶"
+      ],
+      "name": "铁匠铺",
+      "keeper": "clint",
+      "place": "鹈鹕镇东边，河东岸",
+      "hours": "9:00–16:00",
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [
+        {
+          "season": "winter",
+          "day": 16
+        }
+      ],
+      "caveats": [
+        "16:00 关门，比别的店早。",
+        "社区中心修好后每周五休息。",
+        "冬季 16 日克林特去诊所体检，不开门。",
+        "升级工具要两天，期间那把工具用不了。",
+        "预报明天下雨时，浇完水再交喷壶。"
+      ],
+      "offers": [
+        "工具升级：铜、钢、金、铱",
+        "开晶球，每个 25g",
+        "买铜矿石、铁矿石、黄金矿石和煤炭",
+        "开古物宝藏和谜之盒"
+      ],
+      "unlock": null,
+      "wiki": "铁匠铺"
+    },
+    {
+      "id": "ranch",
+      "needs": [
+        "买动物",
+        "买干草",
+        "买挤奶桶和剪刀",
+        "领养宠物"
+      ],
+      "name": "玛妮的牧场",
+      "keeper": "marnie",
+      "place": "煤矿森林东北部，农场南边",
+      "hours": "9:00–16:00",
+      "closedWeekdays": [
+        0,
+        1
+      ],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [
+        {
+          "season": "fall",
+          "day": 18
+        },
+        {
+          "season": "winter",
+          "day": 18
+        }
+      ],
+      "caveats": [
+        "秋季 18 日、冬季 18 日玛妮去诊所，不营业。",
+        "买了动物目录，玛妮不在也能买。",
+        "买动物前先盖好鸡舍或畜棚。",
+        "施工或升级建筑期间不卖动物。"
+      ],
+      "offers": [
+        "鸡、鸭、兔子、牛、山羊、绵羊、猪",
+        "干草，每捆 50g",
+        "挤奶桶和剪刀，各 1000g",
+        "加热器和自动采集器（耕种 10 级）",
+        "领养猫狗，40000g"
+      ],
+      "unlock": null,
+      "wiki": "玛妮的牧场"
+    },
+    {
+      "id": "carpenter",
+      "needs": [
+        "盖建筑",
+        "升级房子",
+        "买木材石头",
+        "买家具"
+      ],
+      "name": "木匠的商店",
+      "keeper": "robin",
+      "place": "深山，鹈鹕镇北边",
+      "hours": "9:00–17:00",
+      "closedWeekdays": [
+        1
+      ],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [
+        {
+          "season": "summer",
+          "day": 18
+        }
+      ],
+      "caveats": [
+        "每周二罗宾去健身课，商店休息。",
+        "周五罗宾 16:00 就去酒吧。",
+        "夏季 18 日罗宾去诊所，不营业。",
+        "施工期间罗宾不在店里。",
+        "节日不开工，工期顺延一天。"
+      ],
+      "offers": [
+        "鸡舍、畜棚、筒仓、小屋、鱼塘、马厩",
+        "农舍升级",
+        "木材和石头，第二年起涨价",
+        "家具"
+      ],
+      "unlock": null,
+      "wiki": "木匠的商店"
+    },
+    {
+      "id": "fish",
+      "needs": [
+        "买鱼竿",
+        "买鱼饵",
+        "买蟹笼",
+        "买渔具",
+        "去姜岛"
+      ],
+      "name": "鱼店",
+      "keeper": "willy",
+      "place": "海滩，码头边",
+      "hours": "9:00–17:00",
+      "closedWeekdays": [
+        5
+      ],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "周六休息，下雨的周六照常开。",
+        "春季 9 日威利体检，只开到 10:00。",
+        "鱼竿、渔具要钓鱼等级够了才卖。",
+        "修好船后 8:00 开门。"
+      ],
+      "offers": [
+        "玻璃纤维鱼竿 1800g（钓鱼 2 级）",
+        "铱金鱼竿 7500g（钓鱼 6 级）",
+        "蟹笼 1500g（钓鱼 3 级）",
+        "鱼饵和渔具",
+        "去姜岛的船票 1000g（修好船后）"
+      ],
+      "unlock": null,
+      "wiki": "鱼店"
+    },
+    {
+      "id": "saloon",
+      "needs": [
+        "买吃的回体力",
+        "学菜谱",
+        "周五晚上找村民"
+      ],
+      "name": "星之果实酒吧",
+      "keeper": "gus",
+      "place": "鹈鹕镇广场",
+      "hours": "12:00–次日 0:00",
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "中午 12 点才开门。",
+        "秋季 4 日格斯体检，回来前买不了。",
+        "晚上很多村民会来，送礼找人方便。"
+      ],
+      "offers": [
+        "每天随机的熟食",
+        "披萨、沙拉、意大利面、面包",
+        "菜谱",
+        "啤酒和咖啡"
+      ],
+      "unlock": null,
+      "wiki": "星之果实酒吧"
+    },
+    {
+      "id": "joja",
+      "needs": [
+        "周三买种子",
+        "办会员",
+        "买自动抚摸机"
+      ],
+      "name": "Joja超市",
+      "keeper": null,
+      "place": "鹈鹕镇东边，铁匠铺北边",
+      "hours": "9:00–23:00",
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "种子比皮埃尔贵，品种也少一些。",
+        "办会员就走 Joja 路线，收集包会作废。",
+        "社区中心收集包全部完成后，超市倒闭。"
+      ],
+      "offers": [
+        "当季种子，营业到 23:00",
+        "Joja会员 5000g",
+        "自动抚摸机 50000g（Joja 路线完成后）",
+        "Joja可乐"
+      ],
+      "unlock": null,
+      "wiki": "Joja超市"
+    },
+    {
+      "id": "clinic",
+      "needs": [
+        "买体力药",
+        "买肌肉回复药"
+      ],
+      "name": "哈维的诊所",
+      "keeper": "harvey",
+      "place": "鹈鹕镇广场，杂货店旁",
+      "hours": "9:00–15:00",
+      "closedWeekdays": [
+        5
+      ],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "哈维或玛鲁在柜台后才能买。",
+        "周二、周四能买到 14:00，其他日子到 12:00。",
+        "周六柜台没人，买不了。"
+      ],
+      "offers": [
+        "能量滋补水 1000g",
+        "肌肉回复药 1000g",
+        "生命值耗尽晕倒后会被送来这里"
+      ],
+      "unlock": null,
+      "wiki": "哈维的诊所"
+    },
+    {
+      "id": "museum",
+      "needs": [
+        "捐文物和矿物",
+        "领捐赠奖励",
+        "看书"
+      ],
+      "name": "博物馆",
+      "keeper": null,
+      "place": "鹈鹕镇东南，铁匠铺南边",
+      "hours": "8:00–18:00",
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "新的古物和矿物先捐一个再卖。",
+        "捐满 60 件拿到生锈的钥匙，才能进下水道。"
+      ],
+      "offers": [
+        "捐赠古物和矿物",
+        "按捐赠数量领奖励：种子、家具、生锈的钥匙",
+        "捐齐矮人卷轴换矮人语教程",
+        "图书馆的书"
+      ],
+      "unlock": null,
+      "wiki": "博物馆"
+    },
+    {
+      "id": "guild",
+      "needs": [
+        "买武器",
+        "买靴子戒指",
+        "领怪物奖励",
+        "赎回丢失物品"
+      ],
+      "name": "探险家公会",
+      "keeper": null,
+      "place": "深山，矿井入口东边",
+      "hours": "14:00–次日 2:00",
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "下午 2 点才开门，开到凌晨 2 点。",
+        "晕倒丢的东西只能花钱赎回一件。"
+      ],
+      "offers": [
+        "武器、靴子、戒指",
+        "消灭怪物目标的奖励",
+        "赎回晕倒时丢失的物品"
+      ],
+      "unlock": "完成任务“入门”后",
+      "wiki": "探险家公会"
+    },
+    {
+      "id": "cart",
+      "needs": [
+        "买稀有种子",
+        "找收集包物品",
+        "买咖啡豆"
+      ],
+      "name": "旅行货车",
+      "keeper": null,
+      "place": "煤矿森林北部，农场南边",
+      "hours": "6:00–20:00",
+      "closedWeekdays": [],
+      "openWeekdays": [
+        4,
+        6
+      ],
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "平时只在周五和周日来。",
+        "沙漠节和夜市期间也会来摆摊。",
+        "每次卖的东西随机，看到收集包缺的就买。"
+      ],
+      "offers": [
+        "稀有种子 1000g（春夏）",
+        "咖啡豆（秋冬，不一定有）",
+        "收集包里难找的物品",
+        "随机家具和技能书"
+      ],
+      "unlock": null,
+      "wiki": "旅行货车"
+    },
+    {
+      "id": "bus",
+      "needs": [
+        "去沙漠",
+        "坐巴士"
+      ],
+      "name": "巴士站",
+      "keeper": "pam",
+      "place": "农场东边出口",
+      "hours": "10:00–17:00",
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "潘姆 10:10 左右到，17:00 后就没车了。",
+        "车票 500g，含返程。",
+        "潘姆不在时可以自己开车去。",
+        "有了沙漠图腾柱就不用等车。"
+      ],
+      "offers": [
+        "去卡利科沙漠",
+        "矿车站点（锅炉房修好后）"
+      ],
+      "unlock": "完成金库收集包修好巴士后",
+      "wiki": "巴士站"
+    },
+    {
+      "id": "oasis",
+      "needs": [
+        "买杨桃种子",
+        "买大黄种子",
+        "买甜菜种子",
+        "买衣服"
+      ],
+      "name": "绿洲",
+      "keeper": "sandy",
+      "place": "卡利科沙漠",
+      "hours": "9:00–23:50",
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [
+        {
+          "season": "spring",
+          "day": 15
+        },
+        {
+          "season": "spring",
+          "day": 16
+        },
+        {
+          "season": "spring",
+          "day": 17
+        }
+      ],
+      "caveats": [
+        "沙漠节三天不营业。",
+        "秋季 15 日 13:00 后桑迪不在。",
+        "种子不分季节都能买，回农场按季节种。",
+        "后门通往赌场。"
+      ],
+      "offers": [
+        "杨桃种子 400g（夏季）",
+        "大黄种子 100g（春季）",
+        "甜菜种子 20g（秋季）",
+        "仙人掌种子 150g",
+        "每天轮换的特价商品和衣服"
+      ],
+      "unlock": "修好巴士后",
+      "wiki": "绿洲"
+    },
+    {
+      "id": "desert-trader",
+      "needs": [
+        "以物换物",
+        "换魔法糖冰棍"
+      ],
+      "name": "沙漠商人",
+      "keeper": null,
+      "place": "卡利科沙漠",
+      "hours": null,
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [
+        {
+          "season": "winter",
+          "day": 15
+        },
+        {
+          "season": "winter",
+          "day": 16
+        },
+        {
+          "season": "winter",
+          "day": 17
+        }
+      ],
+      "caveats": [
+        "只收物品不收钱。",
+        "冬季 15–17 日去夜市，沙漠这边不开。",
+        "周四的魔法糖冰棍每周限换一个。"
+      ],
+      "offers": [
+        "魔法糖冰棍：3 个五彩碎片（周四）",
+        "纤维：5 个石头（周二）",
+        "楼梯：1 个翡翠（周日）",
+        "古物宝藏、炸弹等固定交换"
+      ],
+      "unlock": "修好巴士后",
+      "wiki": "沙漠商人"
+    },
+    {
+      "id": "krobus",
+      "needs": [
+        "买星之果实",
+        "买虚空蛋",
+        "买稀有物品"
+      ],
+      "name": "科罗布斯的商店",
+      "keeper": "krobus",
+      "place": "下水道",
+      "hours": null,
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "需要生锈的钥匙，博物馆捐满 60 件给。",
+        "节日也照常营业。"
+      ],
+      "offers": [
+        "星之果实 20000g，只能买一次",
+        "虚空蛋 5000g",
+        "虚空精华和太阳精华",
+        "每天轮换的商品，周五有铱制洒水器"
+      ],
+      "unlock": "拿到生锈的钥匙后",
+      "wiki": "科罗布斯"
+    },
+    {
+      "id": "dwarf",
+      "needs": [
+        "买炸弹",
+        "买生命药水"
+      ],
+      "name": "矮人",
+      "keeper": "dwarf",
+      "place": "矿井，入口东边",
+      "hours": null,
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "挡路的大石头要钢镐或炸弹才能打开。",
+        "要先懂矮人语才能买东西。",
+        "捐齐 4 个矮人卷轴，冈瑟给矮人语教程。"
+      ],
+      "offers": [
+        "樱桃炸弹、炸弹、超级炸弹",
+        "生命药水 2000g",
+        "蒜油、矿工特供"
+      ],
+      "unlock": "打开大石头并学会矮人语后",
+      "wiki": "矮人"
+    },
+    {
+      "id": "volcano-dwarf",
+      "needs": [
+        "在火山买炸弹",
+        "买姜岛传送图腾配方"
+      ],
+      "name": "火山商店",
+      "keeper": null,
+      "place": "姜岛火山地牢第 5 层",
+      "hours": null,
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "没有矮人语教程不能交易。"
+      ],
+      "offers": [
+        "樱桃炸弹、炸弹、超级炸弹",
+        "传送图腾：姜岛配方 10000g",
+        "钻石猎人：10 个钻石",
+        "姜汁汽水配方 1000g"
+      ],
+      "unlock": "能进火山地牢后",
+      "wiki": "火山地牢"
+    },
+    {
+      "id": "raccoon",
+      "needs": [
+        "换季节种子",
+        "换桃花心木种子"
+      ],
+      "name": "浣熊商店",
+      "keeper": null,
+      "place": "煤矿森林北部，玛妮的牧场西边",
+      "hours": null,
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "只收物品不收钱。",
+        "大风过后用 100 个硬木修好大树桩。",
+        "完成浣熊的请求，能换的东西越来越多。"
+      ],
+      "offers": [
+        "胡萝卜、金皮西葫芦、西蓝花、霜瓜种子",
+        "桃花心木种子：20 个煤炭",
+        "混合种子：1 个山洞萝卜"
+      ],
+      "unlock": "修好大树桩并完成浣熊第一项请求后",
+      "wiki": "大树桩（地点）"
+    },
+    {
+      "id": "wizard",
+      "needs": [
+        "盖传送图腾柱",
+        "盖黄金时钟",
+        "改外貌"
+      ],
+      "name": "法师塔",
+      "keeper": "wizard",
+      "place": "煤矿森林西边",
+      "hours": "6:00–23:00",
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "建筑要翻桌上的魔法书，付钱后马上建好。",
+        "建筑要先帮法师找回魔法墨水。",
+        "地下室 4 心后能进，改外貌 500g。"
+      ],
+      "offers": [
+        "土之图腾柱、水之图腾柱、沙漠图腾柱、姜岛图腾柱",
+        "黄金时钟",
+        "祝尼魔屋",
+        "地下室可以重设外貌"
+      ],
+      "unlock": "读过社区中心的金卷轴后",
+      "wiki": "法师塔"
+    },
+    {
+      "id": "movie",
+      "needs": [
+        "带村民看电影",
+        "买零食"
+      ],
+      "name": "电影院",
+      "keeper": null,
+      "place": "鹈鹕镇，原Joja超市或Joja仓库",
+      "hours": "9:00–21:00",
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "票价 1000g，每 7 天能看一次。",
+        "多买一张送村民就能请他看，当天有效。",
+        "每季放的片子不同，村民口味也不同。"
+      ],
+      "offers": [
+        "电影票 1000g",
+        "邀请村民看电影加好感",
+        "零食，买对方最爱的再加好感"
+      ],
+      "unlock": "完成失踪的收集包，或花 500000g 找 Joja",
+      "wiki": "电影院"
+    },
+    {
+      "id": "casino",
+      "needs": [
+        "换齐币",
+        "玩游戏换奖品"
+      ],
+      "name": "赌场",
+      "keeper": null,
+      "place": "卡利科沙漠，绿洲后门",
+      "hours": "9:00–23:50",
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "只能从绿洲后门进去。",
+        "1000g 换 100 齐币，齐币换不回金币。"
+      ],
+      "offers": [
+        "用金币换齐币",
+        "二十一点和老虎机",
+        "用齐币换家具、帽子等奖品"
+      ],
+      "unlock": "完成任务“神秘的齐”后",
+      "wiki": "赌场"
+    },
+    {
+      "id": "bookseller",
+      "needs": [
+        "买技能书",
+        "换旧书"
+      ],
+      "name": "书摊老板",
+      "keeper": null,
+      "place": "鹈鹕镇，Joja超市北边河对岸",
+      "hours": null,
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "每季随机来两天，日历上画着热气球。",
+        "来的那天全天开。"
+      ],
+      "offers": [
+        "技能书，读了加经验",
+        "能力书，读了有永久效果",
+        "用读过的书换东西"
+      ],
+      "unlock": null,
+      "wiki": "书摊老板"
+    },
+    {
+      "id": "island-trader",
+      "needs": [
+        "以物换物",
+        "换姜岛特产"
+      ],
+      "name": "姜岛商人",
+      "keeper": null,
+      "place": "姜岛北部",
+      "hours": null,
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "只收物品不收钱，用姜岛的水果和资源换。"
+      ],
+      "offers": [
+        "菠萝种子：1 个熔岩菇",
+        "香蕉树苗：5 个龙牙",
+        "芒果幼苗：75 个蚌",
+        "每天轮换的家具和衣服"
+      ],
+      "unlock": "解锁姜岛农舍后，付 10 个金色核桃",
+      "wiki": "姜岛商人"
+    },
+    {
+      "id": "qi-walnut-room",
+      "needs": [
+        "接齐先生的任务",
+        "换齐钻奖励"
+      ],
+      "name": "齐先生的核桃房",
+      "keeper": null,
+      "place": "姜岛农场西北部",
+      "hours": null,
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "累计找到 100 个金色核桃才能进门。"
+      ],
+      "offers": [
+        "齐先生的特别任务",
+        "用齐钻换稀有物品"
+      ],
+      "unlock": "累计找到 100 个金色核桃后",
+      "wiki": "齐先生的核桃房"
+    },
+    {
+      "id": "ice-cream",
+      "needs": [
+        "买冰淇淋"
+      ],
+      "name": "冰淇淋摊",
+      "keeper": null,
+      "place": "鹈鹕镇，博物馆旁的桥东边",
+      "hours": "13:00–17:00",
+      "closedWeekdays": [
+        2
+      ],
+      "openWeekdays": null,
+      "seasons": [
+        "summer"
+      ],
+      "closedDates": [
+        {
+          "season": "summer",
+          "day": 16
+        }
+      ],
+      "caveats": [
+        "只在夏季开，周三和雨天不开。",
+        "夏季 16 日亚历克斯体检，不开。"
+      ],
+      "offers": [
+        "冰淇淋 250g，可以当礼物送人"
+      ],
+      "unlock": null,
+      "wiki": "冰淇淋摊"
+    },
+    {
+      "id": "minecart",
+      "needs": [
+        "快速移动"
+      ],
+      "name": "矿车",
+      "keeper": null,
+      "place": "巴士站、矿井、鹈鹕镇、采石场",
+      "hours": null,
+      "closedWeekdays": [],
+      "openWeekdays": null,
+      "seasons": null,
+      "closedDates": [],
+      "caveats": [
+        "修好锅炉房（或 Joja 买下）后才能坐。",
+        "采石场那站要等桥修好。"
+      ],
+      "offers": [
+        "在巴士站、矿井、镇上铁匠铺旁和采石场之间传送"
+      ],
+      "unlock": "锅炉房修好后",
+      "wiki": "矿车"
+    }
+  ],
+  "festivals": [
+    {
+      "id": "egg",
+      "name": "复活节",
+      "season": "spring",
+      "day": 13,
+      "lastDay": 13,
+      "place": "鹈鹕镇广场",
+      "hours": "9:00–14:00",
+      "closesShops": true,
+      "summary": "找彩蛋比赛，皮埃尔的摊位卖草莓种子，只有这天能买。",
+      "tips": [
+        "带够钱买草莓种子，第二天种下，春季还能收两轮。",
+        "和刘易斯说话就开始找彩蛋。"
+      ],
+      "wiki": "复活节"
+    },
+    {
+      "id": "desert",
+      "name": "沙漠节",
+      "season": "spring",
+      "day": 15,
+      "lastDay": 17,
+      "place": "卡利科沙漠",
+      "hours": "10:00–次日 2:00",
+      "closesShops": false,
+      "summary": "1.6 新节日，有比赛可以下注，完成挑战赚活动货币换奖品。",
+      "tips": [
+        "要先修好巴士。",
+        "三天都能去，镇上商店照常开。",
+        "绿洲这三天不营业。"
+      ],
+      "wiki": "沙漠节"
+    },
+    {
+      "id": "flower-dance",
+      "name": "花舞节",
+      "season": "spring",
+      "day": 24,
+      "lastDay": 24,
+      "place": "煤矿森林西部，法师塔南边过桥",
+      "hours": "9:00–14:00",
+      "closesShops": true,
+      "summary": "邀请单身村民跳舞能加好感，摊位卖家具和花。",
+      "tips": [
+        "对方要有 4 颗心才肯跟你跳。",
+        "先邀请舞伴，再和刘易斯说话开始。"
+      ],
+      "wiki": "花舞节"
+    },
+    {
+      "id": "luau",
+      "name": "夏威夷宴会",
+      "season": "summer",
+      "day": 11,
+      "lastDay": 11,
+      "place": "海滩",
+      "hours": "9:00–14:00",
+      "closesShops": true,
+      "summary": "往汤里加一样东西，加得好全镇好感都涨。",
+      "tips": [
+        "带一件高品质的东西，比如金星作物或好的料理。",
+        "别加垃圾或难吃的东西，会扣全镇好感。"
+      ],
+      "wiki": "夏威夷宴会"
+    },
+    {
+      "id": "trout-derby",
+      "name": "鳟鱼大赛",
+      "season": "summer",
+      "day": 20,
+      "lastDay": 21,
+      "place": "煤矿森林，玛妮的牧场旁的河边",
+      "hours": "6:10–次日 2:00",
+      "closesShops": false,
+      "summary": "1.6 新活动，钓虹鳟鱼有机会得到黄金标签，换奖品。",
+      "tips": [
+        "带好鱼竿和鱼饵，在森林河里钓。",
+        "商店照常开，动物照常要喂。"
+      ],
+      "wiki": "鳟鱼大赛"
+    },
+    {
+      "id": "jellies",
+      "name": "月光水母起舞",
+      "season": "summer",
+      "day": 28,
+      "lastDay": 28,
+      "place": "海滩",
+      "hours": "22:00–次日 0:00",
+      "closesShops": false,
+      "summary": "晚上在码头看水母，皮埃尔的摊位卖些家具。",
+      "tips": [
+        "白天商店照常开，晚上 22 点再去海滩。"
+      ],
+      "wiki": "月光水母起舞"
+    },
+    {
+      "id": "fair",
+      "name": "星露谷展览会",
+      "season": "fall",
+      "day": 16,
+      "lastDay": 16,
+      "place": "鹈鹕镇广场",
+      "hours": "9:00–15:00",
+      "closesShops": true,
+      "summary": "摆展台比赛，玩小游戏赚星星币，能换星之果实。",
+      "tips": [
+        "展台放满 9 件，至少 6 个类别，品质和售价越高越好。",
+        "星之果实要 2000 星星币，只能买一次。",
+        "星星币节后清零，当天用完。"
+      ],
+      "wiki": "星露谷展览会"
+    },
+    {
+      "id": "spirits-eve",
+      "name": "万灵节",
+      "season": "fall",
+      "day": 27,
+      "lastDay": 27,
+      "place": "鹈鹕镇",
+      "hours": "22:00–23:50",
+      "closesShops": false,
+      "summary": "晚上的节日，走迷宫拿奖励。",
+      "tips": [
+        "白天商店照常开，晚上 22 点再进镇。",
+        "迷宫尽头奇数年是黄金南瓜，偶数年是兑奖券。"
+      ],
+      "wiki": "万灵节"
+    },
+    {
+      "id": "ice",
+      "name": "冰雪节",
+      "season": "winter",
+      "day": 8,
+      "lastDay": 8,
+      "place": "煤矿森林",
+      "hours": "9:00–14:00",
+      "closesShops": true,
+      "summary": "冰钓比赛，钓得最多能拿奖品。",
+      "tips": [
+        "钓鱼等级高一点再参加更容易赢。"
+      ],
+      "wiki": "冰雪节"
+    },
+    {
+      "id": "squidfest",
+      "name": "鱿鱼节",
+      "season": "winter",
+      "day": 12,
+      "lastDay": 13,
+      "place": "海滩",
+      "hours": "6:10–次日 2:00",
+      "closesShops": false,
+      "summary": "1.6 新活动，在海边钓鱿鱼，每天钓够数量领奖励。",
+      "tips": [
+        "提前用鱼饵制造器做鱿鱼鱼饵，钓得更快。",
+        "每天的数量会重置，两天分别领奖。",
+        "铱级奖励第一次能拿到捕蟹秘籍。"
+      ],
+      "wiki": "鱿鱼节"
+    },
+    {
+      "id": "night-market",
+      "name": "夜市",
+      "season": "winter",
+      "day": 15,
+      "lastDay": 17,
+      "place": "海滩",
+      "hours": "17:00–次日 2:00",
+      "closesShops": false,
+      "summary": "晚上的海上集市，坐潜水艇钓深海鱼，旅行货车和沙漠商人也在这里。",
+      "tips": [
+        "白天商店照常开，17 点后再去海滩。",
+        "潜水艇里能钓到别处没有的鱼。"
+      ],
+      "wiki": "夜市"
+    },
+    {
+      "id": "winter-star",
+      "name": "冬日星盛宴",
+      "season": "winter",
+      "day": 25,
+      "lastDay": 25,
+      "place": "鹈鹕镇广场",
+      "hours": "9:00–14:00",
+      "closesShops": true,
+      "summary": "和指定的村民互送礼物，加好感。",
+      "tips": [
+        "冬季 18 日会收到信，告诉你要给谁送礼。",
+        "送对方喜欢的东西，好感加得更多。"
+      ],
+      "wiki": "冬日星盛宴"
+    }
+  ]
+}

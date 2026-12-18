@@ -166,6 +166,31 @@ func (r *SQLiteRepository) CreateTask(ctx context.Context, parentID *int64, titl
 	})
 }
 
+// CreateTaskTree adds a whole task tree; ids increase in depth-first order.
+func (r *SQLiteRepository) CreateTaskTree(ctx context.Context, root TaskNode, at time.Time) error {
+	created := formatTime(at)
+	return r.inTx(ctx, func(tx *sql.Tx) error {
+		var insert func(parentID *int64, node TaskNode) error
+		insert = func(parentID *int64, node TaskNode) error {
+			result, err := tx.ExecContext(ctx, `INSERT INTO stardew_tasks (parent_id, title, created_at) VALUES (?, ?, ?)`, parentID, node.Title, created)
+			if err != nil {
+				return fmt.Errorf("create task tree: %w", err)
+			}
+			id, err := result.LastInsertId()
+			if err != nil {
+				return fmt.Errorf("create task tree: %w", err)
+			}
+			for _, child := range node.Children {
+				if err := insert(&id, child); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		return insert(nil, root)
+	})
+}
+
 // RenameTask changes a task's title.
 func (r *SQLiteRepository) RenameTask(ctx context.Context, id int64, title string) error {
 	return r.execOne(ctx, "rename task", `UPDATE stardew_tasks SET title = ? WHERE id = ?`, title, id)

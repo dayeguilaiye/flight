@@ -23,8 +23,10 @@ export const IconUnlock = (props: IconProps) => <Icon {...props}><rect height="1
 export const IconMoon = (props: IconProps) => <Icon {...props}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></Icon>
 export const IconSearch = (props: IconProps) => <Icon {...props}><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></Icon>
 export const IconStar = (props: IconProps) => <Icon {...props}><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor" /></Icon>
-/** Tab icons: a junimo-hut-like bundle chest, a checklist, a clipboard and a sprout. */
+export const IconExternal = (props: IconProps) => <Icon {...props}><path d="M14 5h5v5M19 5l-8 8M17 14v5H5V7h5" /></Icon>
+/** Tab icons: a junimo-hut-like bundle chest, a checklist, an open book, a clipboard and a sprout. */
 export const IconBundle = (props: IconProps) => <Icon {...props}><path d="M4 10h16v9H4zM4 10l2-5h12l2 5M12 10v9M9.5 14h5" /></Icon>
 export const IconTasks = (props: IconProps) => <Icon {...props}><path d="M4 6.5l1.5 1.5L8 5.5M4 12.5l1.5 1.5L8 11.5M4 18.5l1.5 1.5L8 17.5M11 7h9M11 13h9M11 19h9" /></Icon>
 export const IconClips = (props: IconProps) => <Icon {...props}><rect height="16" rx="2" width="14" x="5" y="5" /><path d="M9 5V3.5h6V5M9 11h6M9 15h4" /></Icon>
 export const IconSprout = (props: IconProps) => <Icon {...props}><path d="M12 20v-8M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3 2.5-5 7-5 0 3.500-2.500 5-7 5z" /></Icon>
+export const IconBook = (props: IconProps) => <Icon {...props}><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13" /></Icon>

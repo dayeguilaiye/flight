@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ApiError, publicErrorSchema } from '../../../shared/api/errors'
+import type { TaskTree } from '../domain/wiki'
 import { stardewStateSchema, type ClipDraft, type EventDraft, type GameDate, type StardewState } from '../types'
 
 export { login, logout } from '../../../shared/api/auth'
@@ -26,6 +27,7 @@ export const setDate = (date: GameDate) => request('/date', 'PUT', date)
 export const setCollected = (key: string, collected: boolean) => request('/collected', 'PUT', { key, collected })
 
 export const addTask = (title: string, parentId: number | null) => request('/tasks', 'POST', { title, parentId })
+export const addTaskTree = (tree: TaskTree) => request('/tasks/tree', 'POST', tree)
 export const updateTask = (id: number, patch: { title?: string; done?: boolean; assignee?: number }) => request(`/tasks/${id}`, 'PATCH', patch)
 export const deleteTask = (id: number) => request(`/tasks/${id}`, 'DELETE')
 

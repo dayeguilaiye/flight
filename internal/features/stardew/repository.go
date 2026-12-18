@@ -16,6 +16,9 @@ type Repository interface {
 	// CreateTask returns errParentMissing or errTaskTooDeep for a bad parent.
 	// A new subtask reopens its ancestors.
 	CreateTask(ctx context.Context, parentID *int64, title string, at time.Time) error
+	// CreateTaskTree adds a root task and its descendants in one transaction,
+	// keeping the order of the children.
+	CreateTaskTree(ctx context.Context, root TaskNode, at time.Time) error
 	RenameTask(ctx context.Context, id int64, title string) error
 	// SetTaskDone completes a task with its whole subtree, or reopens a task
 	// together with its ancestors.

@@ -51,6 +51,7 @@ const errorKeys: Record<string, TranslationKey> = {
   stardew_assignee_invalid: 'error.stardew_assignee_invalid',
   stardew_parent_missing: 'error.stardew_parent_missing',
   stardew_task_too_deep: 'error.stardew_task_too_deep',
+  stardew_task_tree_invalid: 'error.stardew_task_tree_invalid',
 }
 
 export function translateDisplayError(
