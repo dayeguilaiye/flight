@@ -79,6 +79,11 @@ export function SeasonMarks({ available }: { available: readonly Season[] }) {
   )
 }
 
+/** A short buzz where the phone offers one (Android); a tick should feel like a tick. */
+export function buzz() {
+  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(8)
+}
+
 export function formatGold(value: number): string {
   return `${Math.round(value).toLocaleString('en-US')}g`
 }

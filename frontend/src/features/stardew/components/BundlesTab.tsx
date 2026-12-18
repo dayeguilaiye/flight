@@ -25,6 +25,7 @@ export function BundlesTab({ season, collected, canEdit, onToggle }: BundlesTabP
   const [open, setOpen] = useState<string | null>(null)
   const [searching, setSearching] = useState(false)
   const section = useRef<HTMLElement>(null)
+  const roomsRow = useRef<HTMLDivElement>(null)
   // An item revealed from the search, to scroll to once its room has rendered.
   const pendingReveal = useRef<string | null>(null)
   const room = rooms.find((candidate) => candidate.id === roomId) ?? rooms[0]
@@ -45,6 +46,17 @@ export function BundlesTab({ season, collected, canEdit, onToggle }: BundlesTabP
     row.scrollIntoView?.({ block: 'center' })
   })
 
+  function selectRoom(id: string) {
+    setRoomId(id)
+    // The rooms row may be pinned over a long list; a new room starts from its first bundle.
+    const row = roomsRow.current
+    const list = section.current?.querySelector<HTMLElement>('.sdv-room-reward')
+    if (!row || !list || !window.scrollBy) return
+    const under = row.getBoundingClientRect().bottom
+    const top = list.getBoundingClientRect().top
+    if (top < under) window.scrollBy({ top: top - under - 8 })
+  }
+
   function reveal(entry: SearchEntry) {
     setSearching(false)
     setRoomId(entry.room.id)
@@ -59,10 +71,7 @@ export function BundlesTab({ season, collected, canEdit, onToggle }: BundlesTabP
   return (
     <section aria-label={t('stardew.tab.bundles')} className="sdv-panel" ref={section}>
       <div className="sdv-overall">
-        <p>
-          <strong>{t('stardew.bundles.overall', { complete: overall.complete, total: overall.total })}</strong>
-          <span>{t('stardew.bundles.roomReward', { reward: room.reward })}</span>
-        </p>
+        <strong>{t('stardew.bundles.overall', { complete: overall.complete, total: overall.total })}</strong>
         <progress aria-label={t('stardew.bundles.overallLabel')} max={overall.total} value={overall.complete} />
       </div>
 
@@ -74,7 +83,7 @@ export function BundlesTab({ season, collected, canEdit, onToggle }: BundlesTabP
         <BundleSearch canEdit={canEdit} collected={collected} onClose={() => setSearching(false)} onReveal={reveal} onToggle={onToggle} season={season} />
       ) : null}
 
-      <div aria-label={t('stardew.bundles.rooms')} className="sdv-rooms" role="tablist">
+      <div aria-label={t('stardew.bundles.rooms')} className="sdv-rooms" ref={roomsRow} role="tablist">
         {rooms.map((candidate) => {
           const progress = roomProgress(candidate, collected)
           return (
@@ -83,7 +92,7 @@ export function BundlesTab({ season, collected, canEdit, onToggle }: BundlesTabP
               className="sdv-rooms__btn"
               data-done={progress.complete === progress.total || undefined}
               key={candidate.id}
-              onClick={() => setRoomId(candidate.id)}
+              onClick={() => selectRoom(candidate.id)}
               role="tab"
               type="button"
             >
@@ -104,16 +113,7 @@ export function BundlesTab({ season, collected, canEdit, onToggle }: BundlesTabP
           {t('stardew.bundles.onlyNow', { season: seasonName })}
         </ToggleChip>
       </div>
-      <p className="sdv-legend">
-        <span>
-          <span className="sdv-legend__only">{t('stardew.bundles.only', { season: seasonName })}</span>
-          {t('stardew.bundles.legendOnly')}
-        </span>
-        <span>
-          <span className="sdv-legend__off">{t('stardew.bundles.unavailable')}</span>
-          {t('stardew.bundles.legendOff')}
-        </span>
-      </p>
+      <p className="sdv-hint sdv-room-reward">{t('stardew.bundles.roomReward', { reward: room.reward })}</p>
 
       {bundles.length === 0 ? <p className="sdv-empty">{t('stardew.bundles.roomDone')}</p> : null}
       <div className="sdv-bundles">

@@ -242,6 +242,12 @@ describe('StardewPage', () => {
     await user.click(screen.getByRole('button', { name: '睡觉，进入下一天' }))
     await waitFor(() => expect(within(calendar).getByRole('button', { name: /春季 13 日/ }).getAttribute('aria-current')).toBe('date'))
     expect(calls).toContainEqual({ method: 'PUT', url: '/api/v1/stardew/date', body: { year: 1, season: 'spring', day: 13 } })
+
+    // A stray tap on "sleep" can be taken back.
+    expect(await screen.findByText('睡了一觉，现在是春 13 日')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: '撤销' }))
+    await waitFor(() => expect(within(calendar).getByRole('button', { name: /春季 12 日/ }).getAttribute('aria-current')).toBe('date'))
+    expect(screen.queryByRole('button', { name: '撤销' })).toBeNull()
   })
 
   it('assigns tasks to players and filters by the player this browser remembers', async () => {
@@ -328,5 +334,13 @@ describe('StardewPage', () => {
     await user.type(screen.getByLabelText('能种的格子数'), '60')
     expect(screen.getByText('到季末净赚约 6,000g')).toBeTruthy()
     expect(screen.getByText('共花 3,000g，剩 0g；用地 60 / 60 格。')).toBeTruthy()
+
+    // Leaving a tab and coming back finds it as it was left.
+    await user.click(screen.getByRole('button', { name: '献祭' }))
+    await user.click(screen.getByRole('tab', { name: /茶水间/ }))
+    await user.click(screen.getByRole('button', { name: '种植' }))
+    expect(screen.getByText('到季末净赚约 6,000g')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: '献祭' }))
+    expect(screen.getByRole('tab', { name: /茶水间/ }).getAttribute('aria-selected')).toBe('true')
   })
 })

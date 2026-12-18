@@ -120,7 +120,26 @@ export function useStardew() {
         })),
       addTask: (title: string, parentId: number | null) => mutate('task:add', () => api.addTask(title, parentId)),
       renameTask: (id: number, title: string) => mutate(`task:${id}`, () => api.updateTask(id, { title })),
-      setTaskDone: (id: number, done: boolean) => mutate(`task:${id}`, () => api.updateTask(id, { done })),
+      setTaskDone: (id: number, done: boolean) =>
+        // Shown at once with the server's own rule: finishing takes the subtasks along, reopening reopens what is above.
+        mutate(`task:${id}`, () => api.updateTask(id, { done }), (current) => {
+          const touched = new Set([id])
+          if (done) {
+            for (let grew = true; grew; ) {
+              grew = false
+              for (const task of current.tasks) {
+                if (task.parentId !== null && touched.has(task.parentId) && !touched.has(task.id)) {
+                  touched.add(task.id)
+                  grew = true
+                }
+              }
+            }
+          } else {
+            const byId = new Map(current.tasks.map((task) => [task.id, task]))
+            for (let parent = byId.get(id)?.parentId ?? null; parent !== null && !touched.has(parent); parent = byId.get(parent)?.parentId ?? null) touched.add(parent)
+          }
+          return { ...current, tasks: current.tasks.map((task) => (touched.has(task.id) ? { ...task, done } : task)) }
+        }),
       assignTask: (id: number, assignee: number) => mutate(`task:${id}`, () => api.updateTask(id, { assignee })),
       deleteTask: (id: number) => mutate(`task:${id}`, () => api.deleteTask(id)),
       addClip: (draft: ClipDraft) => mutate('clip:add', () => api.addClip(draft)),

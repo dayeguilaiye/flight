@@ -32,6 +32,7 @@
   font-size: 15px;
   line-height: 1.5;
   background: var(--sdv-bg);
+  line-break: strict;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -93,12 +94,155 @@
 
 /* ---------- Header: title bar, season + date, calendar, tabs ---------- */
 
+/* On phones the header scrolls away with the page and .sdv-pin stands in for it;
+   a screen with room to spare keeps the whole header in view instead. */
 .sdv-top {
-  position: sticky;
-  top: 0;
-  z-index: 20;
   background: var(--sdv-paper);
   border-bottom: 2px solid var(--sdv-line);
+}
+
+@media (min-width: 768px) and (min-height: 521px) {
+  .sdv-top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .sdv .sdv-pin,
+  .sdv .sdv-drop {
+    display: none;
+  }
+}
+
+/* The header in one line: today's date and the next note. Tapping it drops the calendar down. */
+.sdv-pin {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 26;
+  padding-top: env(safe-area-inset-top);
+  color: #fff;
+  background: var(--sdv-accent-deep);
+  box-shadow: 0 2px 10px rgb(40 28 16 / 0.22);
+  visibility: hidden;
+  transform: translateY(-105%);
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s 0.2s;
+}
+
+.sdv-pin[data-shown] {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sdv-pin__main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px 0 14px;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+}
+
+.sdv-pin__main strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sdv-pin__weekday {
+  font-size: 13px;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.sdv-pin__note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-left: auto;
+  padding: 3px 10px 3px 3px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgb(255 255 255 / 0.16);
+}
+
+.sdv-pin__when {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: var(--sdv-accent-deep);
+  font-size: 11.5px;
+  background: #fff;
+}
+
+.sdv-pin__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sdv-pin__more {
+  flex: none;
+  opacity: 0.85;
+}
+
+.sdv-pin__chevron {
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.sdv-pin__weekday + .sdv-pin__chevron {
+  margin-left: auto;
+}
+
+.sdv-pin__main[aria-expanded='true'] .sdv-pin__chevron {
+  transform: rotate(180deg);
+}
+
+.sdv-drop {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+}
+
+.sdv-drop__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(40 28 16 / 0.45);
+  animation: sdv-fade 0.18s ease-out;
+}
+
+.sdv-drop__panel {
+  position: relative;
+  margin-top: calc(44px + env(safe-area-inset-top));
+  border-bottom: 2px solid var(--sdv-line);
+  border-radius: 0 0 16px 16px;
+  background: var(--sdv-paper);
+  box-shadow: 0 10px 24px rgb(40 28 16 / 0.25);
+  animation: sdv-drop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sdv-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes sdv-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 .sdv-bar {
@@ -176,8 +320,8 @@
 
 .sdv-seasons__btn {
   position: relative;
-  min-width: 38px;
-  height: 34px;
+  min-width: 40px;
+  height: 38px;
   padding: 0 6px;
   border: 0;
   border-radius: 9px;
@@ -235,7 +379,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 38px;
+  min-height: 40px;
   padding: 0 11px;
   border: 1.5px solid var(--sdv-edge);
   border-radius: 11px;
@@ -275,7 +419,7 @@
 
 .sdv-cal__day {
   position: relative;
-  height: 32px;
+  height: 36px;
   padding: 0 0 4px;
   border: 0;
   border-radius: 7px;
@@ -331,8 +475,8 @@
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  min-height: 30px;
-  padding: 0 10px 0 3px;
+  min-height: 34px;
+  padding: 0 12px 0 4px;
   overflow: hidden;
   border: 1.5px solid var(--sdv-accent);
   border-radius: 999px;
@@ -550,7 +694,7 @@
 }
 
 .sdv-chip {
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 13px;
   border: 1.5px solid var(--sdv-edge);
   border-radius: 999px;
@@ -627,7 +771,6 @@ textarea.sdv-input {
 
 .sdv-input--mono {
   font-family: var(--sdv-mono);
-  font-size: 15px;
 }
 
 .sdv-row {
@@ -707,6 +850,45 @@ textarea.sdv-input {
 .sdv-check svg {
   position: relative;
   color: #fff;
+  animation: sdv-tick 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sdv-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* Touch has no hover, so a press has to answer the finger. Raised buttons sink onto their
+   shadow; flat rows and cells darken. */
+.sdv-btn:active:not(:disabled),
+.sdv-chip:active,
+.sdv-rooms__btn:active,
+.sdv-sleep:active:not(:disabled),
+.sdv-stepper__btn:active:not(:disabled),
+.sdv-icon-btn--framed:active,
+.sdv-search-entry:active {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+.sdv-item__main:active,
+.sdv-task__title:active,
+.sdv-cal__day:active,
+.sdv-tabs__btn:active,
+.sdv-players__btn:active,
+.sdv-seasons__btn:active,
+.sdv-today:active {
+  background-color: rgb(106 68 35 / 0.1);
+}
+
+.sdv-check:active:not(:disabled)::before {
+  transform: scale(0.9);
+}
+
+.sdv-pin__main:active {
+  background-color: rgb(0 0 0 / 0.12);
 }
 
 .sdv-check:disabled::before {
@@ -724,26 +906,17 @@ textarea.sdv-input {
 /* ---------- Bundles ---------- */
 
 .sdv-overall {
-  display: grid;
-  gap: 6px;
-}
-
-.sdv-overall p {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 12px;
-}
-
-.sdv-overall span {
-  color: var(--sdv-muted);
-  font-size: 13px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .sdv-overall progress {
-  width: 100%;
-  height: 10px;
+  flex: 1;
+  min-width: 0;
+  height: 8px;
   overflow: hidden;
   border: 0;
   border-radius: 999px;
@@ -771,7 +944,35 @@ textarea.sdv-input {
   margin: 0 -12px;
   padding: 2px 12px 4px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
+}
+
+/* Under the one-line header the rooms stay within reach of a long list. */
+@media not ((min-width: 768px) and (min-height: 521px)) {
+  .sdv-rooms {
+    position: sticky;
+    top: calc(44px + env(safe-area-inset-top));
+    z-index: 5;
+    margin-top: -6px;
+    margin-bottom: -6px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    background: var(--sdv-bg);
+  }
+}
+
+.sdv-room-reward {
+  margin-top: -4px;
+}
+
+.sdv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .sdv-rooms__btn {
@@ -809,35 +1010,6 @@ textarea.sdv-input {
 
 .sdv .sdv-rooms__btn[aria-selected='true'] span {
   color: #fff;
-}
-
-.sdv-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-  color: var(--sdv-muted);
-  font-size: 12.5px;
-}
-
-.sdv-legend__only,
-.sdv-legend__off {
-  margin-right: 4px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.sdv-legend__only {
-  color: #fff;
-  background: var(--sdv-accent-deep);
-}
-
-.sdv-legend__off {
-  color: #5c4f41;
-  background: var(--sdv-off);
-  border: 1px solid var(--sdv-line);
 }
 
 .sdv-bundles {
@@ -923,7 +1095,7 @@ textarea.sdv-input {
   flex: 1;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1px 6px;
+  gap: 0 6px;
   min-width: 0;
   min-height: 44px;
   padding: 6px 4px;
@@ -960,19 +1132,27 @@ textarea.sdv-input {
   color: #55606b;
 }
 
-.sdv-item__source {
+/* The source on the left, what the season allows on the right; they wrap apart only when cramped. */
+.sdv-item__meta {
+  display: flex;
   grid-column: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+
+.sdv-item__source {
+  min-width: 0;
   color: var(--sdv-muted);
   font-size: 13px;
 }
 
 .sdv-item__tags {
   display: flex;
-  grid-column: 1;
-  flex-wrap: wrap;
+  flex: none;
   align-items: center;
   gap: 5px;
-  margin-top: 2px;
 }
 
 .sdv-item__tags:empty {
@@ -990,10 +1170,9 @@ textarea.sdv-input {
   transform: rotate(180deg);
 }
 
-/* Only obtainable in the viewed season: tinted and barred in the season's colour. */
+/* Only obtainable in the viewed season: tinted in the season's colour. */
 .sdv-item[data-availability='only'] {
   background: var(--sdv-accent-soft);
-  box-shadow: inset 5px 0 0 var(--sdv-accent-deep);
 }
 
 /* Not obtainable in the viewed season: greyed, still readable. */
@@ -1045,6 +1224,10 @@ textarea.sdv-input {
 .sdv-item__when {
   margin-top: 4px;
   font-weight: 500;
+}
+
+.sdv-item__detail li {
+  text-wrap: pretty;
 }
 
 .sdv .sdv-item__detail ul {
@@ -1811,6 +1994,25 @@ textarea.sdv-input {
   flex: 1;
 }
 
+.sdv-toast--note {
+  background: var(--sdv-ink);
+}
+
+.sdv-toast__action {
+  flex: none;
+  min-height: 36px;
+  margin-right: 4px;
+  padding: 0 14px;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  border-radius: 9px;
+  font-weight: 700;
+  background: transparent;
+}
+
+.sdv .sdv-toast__action {
+  color: #fff;
+}
+
 .sdv .sdv-toast .sdv-icon-btn {
   color: #fff;
 }
@@ -1941,22 +2143,39 @@ textarea.sdv-input {
   }
 }
 
-/* A short viewport (a phone on its side) cannot spare a pinned header. */
-@media (max-height: 520px) {
-  .sdv-top {
-    position: static;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sdv-sheet__panel,
-  .sdv-search__panel {
+  .sdv-search__panel,
+  .sdv-drop__panel {
     animation: none;
+  }
+
+  .sdv-pin,
+  .sdv-pin[data-shown] {
+    transition: none;
   }
 
   .sdv-bar,
   .sdv-item__chevron,
+  .sdv-pin__chevron,
   .sdv-task__fold svg {
     transition: none;
+  }
+
+  .sdv-check svg,
+  .sdv-drop__backdrop {
+    animation: none;
+  }
+
+  /* A press still answers, without the movement. */
+  .sdv-btn:active:not(:disabled),
+  .sdv-chip:active,
+  .sdv-rooms__btn:active,
+  .sdv-sleep:active:not(:disabled),
+  .sdv-stepper__btn:active:not(:disabled),
+  .sdv-icon-btn--framed:active,
+  .sdv-search-entry:active,
+  .sdv-check:active:not(:disabled)::before {
+    transform: none;
   }
 }

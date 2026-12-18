@@ -3,7 +3,7 @@ import { useI18n } from '../../../shared/i18n/I18nProvider'
 import type { BundleItem } from '../data/catalog'
 import { isGoldPayment, type Availability } from '../domain/bundles'
 import type { Season } from '../types'
-import { SeasonMarks, formatGold } from './controls'
+import { SeasonMarks, formatGold, buzz } from './controls'
 import { IconCheck, IconChevron, IconStar } from './icons'
 
 type ItemRowProps = {
@@ -63,7 +63,10 @@ export function ItemRow({ item, season, availability, collected, spare, canEdit,
           aria-label={t('stardew.bundles.collectedLabel', { name })}
           className="sdv-check"
           disabled={!canEdit}
-          onClick={() => onToggle(!collected)}
+          onClick={() => {
+            buzz()
+            onToggle(!collected)
+          }}
           role="checkbox"
           type="button"
         >
@@ -81,12 +84,15 @@ export function ItemRow({ item, season, availability, collected, spare, canEdit,
             ) : null}
           </span>
           {context ? <span className="sdv-item__context">{context}</span> : null}
-          <span className="sdv-item__source">{item.source}</span>
-          <span className="sdv-item__tags">
-            {availability === 'only' ? <span className="sdv-badge sdv-badge--accent">{t('stardew.bundles.only', { season: seasonName })}</span> : null}
-            {availability === 'unavailable' ? <span className="sdv-badge sdv-badge--off">{t('stardew.bundles.unavailable')}</span> : null}
-            {spare ? <span className="sdv-badge">{t('stardew.bundles.spare')}</span> : null}
-            {availability === 'limited' || availability === 'unavailable' ? <SeasonMarks available={item.seasons} /> : null}
+          <span className="sdv-item__meta">
+            <span className="sdv-item__source">{item.source}</span>
+            {/* A greyed row with the season marks already says "not this season"; the words are for screen readers. */}
+            <span className="sdv-item__tags">
+              {availability === 'only' ? <span className="sdv-badge sdv-badge--accent">{t('stardew.bundles.only', { season: seasonName })}</span> : null}
+              {availability === 'unavailable' ? <span className="sdv-sr">{t('stardew.bundles.unavailable')}</span> : null}
+              {spare ? <span className="sdv-badge">{t('stardew.bundles.spare')}</span> : null}
+              {availability === 'limited' || availability === 'unavailable' ? <SeasonMarks available={item.seasons} /> : null}
+            </span>
           </span>
           <IconChevron className="sdv-item__chevron" size={18} />
         </button>

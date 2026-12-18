@@ -4,7 +4,7 @@ import { buildTaskTree, childProgress, countOpen, involves, type TaskNode } from
 import { useCurrentPlayer } from '../hooks/useCurrentPlayer'
 import type { StardewActions } from '../hooks/useStardew'
 import type { Player, Task } from '../types'
-import { PlayerPicker, ToggleChip } from './controls'
+import { PlayerPicker, ToggleChip, buzz } from './controls'
 import { IconCheck, IconChevron, IconPencil, IconPlus, IconTrash } from './icons'
 
 type TasksTabProps = {
@@ -65,7 +65,10 @@ export function TasksTab({ tasks, canEdit, busy, actions }: TasksTabProps) {
             aria-label={t('stardew.tasks.doneLabel', { name: node.title })}
             className="sdv-check"
             disabled={!canEdit}
-            onClick={() => void actions.setTaskDone(node.id, !node.done)}
+            onClick={() => {
+              buzz()
+              void actions.setTaskDone(node.id, !node.done)
+            }}
             role="checkbox"
             type="button"
           >
