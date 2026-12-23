@@ -6,6 +6,8 @@ import { MusicTheoryPage } from '../features/music-theory/pages/MusicTheoryPage'
 import { DatabaseComparePage } from '../features/database-compare/pages/DatabaseComparePage'
 import { FitnessPage } from '../features/fitness/pages/FitnessPage'
 import { StardewPage } from '../features/stardew/pages/StardewPage'
+import { TripPage } from '../features/trips/pages/TripPage'
+import { TripsPage } from '../features/trips/pages/TripsPage'
 import { useI18n } from '../shared/i18n/I18nProvider'
 
 export function AppRoutes() {
@@ -16,6 +18,8 @@ export function AppRoutes() {
       <Route element={<LlmApiTesterPage />} path="/llm-api-tester" />
       <Route element={<FitnessPage />} path="/fitness" />
       <Route element={<StardewPage />} path="/stardew" />
+      <Route element={<TripsPage />} path="/trips" />
+      <Route element={<TripPage />} path="/trips/:tripId" />
       <Route element={<MusicTheoryPage />} path="/music-theory" />
       <Route element={<MusicTheoryPage />} path="/music-theory/lab" />
       <Route element={<MusicTheoryPage />} path="/music-theory/:chapterSlug/:lessonSlug" />

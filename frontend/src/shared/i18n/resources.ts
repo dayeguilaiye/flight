@@ -3,6 +3,7 @@ import { databaseCompareEn, databaseCompareZhCN } from './databaseCompareResourc
 import { fitnessEn, fitnessZhCN } from './fitnessResources'
 import { homeEn, homeZhCN } from './homeResources'
 import { stardewEn, stardewZhCN } from './stardewResources'
+import { tripsEn, tripsZhCN } from './tripsResources'
 
 export const zhCN = {
   'document.title': 'Flight · 自学与练习',
@@ -126,6 +127,7 @@ export const zhCN = {
   'error.stardew_task_tree_invalid': '一次最多加 {{maxNodes}} 个任务，嵌套不超过 {{maxDepth}} 层。',
   ...fitnessZhCN,
   ...stardewZhCN,
+  ...tripsZhCN,
   ...homeZhCN,
 } as const
 
@@ -254,6 +256,7 @@ export const en = {
   'error.stardew_task_tree_invalid': 'At most {{maxNodes}} tasks at once, nested at most {{maxDepth}} levels.',
   ...fitnessEn,
   ...stardewEn,
+  ...tripsEn,
   ...homeEn,
 } satisfies Record<TranslationKey, string>
 
