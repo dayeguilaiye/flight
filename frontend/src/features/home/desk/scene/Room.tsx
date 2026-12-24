@@ -5,6 +5,7 @@ import { WALL_THICKNESS, WALL_Z, WINDOW } from './roomLayout'
 import { DeskTop } from './DeskTop'
 import { deskObjectName, isTap } from '../objects/interaction'
 import { useRaiseDust } from './Dust'
+import { Foliage } from './window/Foliage'
 import { Window } from './window/Window'
 import { DeskMaterial } from '../materials/DeskMaterial'
 
@@ -32,7 +33,7 @@ const backWall: ReadonlyArray<WallPiece> = [
 ]
 
 export function Room() {
-  const { look, onExit } = useDesk()
+  const { look, quality, onExit } = useDesk()
   const raiseDust = useRaiseDust()
 
   // Tapping the bare desk raises a little dust; in a close-up it goes back to the desk.
@@ -57,6 +58,8 @@ export function Room() {
         </mesh>
       ))}
       <Window />
+      {/* The low tier's shadow map is too coarse for leaves. */}
+      {quality === 'low' ? null : <Foliage />}
     </group>
   )
 }

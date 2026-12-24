@@ -1,37 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { LatheGeometry, MathUtils, Vector2, type Group, type MeshStandardMaterial } from 'three'
+import { MathUtils, type Group, type MeshStandardMaterial } from 'three'
 import { useI18n } from '../../../../../shared/i18n/I18nProvider'
 import { useDesk } from '../../DeskContext'
 import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
 import { A11yProxy, isTap, useHoverCursor } from '../interaction'
 import { DeskMaterial } from '../../materials/DeskMaterial'
+import { createDriverTexture } from './driverArt'
+import { createHeadphones, LED } from './geometry'
 
-const SPAN = 0.078
 const LED_ON = '#9be3a8'
-
-function createCupGeometry() {
-  // A rounded ear cup, its open face up.
-  const profile = [
-    [0, 0],
-    [0.024, 0.0008],
-    [0.031, 0.005],
-    [0.034, 0.013],
-    [0.0342, 0.022],
-    [0.033, 0.026],
-    [0, 0.026],
-  ].map(([x, y]) => new Vector2(x, y))
-  return new LatheGeometry(profile, 48)
-}
 
 /** Headphones lying on the desk: the sound switch for the whole desk, like the button in the corner. */
 export function Headphones() {
   const { t } = useI18n()
   const { look, leaving, reducedMotion, soundOn, onToggleSound } = useDesk()
   const sound = useDeskSound()
-  const cup = useMemo(createCupGeometry, [])
-  useEffect(() => () => cup.dispose(), [cup])
+  const parts = useMemo(createHeadphones, [])
+  const driverArt = useMemo(createDriverTexture, [])
+  useEffect(
+    () => () => {
+      for (const part of Object.values(parts)) part.dispose()
+      driverArt.dispose()
+    },
+    [parts, driverArt],
+  )
   const body = useRef<Group>(null)
   const led = useRef<MeshStandardMaterial>(null)
   const hop = useRef(0)
@@ -75,37 +69,30 @@ export function Headphones() {
       }}
     >
       <group ref={body}>
-        {/* The headband, lying flat in an arc, padded underneath. */}
-        <mesh castShadow position={[0, 0.009, 0.004]} rotation={[-Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[SPAN, 0.0078, 14, 56, Math.PI]} />
-          <DeskMaterial surface="plastic" color={palette.cream} roughness={0.48} />
+        <mesh castShadow geometry={parts.shell} receiveShadow>
+          <DeskMaterial surface="plastic" color={palette.cream} roughness={0.42} />
         </mesh>
-        <mesh position={[0, 0.0035, 0.004]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 1, 0.6]}>
-          <torusGeometry args={[SPAN - 0.002, 0.0062, 10, 48, Math.PI]} />
-          <DeskMaterial surface="leather" color={palette.charcoal} roughness={0.9} />
+        <mesh geometry={parts.inlay} receiveShadow>
+          <DeskMaterial surface="gloss" color={palette.terracotta} roughness={0.38} />
         </mesh>
-        {[-SPAN, SPAN].map((x) => (
-          <group key={x} position={[x, 0, 0.004]}>
-            <mesh castShadow geometry={cup} receiveShadow>
-              <DeskMaterial surface="plastic" color={palette.cream} roughness={0.42} />
-            </mesh>
-            <mesh position={[0, 0.0262, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.022, 0.0085, 16, 40]} />
-              <DeskMaterial surface="leather" color={palette.charcoal} roughness={0.92} />
-            </mesh>
-            <mesh position={[0, 0.0262, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <circleGeometry args={[0.015, 32]} />
-              <DeskMaterial surface="foam" color="#3a3833" roughness={0.95} />
-            </mesh>
-            <mesh position={[0, 0.0135, 0]}>
-              <cylinderGeometry args={[0.0345, 0.0345, 0.0035, 48, 1, true]} />
-              <DeskMaterial surface="plastic" color={palette.terracotta} roughness={0.5} />
-            </mesh>
-          </group>
-        ))}
-        {/* The power light on the right cup. */}
-        <mesh position={[SPAN + 0.024, 0.0195, 0.024]}>
-          <sphereGeometry args={[0.0022, 12, 8]} />
+        <mesh castShadow geometry={parts.leather} receiveShadow>
+          <DeskMaterial surface="leather" color={palette.charcoal} roughness={0.66} />
+        </mesh>
+        <mesh geometry={parts.thread} receiveShadow>
+          <meshStandardMaterial color="#655f52" roughness={0.85} />
+        </mesh>
+        <mesh geometry={parts.driver} receiveShadow>
+          <DeskMaterial surface="foam" map={driverArt} roughness={0.95} />
+        </mesh>
+        <mesh castShadow geometry={parts.steel} receiveShadow>
+          <DeskMaterial surface="metal" color="#e4e2dd" metalness={1} roughness={0.3} />
+        </mesh>
+        <mesh castShadow geometry={parts.dark} receiveShadow>
+          <DeskMaterial surface="plastic" color={palette.charcoal} roughness={0.5} />
+        </mesh>
+        {/* The status light, on the right cup. */}
+        <mesh position={LED.position} rotation={[0, LED.yaw, 0]} scale={[0.0022, 0.001, 0.0008]}>
+          <sphereGeometry args={[1, 16, 10]} />
           <meshStandardMaterial color="#5f6b60" emissive={LED_ON} emissiveIntensity={soundOn ? 3.2 : 0} ref={led} toneMapped={false} />
         </mesh>
       </group>

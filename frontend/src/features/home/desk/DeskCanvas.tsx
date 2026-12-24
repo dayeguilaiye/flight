@@ -6,15 +6,16 @@ import { useI18n } from '../../../shared/i18n/I18nProvider'
 import { KeyboardControls } from '../components/KeyboardControls'
 import { layoutForAspect, layouts } from '../domain/layout'
 import type { TimeOfDay } from '../domain/timeOfDay'
-import { useTimeOfDay } from '../hooks/useTimeOfDay'
 import { useWebMidi } from '../hooks/useWebMidi'
 import { DeskContext, useDesk, useDeskLayout, type DeskState } from './DeskContext'
 import { HandheldConsole } from './objects/console/HandheldConsole'
 import { HarvestCrate } from './objects/crate/HarvestCrate'
+import { Globe } from './objects/globe/Globe'
 import { DeskCalendar } from './objects/calendar/DeskCalendar'
 import { Headphones } from './objects/headphones/Headphones'
 import { Mug } from './objects/mug/Mug'
 import { StickyNote } from './objects/note/StickyNote'
+import { Pencil } from './objects/pencil/Pencil'
 import { Plant } from './objects/plant/Plant'
 import { CuttingMat, StickerSheet } from './objects/stationery'
 import { PaperPlane } from './objects/plane/PaperPlane'
@@ -55,7 +56,7 @@ const IDLE_FPS = 30
  */
 const monitorBounds = (): [number, number] => [40, Infinity]
 
-export type DeskCanvasProps = Omit<DeskState, 'time' | 'quality' | 'keyboardPan' | 'lampOn' | 'blindsDown' | 'ready' | 'onToggleLamp' | 'onToggleBlinds'> & {
+export type DeskCanvasProps = Omit<DeskState, 'quality' | 'keyboardPan' | 'lampOn' | 'blindsDown' | 'ready' | 'onToggleLamp' | 'onToggleBlinds'> & {
   /** Called once the scene, including its textures and fonts, is on screen. */
   onReady: () => void
 }
@@ -86,6 +87,9 @@ function DeskObjects({ instrument }: { instrument: Instrument }) {
       <FocusableObject id="crate" placement={placements.crate} proxyAt={[0, 0.09, 0]}>
         <HarvestCrate />
       </FocusableObject>
+      <FocusableObject id="globe" placement={placements.globe} proxyAt={[0, 0.1, 0]}>
+        <Globe />
+      </FocusableObject>
       <Toy id="lamp" placement={placements.lamp}>
         <Lamp />
       </Toy>
@@ -103,6 +107,9 @@ function DeskObjects({ instrument }: { instrument: Instrument }) {
         <Headphones />
       </Toy>
       <StickyNote />
+      <Toy id="pencil" placement={placements.pencil}>
+        <Pencil />
+      </Toy>
       <Toy action={{ label: t('home.desk.stickers'), onActivate: onOpenStickers }} id="stickerSheet" placement={placements.stickerSheet}>
         <StickerSheet />
       </Toy>
@@ -152,8 +159,7 @@ const usePixelRatio = (limit: number) =>
 
 export default function DeskCanvas({ onReady, ...handlers }: DeskCanvasProps) {
   const { t } = useI18n()
-  const time = useTimeOfDay()
-  const { soundOn } = handlers
+  const { soundOn, time } = handlers
   const stage = useMemo(createDeskStage, [])
   const [lampChoice, setLampChoice] = useState(remembered.lamp)
   const [blindsDown, setBlindsDown] = useState(remembered.blindsDown)
@@ -196,7 +202,7 @@ export default function DeskCanvas({ onReady, ...handlers }: DeskCanvasProps) {
   const panRange = layouts[layoutId].keyboardPan
   const [keyboardPan, setKeyboardPan] = useState(layouts.portrait.keyboardPan?.initial ?? 0)
   const [ready, setReady] = useState(false)
-  const desk: DeskState = { ...handlers, time, quality: tier, keyboardPan, lampOn, blindsDown, ready, onToggleLamp: toggleLamp, onToggleBlinds: toggleBlinds }
+  const desk: DeskState = { ...handlers, quality: tier, keyboardPan, lampOn, blindsDown, ready, onToggleLamp: toggleLamp, onToggleBlinds: toggleBlinds }
 
   // A newly connected MIDI keyboard says hello on the OLED.
   const announced = useRef(0)

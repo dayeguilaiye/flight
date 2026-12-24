@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
-import { BoxGeometry, Color, InstancedMesh, MathUtils, Object3D, ShaderMaterial, Shape, ShapeGeometry, SRGBColorSpace, type Group, type MeshBasicMaterial, type Texture } from 'three'
+import { BoxGeometry, Color, InstancedMesh, MathUtils, Object3D, PlaneGeometry, ShaderMaterial, Shape, ShapeGeometry, SRGBColorSpace, Vector3, type Group, type Mesh, type MeshBasicMaterial, type Texture } from 'three'
 import { useI18n } from '../../../../../shared/i18n/I18nProvider'
 import { layouts } from '../../../domain/layout'
 import type { TimeOfDay } from '../../../domain/timeOfDay'
@@ -35,7 +35,8 @@ const trim: ReadonlyArray<Board> = [
   { position: [WINDOW.left - CASING / 2, MID_Y + CASING / 2, WALL_Z + 0.006], size: [CASING, HEIGHT + CASING, 0.012] },
   { position: [WINDOW.right + CASING / 2, MID_Y + CASING / 2, WALL_Z + 0.006], size: [CASING, HEIGHT + CASING, 0.012] },
   { position: [MID_X, WINDOW.top + CASING / 2, WALL_Z + 0.006], size: [WIDTH + 2 * CASING, CASING, 0.012] },
-  { position: [MID_X, WINDOW.bottom - 0.008, WALL_Z - WALL_THICKNESS / 2 + 0.012], size: [WIDTH + 2 * CASING + 0.03, 0.016, WALL_THICKNESS + 0.024] },
+  // Its top a millimeter above the wall's, which would otherwise flicker through it.
+  { position: [MID_X, WINDOW.bottom - 0.007, WALL_Z - WALL_THICKNESS / 2 + 0.012], size: [WIDTH + 2 * CASING + 0.03, 0.016, WALL_THICKNESS + 0.024] },
 ]
 
 const BAR = 0.024
@@ -62,16 +63,31 @@ function Boards({ boards }: { boards: ReadonlyArray<Board> }) {
   ))
 }
 
+/** All of the view for this time of day, none of the others: x is day, y dusk, z night. */
+function only(time: TimeOfDay, target: Vector3) {
+  return target.set(time === 'day' ? 1 : 0, time === 'dusk' ? 1 : 0, time === 'night' ? 1 : 0)
+}
+
 /** The painted view, cross-fading to the next time of day. */
 function Scenery() {
   const { time, reducedMotion } = useDesk()
   const textures = useTexture(views, (loaded) => {
     for (const texture of Array.isArray(loaded) ? loaded : [loaded]) texture.colorSpace = SRGBColorSpace
   }) as Record<TimeOfDay, Texture>
+  // How much of each view shows. Every share eases on its own, so a change of mind in the
+  // middle of a fade carries on from what is on screen.
+  const weights = useMemo(() => only(time, new Vector3()), [])
+  const goal = useMemo(() => new Vector3(), [])
   const material = useMemo(
     () =>
       new ShaderMaterial({
-        uniforms: { from: { value: textures[time] }, to: { value: textures[time] }, progress: { value: 1 }, exposure: { value: exposure[time] } },
+        uniforms: {
+          day: { value: textures.day },
+          dusk: { value: textures.dusk },
+          night: { value: textures.night },
+          weights: { value: weights },
+          exposure: { value: exposure[time] },
+        },
         vertexShader: /* glsl */ `
           varying vec2 vUv;
           void main() {
@@ -79,45 +95,52 @@ function Scenery() {
             gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
           }`,
         fragmentShader: /* glsl */ `
-          uniform sampler2D from;
-          uniform sampler2D to;
-          uniform float progress;
+          uniform sampler2D day;
+          uniform sampler2D dusk;
+          uniform sampler2D night;
+          uniform vec3 weights;
           uniform float exposure;
           varying vec2 vUv;
           void main() {
-            vec3 color = mix(texture2D(from, vUv).rgb, texture2D(to, vUv).rgb, progress);
+            vec3 color = texture2D(day, vUv).rgb * weights.x + texture2D(dusk, vUv).rgb * weights.y + texture2D(night, vUv).rgb * weights.z;
             gl_FragColor = vec4(color * exposure, 1.0);
             #include <colorspace_fragment>
           }`,
       }),
     // Built once; the uniforms follow the time below.
-    [textures],
+    [textures, weights],
   )
   useEffect(() => () => material.dispose(), [material])
 
-  const shown = useRef(time)
-  useEffect(() => {
-    if (shown.current === time) return
-    const uniforms = material.uniforms
-    // Start from whatever is on screen right now, even mid-fade.
-    uniforms.from.value = uniforms.progress.value < 0.5 ? uniforms.from.value : uniforms.to.value
-    uniforms.to.value = textures[time]
-    uniforms.progress.value = 0
-    shown.current = time
-  }, [material, textures, time])
-
   useFrame((_, delta) => {
     const uniforms = material.uniforms
-    uniforms.progress.value = reducedMotion ? 1 : MathUtils.damp(uniforms.progress.value, 1, FADE_RATE * 2, delta)
+    weights.lerp(only(time, goal), reducedMotion ? 1 : 1 - Math.exp(-FADE_RATE * 2 * delta))
     uniforms.exposure.value = reducedMotion ? exposure[time] : MathUtils.damp(uniforms.exposure.value, exposure[time], FADE_RATE, delta)
   })
 
+  const geometry = useMemo(createSceneryGeometry, [])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return <mesh geometry={geometry} material={material} position={[SCENERY.center[0], SCENERY.center[1], SCENERY.z]} />
+}
+
+/** How far the view goes on past the painting's edges, in meters. */
+const BEYOND = { left: 0.7, right: 0.4, top: 2, bottom: 0.3 }
+
+/**
+ * The painting, and around it its outermost pixels drawn out (the textures clamp). The
+ * camera only ever sees the painting. The room probe looks up through the top of the
+ * window, past it: without sky there, everything glossy on the desk would mirror a black band.
+ */
+function createSceneryGeometry() {
   const height = (SCENERY.width * 941) / 1672
-  return (
-    <mesh material={material} position={[SCENERY.center[0], SCENERY.center[1], SCENERY.z]}>
-      <planeGeometry args={[SCENERY.width, height]} />
-    </mesh>
-  )
+  const [wide, tall] = [SCENERY.width + BEYOND.left + BEYOND.right, height + BEYOND.top + BEYOND.bottom]
+  const geometry = new PlaneGeometry(wide, tall)
+  geometry.translate((BEYOND.right - BEYOND.left) / 2, (BEYOND.top - BEYOND.bottom) / 2, 0)
+  const uv = geometry.getAttribute('uv')
+  for (let index = 0; index < uv.count; index += 1) {
+    uv.setXY(index, (uv.getX(index) * wide - BEYOND.left) / SCENERY.width, (uv.getY(index) * tall - BEYOND.bottom) / height)
+  }
+  return geometry
 }
 
 function createAirlinerGeometry() {
@@ -144,6 +167,13 @@ function createAirlinerGeometry() {
 
 const FLIGHT_SECONDS = 18
 const FIRST_FLIGHT = 5
+/** The airliner by day and at night: a grey body with a contrail, then little more than its beacon. */
+const AIRLINER = {
+  body: { day: new Color('#6f7682'), night: new Color('#1d2233') },
+  beacon: { day: new Color('#d94b3a'), night: new Color(4, 0.6, 0.5) },
+  beaconRadius: { day: 0.0018, night: 0.0035 },
+  contrail: 0.35,
+}
 /** The band of sky that shows through the window, just under the top of the landscape view, on the backdrop. */
 const SKY = { from: WINDOW.left - 1.5, to: WINDOW.right + 0.6, low: -0.335, high: -0.3 }
 
@@ -151,12 +181,17 @@ const SKY = { from: WINDOW.left - 1.5, to: WINDOW.right + 0.6, low: -0.335, high
 function PassingPlane() {
   const { time, reducedMotion } = useDesk()
   const group = useRef<Group>(null)
+  const body = useRef<MeshBasicMaterial>(null)
+  const contrail = useRef<MeshBasicMaterial>(null)
   const beacon = useRef<MeshBasicMaterial>(null)
+  const beaconDisc = useRef<Mesh>(null)
+  /** 0 by day and at dusk, 1 at night, easing with the view behind it. */
+  const dark = useRef(time === 'night' ? 1 : 0)
   const geometry = useMemo(createAirlinerGeometry, [])
   useEffect(() => () => geometry.dispose(), [geometry])
   const flight = useRef({ start: FIRST_FLIGHT, altitude: (SKY.low + SKY.high) / 2, climb: 0.012 })
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const plane = group.current
     if (!plane) return
     const now = clock.elapsedTime
@@ -166,25 +201,30 @@ function PassingPlane() {
     }
     plane.visible = !reducedMotion && progress >= 0 && progress <= 1
     plane.position.set(MathUtils.lerp(SKY.from, SKY.to, progress), flight.current.altitude + flight.current.climb * progress, SCENERY.z + 0.02)
-    if (beacon.current) beacon.current.opacity = Math.sin(now * 7) > 0.6 ? 1 : 0.12
+
+    dark.current = MathUtils.damp(dark.current, time === 'night' ? 1 : 0, FADE_RATE * 2, delta)
+    body.current?.color.lerpColors(AIRLINER.body.day, AIRLINER.body.night, dark.current)
+    if (contrail.current) contrail.current.opacity = AIRLINER.contrail * (1 - dark.current)
+    beaconDisc.current?.scale.setScalar(MathUtils.lerp(AIRLINER.beaconRadius.day / AIRLINER.beaconRadius.night, 1, dark.current))
+    if (beacon.current) {
+      beacon.current.color.lerpColors(AIRLINER.beacon.day, AIRLINER.beacon.night, dark.current)
+      beacon.current.opacity = Math.sin(now * 7) > 0.6 ? 1 : 0.12
+    }
   })
 
-  const night = time === 'night'
   return (
     <group ref={group} visible={false}>
       <mesh geometry={geometry}>
-        <meshBasicMaterial color={night ? '#1d2233' : '#6f7682'} toneMapped={false} />
+        <meshBasicMaterial ref={body} toneMapped={false} />
       </mesh>
       {/* A contrail by day, fading behind the plane. */}
-      {night ? null : (
-        <mesh position={[-0.33, 0.002, -0.001]}>
-          <planeGeometry args={[0.6, 0.004]} />
-          <meshBasicMaterial color="#ffffff" opacity={0.35} transparent />
-        </mesh>
-      )}
-      <mesh position={[-0.018, -0.003, 0.001]}>
-        <circleGeometry args={[night ? 0.0035 : 0.0018, 10]} />
-        <meshBasicMaterial color={night ? new Color(4, 0.6, 0.5) : '#d94b3a'} ref={beacon} toneMapped={false} transparent />
+      <mesh position={[-0.33, 0.002, -0.001]}>
+        <planeGeometry args={[0.6, 0.004]} />
+        <meshBasicMaterial color="#ffffff" opacity={0} ref={contrail} transparent />
+      </mesh>
+      <mesh position={[-0.018, -0.003, 0.001]} ref={beaconDisc}>
+        <circleGeometry args={[AIRLINER.beaconRadius.night, 10]} />
+        <meshBasicMaterial ref={beacon} toneMapped={false} transparent />
       </mesh>
     </group>
   )

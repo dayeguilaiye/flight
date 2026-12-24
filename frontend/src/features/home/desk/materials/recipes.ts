@@ -138,20 +138,21 @@ export const recipes: Record<SurfaceKind, SurfaceRecipe> = {
         return 0.62 + 0.35 * fbm(uv, vec2(24.0), 2, 5.0) - 0.45 * oily;
       }`,
   },
-  /** Glossy plastic (keys, buttons): slight waviness and smudges that dull the shine. */
+  /** Glossy plastic (keys, buttons): flat, with a few faint smudges in the shine. */
   gloss: {
     tile: 0.08,
-    bump: 0.0003,
+    bump: 0,
     albedo: [1, 1],
-    roughness: [0.95, 1.22],
+    roughness: [0.96, 1.12],
     macro: 0,
     glsl: /* glsl */ `
-      float surfaceHeight(vec2 uv) { return fbm(uv, vec2(3.0), 3, 1.0); }
+      // Waves this shallow are less than one 8-bit step of the normal: they would show as contour patches.
+      float surfaceHeight(vec2 uv) { return 0.0; }
       float surfaceAlbedo(vec2 uv) { return 0.5; }
       float surfaceRoughness(vec2 uv) {
-        // Soft fingerprints, no grit.
-        float smudge = smoothstep(0.0, 0.5, fbm(uv, vec2(6.0), 4, 2.0));
-        return 0.2 + 0.04 * fbm(uv, vec2(48.0), 2, 3.0) + 0.6 * smudge;
+        // Where fingers have been: broad, soft-edged and sparse. Octaves would give them edges that read as camouflage.
+        float smudge = smoothstep(0.05, 0.65, gnoise(uv * 4.0, vec2(4.0), 2.0));
+        return 0.25 + 0.03 * fbm(uv, vec2(48.0), 2, 3.0) + 0.6 * smudge;
       }`,
   },
   /** Speckled stoneware glaze: gentle waves, pinholes, iron specks, pooled gloss. */

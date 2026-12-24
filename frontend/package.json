@@ -12,7 +12,8 @@
     "dev:lan": "vite --host --mode lan",
     "fonts:notebook": "node scripts/subset-notebook-fonts.mjs",
     "stardew:pinyin": "node scripts/stardew-pinyin.mjs",
-    "trips:geometry": "node scripts/trip-geometry.mjs"
+    "trips:geometry": "node scripts/trip-geometry.mjs",
+    "globe:land": "node scripts/globe-land.mjs"
   },
   "dependencies": {
     "@fontsource/noto-serif-sc": "^5.2.8",

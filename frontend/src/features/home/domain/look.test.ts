@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseLook } from './look'
 
 describe('parseLook', () => {
-  it.each(['notebook', 'keyboard', 'console'])('accepts %s as a close-up', (id) => {
+  it.each(['notebook', 'keyboard', 'console', 'crate', 'globe'])('accepts %s as a close-up', (id) => {
     expect(parseLook(id)).toBe(id)
   })
 

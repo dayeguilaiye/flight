@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
-import { BufferAttribute, BufferGeometry, DoubleSide, Plane, Raycaster, Vector2, Vector3, type Group } from 'three'
+import { DoubleSide, Plane, Raycaster, Vector2, Vector3, type Group } from 'three'
 import { useI18n } from '../../../../../shared/i18n/I18nProvider'
 import { workOnObject } from '../../../content/works'
 import type { DeskLayout } from '../../../domain/layout'
@@ -12,30 +12,8 @@ import { useDeskSound } from '../../sound'
 import { useDeskStage } from '../../stage'
 import { A11yProxy, deskObjectName, useHoverCursor } from '../interaction'
 import { DeskMaterial } from '../../materials/DeskMaterial'
-
-/** A folded dart, nose along +x, resting on its keel and wing tips. */
-function createPlaneGeometry() {
-  const nose = [0.079, 0.007, 0]
-  const tail = [-0.079, 0.01, 0]
-  const left = [-0.079, 0.017, -0.044]
-  const right = [-0.079, 0.017, 0.044]
-  const leftFold = [-0.079, 0.011, -0.016]
-  const rightFold = [-0.079, 0.011, 0.016]
-  const keel = [-0.07, 0, 0]
-  const triangles = [
-    // Each wing in two panels, creased where the paper was folded.
-    [nose, leftFold, tail],
-    [nose, left, leftFold],
-    [nose, tail, rightFold],
-    [nose, rightFold, right],
-    // The body below the spine.
-    [nose, keel, tail],
-  ]
-  const geometry = new BufferGeometry()
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(triangles.flat(2)), 3))
-  geometry.computeVertexNormals()
-  return geometry
-}
+import { createDartGeometry } from './dartGeometry'
+import { createNotebookPaperTexture } from './notebookPaper'
 
 const deskPlane = new Plane(new Vector3(0, 1, 0), 0)
 
@@ -51,8 +29,15 @@ export function PaperPlane() {
   const sound = useDeskSound()
   const stage = useDeskStage()
   const { camera, gl, clock } = useThree()
-  const geometry = useMemo(createPlaneGeometry, [])
-  useEffect(() => () => geometry.dispose(), [geometry])
+  const geometry = useMemo(createDartGeometry, [])
+  const paper = useMemo(createNotebookPaperTexture, [])
+  useEffect(
+    () => () => {
+      geometry.dispose()
+      paper.dispose()
+    },
+    [geometry, paper],
+  )
   const group = useRef<Group>(null)
 
   const [rest, setRest] = useState<Rest>(() => remembered ?? { spot: layout.planeSpots[0], layout })
@@ -179,7 +164,7 @@ export function PaperPlane() {
         }}
         receiveShadow
       >
-        <DeskMaterial surface="paper" color="#fbf9f4" flatShading roughness={0.82} side={DoubleSide} />
+        <DeskMaterial surface="paper" map={paper} roughness={0.82} side={DoubleSide} />
       </mesh>
       {/* Stays enabled in flight (a disabled button would drop the focus); a throw then waits for the landing. */}
       <A11yProxy label={t('home.desk.plane.throw')} onActivate={throwToNext} position={[0, 0.02, 0]} tabbable={look === null && leaving === null} />

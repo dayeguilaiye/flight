@@ -1,28 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import { BackSide, LatheGeometry, MathUtils, Object3D, Plane, Raycaster, Vector2, Vector3, type Group, type MeshStandardMaterial, type SpotLight } from 'three'
+import { MathUtils, Object3D, Plane, Raycaster, Vector2, Vector3, type Group, type Mesh, type MeshStandardMaterial, type SpotLight } from 'three'
 import { useI18n } from '../../../../../shared/i18n/I18nProvider'
-import type { Vec3 } from '../../../domain/framing'
-import { useDesk } from '../../DeskContext'
+import { useDesk, useDeskLayout } from '../../DeskContext'
 import { palette } from '../../palette'
 import { useDeskSound } from '../../sound'
 import { useDeskStage } from '../../stage'
 import { spotPenumbra } from '../../scene/softShadows'
 import { A11yProxy, isTap, useHoverCursor } from '../interaction'
+import { rememberSwitch, switchedWithRoom } from '../roomSwitch'
 import { DeskMaterial } from '../../materials/DeskMaterial'
-
-/**
- * An architect's lamp. The arm works in its own vertical plane, reaching along
- * local +x; the whole arm swivels on the base and the shade tilts at the wrist.
- */
-const SHOULDER: Vec3 = [0, 0.036, 0]
-const ELBOW: Vec3 = [-0.044, 0.292, 0]
-const WRIST: Vec3 = [0.2, 0.342, 0]
-const ROD_GAP = 0.0062
+import { createKnobs, createRods, createSteelwork } from './arm'
+import { BASE_TOP, createBase, createBezel, createButton, createFoot } from './base'
+import { createBeamGeometry, createBeamMaterial } from './beam'
+import { createBraid, createCord } from './cord'
+import { SHADE_OFFSET, WRIST } from './dimensions'
+import { createBulb, createHanger, createLining, createLiningGlow, createShell, createSocket, createVents } from './shade'
 
 const SWIVEL_LIMIT = 1.0
 const TILT = { initial: 0.42, min: 0.05, max: 1.15 }
-/** The shade's opening sits this far below the wrist, along its axis. */
+/** Aiming measures the light's height from this far below the wrist. */
 const SHADE_DROP = 0.034
 /** Next to daylight a desk lamp is only a warm pool; at night it carries the room. */
 const LIGHT = { intensity: { day: 0.28, dusk: 0.45, night: 0.75 }, angle: 0.74 }
@@ -32,62 +29,41 @@ const SHADOW = { near: 0.1, far: 2.4 }
 /** Soft shadows from a bulb this wide. */
 const SHADOW_PENUMBRA = spotPenumbra(0.034, SHADOW.near, SHADOW.far, LIGHT.angle)
 
+/** Bright steel: springs, linkage plates and bolts. */
+const STEEL = '#b4b6b8'
+
 /** Where the visitor left the lamp pointing, for the rest of the visit. */
 const aim = { swivel: 0, tilt: TILT.initial }
 
-function createBaseGeometry() {
-  const profile = [
-    [0, 0],
-    [0.07, 0],
-    [0.0712, 0.004],
-    [0.0706, 0.014],
-    [0.066, 0.0198],
-    [0.052, 0.0232],
-    [0.02, 0.025],
-    [0, 0.025],
-  ].map(([x, y]) => new Vector2(x, y))
-  return new LatheGeometry(profile, 56)
-}
+/** The room's light takes about three seconds from one time of day to the next, and the lamp keeps its pace. */
+const ROOM_RATE = 1.1
 
-function createShadeGeometry() {
-  // Around the shade's axis (local +y up), the opening at the bottom. Listed bottom to top, so the faces point outward.
-  const profile = [
-    [0.0586, -0.045],
-    [0.0578, -0.038],
-    [0.0535, -0.02],
-    [0.045, 0.002],
-    [0.033, 0.019],
-    [0.02, 0.0285],
-    [0.011, 0.03],
-  ].map(([x, y]) => new Vector2(x, y))
-  return new LatheGeometry(profile, 48)
-}
+/** The beam in the air under the shade: a mood at night, a hint at dusk, lost in daylight. */
+const BEAM = { day: 0, dusk: 0.12, night: 0.42 }
+/** The switch stands this much lower when it is in. */
+const SWITCH_TRAVEL = 0.0022
 
-function Rods({ from, to }: { from: Vec3; to: Vec3 }) {
-  const { position, angle, length } = useMemo(() => {
-    const dx = to[0] - from[0]
-    const dy = to[1] - from[1]
-    return { position: [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, 0] as Vec3, angle: Math.atan2(dy, dx) - Math.PI / 2, length: Math.hypot(dx, dy) }
-  }, [from, to])
-  return (
-    <group position={position} rotation={[0, 0, angle]}>
-      {[-ROD_GAP, ROD_GAP].map((z) => (
-        <mesh castShadow key={z} position={[0, 0, z]}>
-          <cylinderGeometry args={[0.0034, 0.0034, length, 12]} />
-          <DeskMaterial surface="paint" color={palette.charcoal} metalness={0.3} roughness={0.38} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
-function Joint({ at, radius = 0.0105 }: { at: Vec3; radius?: number }) {
-  return (
-    <mesh castShadow position={at} rotation={[Math.PI / 2, 0, 0]}>
-      <cylinderGeometry args={[radius, radius, ROD_GAP * 2 + 0.008, 24]} />
-      <DeskMaterial surface="plastic" color={palette.terracotta} roughness={0.5} />
-    </mesh>
-  )
+/** Everything the lamp is built from that does not depend on where it stands. */
+function createParts() {
+  return {
+    foot: createFoot(),
+    base: createBase(),
+    bezel: createBezel(),
+    button: createButton(),
+    rods: createRods(),
+    steelwork: createSteelwork(),
+    knobs: createKnobs(),
+    hanger: createHanger(),
+    shell: createShell(),
+    vents: createVents(),
+    lining: createLining(),
+    liningGlow: createLiningGlow(),
+    socket: createSocket(),
+    bulb: createBulb(),
+    beam: createBeamGeometry(),
+    beamMaterial: createBeamMaterial(),
+    ...createBraid(),
+  }
 }
 
 const deskPlane = new Plane(new Vector3(0, 1, 0), 0)
@@ -100,14 +76,16 @@ export function Lamp() {
   const stage = useDeskStage()
   const { camera, gl } = useThree()
   const raycaster = useMemo(() => new Raycaster(), [])
-  const base = useMemo(createBaseGeometry, [])
-  const shade = useMemo(createShadeGeometry, [])
+  const { placements } = useDeskLayout()
+  const parts = useMemo(createParts, [])
+  useEffect(() => () => Object.values(parts).forEach((part) => part.dispose()), [parts])
+  const { cord, sleeve } = useMemo(() => createCord(placements.lamp), [placements.lamp])
   useEffect(
     () => () => {
-      base.dispose()
-      shade.dispose()
+      cord.dispose()
+      sleeve.dispose()
     },
-    [base, shade],
+    [cord, sleeve],
   )
 
   const root = useRef<Group>(null)
@@ -116,11 +94,15 @@ export function Lamp() {
   const spot = useRef<SpotLight>(null)
   const bulb = useRef<MeshStandardMaterial>(null)
   const lining = useRef<MeshStandardMaterial>(null)
+  const vents = useRef<MeshStandardMaterial>(null)
+  const button = useRef<Mesh>(null)
+  const beam = useRef<Mesh>(null)
   const target = useMemo(() => new Object3D(), [])
   const level = useRef(lampOn ? 1 : 0)
   /** The lamp's strength for the time of day, eased like the room's light. */
   const power = useRef(LIGHT.intensity[time])
-  const wasOn = useRef(lampOn)
+  const haze = useRef(BEAM[time])
+  const lastSwitch = useMemo(() => rememberSwitch(lampOn, time), [])
   const switchedAt = useRef(-Infinity)
   const [overLamp, setOverLamp] = useState(false)
   const [overShade, setOverShade] = useState(false)
@@ -190,18 +172,19 @@ export function Lamp() {
 
   useFrame(({ clock }, delta) => {
     const now = clock.elapsedTime
-    if (lampOn && !wasOn.current) switchedAt.current = now
-    wasOn.current = lampOn
-    // A warm filament takes a moment and flickers once; switching off is quicker.
+    const justOn = lampOn && !lastSwitch.on
+    const withRoom = switchedWithRoom(lastSwitch, lampOn, time)
+    if (justOn && !withRoom) switchedAt.current = now
+    // Under a hand, a warm filament takes a moment and flickers once; switching off is quicker.
     const goal = lampOn ? 1 : 0
-    level.current = reducedMotion ? goal : MathUtils.damp(level.current, goal, lampOn ? 9 : 16, delta)
+    level.current = reducedMotion ? goal : MathUtils.damp(level.current, goal, withRoom ? ROOM_RATE : lampOn ? 9 : 16, delta)
     const sinceOn = now - switchedAt.current
     const flicker = !reducedMotion && sinceOn > 0.06 && sinceOn < 0.13 ? 0.45 : 1
     const brightness = level.current * flicker
 
     if (arm.current) arm.current.rotation.y = MathUtils.damp(arm.current.rotation.y, aim.swivel, dragging ? 18 : 10, delta)
     if (head.current) head.current.rotation.z = MathUtils.damp(head.current.rotation.z, aim.tilt, dragging ? 18 : 10, delta)
-    power.current = MathUtils.damp(power.current, LIGHT.intensity[time], 1.1, delta)
+    power.current = reducedMotion ? LIGHT.intensity[time] : MathUtils.damp(power.current, LIGHT.intensity[time], ROOM_RATE, delta)
     if (spot.current) {
       spot.current.intensity = power.current * brightness
       // Dark, its shadow map needn't be drawn every frame, nor looked up.
@@ -209,7 +192,14 @@ export function Lamp() {
       spot.current.shadow.intensity = brightness > 0.001 ? 1 : 0
     }
     if (bulb.current) bulb.current.emissiveIntensity = 7 * brightness
-    if (lining.current) lining.current.emissiveIntensity = 0.5 * brightness
+    if (lining.current) lining.current.emissiveIntensity = 1.6 * brightness
+    if (vents.current) vents.current.emissiveIntensity = 0.32 * brightness
+    if (button.current) button.current.position.y = -SWITCH_TRAVEL * level.current
+    // In a close-up the camera may be inside the beam, where it would only veil the picture.
+    const hazeGoal = look ? 0 : BEAM[time]
+    haze.current = reducedMotion ? hazeGoal : MathUtils.damp(haze.current, hazeGoal, look ? 6 : ROOM_RATE, delta)
+    parts.beamMaterial.uniforms.strength.value = haze.current * brightness
+    if (beam.current) beam.current.visible = haze.current * brightness > 0.002
 
     const light = spot.current
     if (light) {
@@ -231,45 +221,65 @@ export function Lamp() {
       }}
       ref={root}
     >
-      <mesh castShadow geometry={base} receiveShadow>
-        <DeskMaterial surface="paint" color={palette.charcoal} metalness={0.25} roughness={0.36} />
+      <mesh castShadow geometry={parts.foot}>
+        <DeskMaterial surface="rubber" color="#1b1a18" roughness={0.85} />
+      </mesh>
+      <mesh castShadow geometry={parts.base} receiveShadow>
+        {/* No surface detail: on this large, flat gloss its 8-bit normals show as patches in the window's reflection. */}
+        <meshStandardMaterial color={palette.charcoal} metalness={0} roughness={0.11} />
       </mesh>
       {/* The push switch at the front of the base. */}
-      <mesh castShadow position={[0.012, 0.026, 0.043]}>
-        <cylinderGeometry args={[0.0085, 0.0085, 0.006, 24]} />
-        <DeskMaterial surface="plastic" color={palette.terracotta} roughness={0.45} />
+      <group position={[0.012, BASE_TOP, 0.043]}>
+        <mesh geometry={parts.bezel} receiveShadow>
+          <DeskMaterial surface="metal" color={STEEL} metalness={1} roughness={0.24} />
+        </mesh>
+        <mesh castShadow geometry={parts.button} receiveShadow ref={button}>
+          <DeskMaterial surface="plastic" color={palette.terracotta} roughness={0.45} />
+        </mesh>
+      </group>
+      <mesh castShadow geometry={sleeve} receiveShadow>
+        <DeskMaterial surface="rubber" color="#1b1a18" roughness={0.75} />
+      </mesh>
+      {/* The desk under the cord keeps its taps. */}
+      <mesh castShadow geometry={cord} raycast={() => {}} receiveShadow>
+        <DeskMaterial surface="foam" bumpMap={parts.bumpMap} bumpScale={1.2} color={palette.terracottaDeep} map={parts.map} roughness={0.9} />
       </mesh>
       <group ref={arm}>
-        <mesh castShadow position={[0, 0.03, 0]}>
-          <cylinderGeometry args={[0.012, 0.016, 0.014, 24]} />
-          <DeskMaterial surface="paint" color={palette.charcoal} metalness={0.3} roughness={0.4} />
+        <mesh castShadow geometry={parts.rods} receiveShadow>
+          <DeskMaterial surface="paint" color={palette.charcoal} metalness={0.2} roughness={0.28} />
         </mesh>
-        <Rods from={SHOULDER} to={ELBOW} />
-        <Rods from={ELBOW} to={WRIST} />
-        <Joint at={SHOULDER} />
-        <Joint at={ELBOW} />
-        <Joint at={WRIST} radius={0.0095} />
+        <mesh castShadow geometry={parts.steelwork} receiveShadow>
+          <DeskMaterial surface="metal" color={STEEL} metalness={1} roughness={0.24} />
+        </mesh>
+        <mesh castShadow geometry={parts.knobs} receiveShadow>
+          <DeskMaterial surface="plastic" color={palette.terracotta} roughness={0.45} />
+        </mesh>
         <group position={WRIST} ref={head} rotation={[0, 0, TILT.initial]}>
           <group
             onPointerDown={onShadeDown}
             onPointerOut={() => setOverShade(false)}
             onPointerOver={() => setOverShade(true)}
-            position={[0, -SHADE_DROP + 0.004, 0]}
+            position={[0, -SHADE_OFFSET, 0]}
           >
-            <mesh castShadow position={[0, 0.034, 0]}>
-              <cylinderGeometry args={[0.006, 0.008, 0.012, 16]} />
-              <DeskMaterial surface="paint" color={palette.charcoal} metalness={0.3} roughness={0.4} />
+            <mesh castShadow geometry={parts.hanger} receiveShadow>
+              <DeskMaterial surface="metal" color={STEEL} metalness={1} roughness={0.24} />
             </mesh>
-            <mesh castShadow geometry={shade}>
-              <DeskMaterial surface="paint" color={palette.charcoal} metalness={0.25} roughness={0.34} />
+            <mesh castShadow geometry={parts.shell} receiveShadow>
+              <DeskMaterial surface="gloss" color={palette.charcoal} metalness={0.1} roughness={0.2} />
             </mesh>
-            <mesh geometry={shade}>
-              <DeskMaterial surface="paint" color="#efe4d1" emissive="#ffcf94" emissiveIntensity={0} ref={lining} roughness={0.7} side={BackSide} />
+            <mesh geometry={parts.vents}>
+              <meshStandardMaterial color="#0b0a09" emissive="#ff8a3c" emissiveIntensity={0} ref={vents} roughness={0.9} />
             </mesh>
-            <mesh position={[0, -0.006, 0]}>
-              <sphereGeometry args={[0.017, 24, 16]} />
-              <meshStandardMaterial color="#fff6e6" emissive="#ffd9a6" emissiveIntensity={0} ref={bulb} toneMapped={false} />
+            <mesh geometry={parts.lining} receiveShadow>
+              <DeskMaterial surface="paint" color="#f3ecdf" emissive="#ffd9a4" emissiveIntensity={0} emissiveMap={parts.liningGlow} ref={lining} roughness={0.4} />
             </mesh>
+            <mesh geometry={parts.socket} receiveShadow>
+              <DeskMaterial surface="gloss" color="#e9e2d4" roughness={0.35} />
+            </mesh>
+            <mesh geometry={parts.bulb} receiveShadow>
+              <meshStandardMaterial color="#ffffff" emissive="#ffd9a6" emissiveIntensity={0} ref={bulb} roughness={0.14} toneMapped={false} />
+            </mesh>
+            <mesh geometry={parts.beam} material={parts.beamMaterial} raycast={() => {}} ref={beam} renderOrder={2} />
             <spotLight
               angle={LIGHT.angle}
               castShadow

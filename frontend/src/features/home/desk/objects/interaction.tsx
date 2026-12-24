@@ -96,6 +96,7 @@ const objectNames: Record<FocusableId, TranslationKey> = {
   keyboard: 'home.desk.object.keyboard',
   console: 'home.desk.object.console',
   crate: 'home.desk.object.crate',
+  globe: 'home.desk.object.globe',
 }
 
 type FocusableObjectProps = {

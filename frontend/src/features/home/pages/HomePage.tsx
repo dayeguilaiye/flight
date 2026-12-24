@@ -10,6 +10,7 @@ import { hasTraveled, rememberTravel, returnTrip } from '../hooks/departureMemor
 import { useDeskNavigation } from '../hooks/useDeskNavigation'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useSoundPreference } from '../hooks/useSoundPreference'
+import { useTimeOfDay } from '../hooks/useTimeOfDay'
 import '../home.css'
 
 const DeskCanvas = lazy(() => import('../desk/DeskCanvas'))
@@ -31,6 +32,7 @@ function DeskHome() {
   const { look, focus, exit } = useDeskNavigation()
   const reducedMotion = useReducedMotion()
   const { soundOn, toggleSound } = useSoundPreference()
+  const { time, choice, choose } = useTimeOfDay()
   const [stickersOpen, setStickersOpen] = useState(false)
   const [ready, setReady] = useState(false)
   const location = useLocation()
@@ -86,6 +88,7 @@ function DeskHome() {
           onToggleSound={toggleSound}
           reducedMotion={reducedMotion}
           soundOn={soundOn}
+          time={time}
         />
       </Suspense>
 
@@ -98,7 +101,16 @@ function DeskHome() {
         <span className="desk-loading text-sm text-ink/60">{t('home.desk.loading')}</span>
       </div>
 
-      <DeskOverlay look={look} onBack={exit} onOpenStickers={openStickers} onToggleSound={toggleSound} soundOn={soundOn} />
+      <DeskOverlay
+        look={look}
+        onBack={exit}
+        onChooseTime={choose}
+        onOpenStickers={openStickers}
+        onToggleSound={toggleSound}
+        soundOn={soundOn}
+        time={time}
+        timeChoice={choice}
+      />
 
       {/* The cut to the work: the color of the screen or page the camera dives into. */}
       <div

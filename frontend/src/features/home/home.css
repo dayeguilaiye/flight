@@ -80,8 +80,22 @@
   white-space: nowrap;
 }
 
+/* The time picker grows out of its chip. */
+.desk-popover {
+  transform-origin: top right;
+  animation: desk-popover 120ms ease-out;
+}
+
+@keyframes desk-popover {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .desk-loading {
+  .desk-loading,
+  .desk-popover {
     animation: none;
   }
 }

@@ -3,7 +3,10 @@ import type { TranslationKey } from '../../../shared/i18n/resources'
 import { LanguageSwitcher } from '../../../shared/ui/LanguageSwitcher'
 import { workOnObject } from '../content/works'
 import type { FocusableId } from '../domain/look'
+import type { TimeChoice, TimeOfDay } from '../domain/timeOfDay'
+import { chip } from './chip'
 import { IcpLink } from './IcpLink'
+import { TimeSwitch } from './TimeSwitch'
 
 /** What can be done with each object up close, shown above the sticker hint. */
 const objectHints: Record<FocusableId, TranslationKey> = {
@@ -11,6 +14,7 @@ const objectHints: Record<FocusableId, TranslationKey> = {
   keyboard: 'home.desk.hint.keyboard',
   console: 'home.desk.hint.console',
   crate: 'home.desk.hint.crate',
+  globe: 'home.desk.hint.globe',
 }
 
 /** Computer-key shortcuts, only worth showing where there is a keyboard. */
@@ -19,25 +23,38 @@ const keyHints: Partial<Record<FocusableId, TranslationKey>> = {
   console: 'home.desk.hint.consoleKeys',
 }
 
-const chip =
-  'inline-flex h-10 items-center gap-2 rounded-full bg-paper/90 px-3.5 text-sm font-medium text-ink shadow-[0_10px_24px_-14px_rgb(32_32_29/0.55)] ring-1 ring-ink/10 backdrop-blur transition hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+/** On a phone the row has no room for both names: this shows the other language and switches to it. */
+function CompactLanguageSwitch() {
+  const { locale, setLocale, t } = useI18n()
+  const other = locale === 'en' ? ({ locale: 'zh-CN', label: '中文', name: '中文' } as const) : ({ locale: 'en', label: 'EN', name: 'English' } as const)
+
+  return (
+    <button aria-label={`${t('language.label')}: ${other.name}`} className={`${chip} sm:hidden`} onClick={() => setLocale(other.locale)} type="button">
+      <span lang={other.locale}>{other.label}</span>
+    </button>
+  )
+}
 
 type DeskOverlayProps = {
   look: FocusableId | null
   soundOn: boolean
+  time: TimeOfDay
+  timeChoice: TimeChoice
   onBack: () => void
+  onChooseTime: (choice: TimeChoice) => void
   onOpenStickers: () => void
   onToggleSound: () => void
 }
 
 /** The thin layer of controls over the desk. "← Desk" always sits in the same corner. */
-export function DeskOverlay({ look, soundOn, onBack, onOpenStickers, onToggleSound }: DeskOverlayProps) {
+export function DeskOverlay({ look, soundOn, time, timeChoice, onBack, onChooseTime, onOpenStickers, onToggleSound }: DeskOverlayProps) {
   const { t } = useI18n()
   const focusedWork = look ? workOnObject(look) : null
 
   return (
     <>
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-3 sm:p-5">
+      {/* One step above the footer, so that the time popover's backdrop covers its link as well. */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-[21] flex items-start justify-between gap-3 p-3 sm:p-5">
         <div className="pointer-events-auto">
           <h1 className={look ? 'sr-only' : 'rounded-full bg-paper/90 px-4 py-1.5 font-display text-[1.7rem] leading-none tracking-[-0.03em] shadow-[0_10px_24px_-14px_rgb(32_32_29/0.55)] ring-1 ring-ink/10 backdrop-blur'}>
             {t('home.title')}
@@ -70,7 +87,9 @@ export function DeskOverlay({ look, soundOn, onBack, onOpenStickers, onToggleSou
               )}
             </svg>
           </button>
-          <div className="rounded-full bg-paper/90 shadow-[0_10px_24px_-14px_rgb(32_32_29/0.55)] backdrop-blur">
+          <TimeSwitch choice={timeChoice} onChoose={onChooseTime} time={time} />
+          <CompactLanguageSwitch />
+          <div className="hidden rounded-full bg-paper/90 shadow-[0_10px_24px_-14px_rgb(32_32_29/0.55)] backdrop-blur sm:block">
             <LanguageSwitcher />
           </div>
         </div>

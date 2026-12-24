@@ -55,6 +55,12 @@ const TILT = { frequency: 22, damping: 0.42 }
 /** A held console catches some of the room's light; after dark that is what keeps its buttons readable. */
 const FILL = { day: 0, dusk: 0.02, night: 0.05 } as const
 
+/**
+ * The screen's own light on what is around it: lost in daylight, a faint glow on the mat at night.
+ * Set back, so its reflection falls on the screen, which has none, and not on the glass below it.
+ */
+const GLOW = { color: '#8cc4f0', intensity: 0.0042, range: 0.35, height: 0.085, back: -0.02 }
+
 /** Computer keys, while the console is held. */
 const KEYS: Readonly<Record<string, Button>> = { Space: 'a', ArrowUp: 'a', KeyW: 'a', ArrowDown: 'b', KeyS: 'b', Enter: 'start', KeyP: 'start' }
 
@@ -191,6 +197,7 @@ export function HandheldConsole() {
   const caps = useRef<Partial<Record<Button, Group | null>>>({})
   const led = useRef<MeshStandardMaterial>(null)
   const fill = useRef<PointLight>(null)
+  const fillLevel = useRef<number>(FILL[timeOfDay])
   const lift = useRef<Spring>({ value: 0, velocity: 0 })
   const tilt = useRef({ x: { value: 0, velocity: 0 }, z: { value: 0, velocity: 0 } })
   /** Every source holding a button: pointer ids, key codes, gamepad buttons. `cap` is false for taps on the screen. */
@@ -408,7 +415,9 @@ export function HandheldConsole() {
 
     screen.material.uniforms.backlight.value = 0.55 + 0.45 * MathUtils.clamp(p, 0, 1)
     if (led.current) led.current.emissiveIntensity = 0.5 + 1.1 * MathUtils.clamp(p, 0, 1)
-    if (fill.current) fill.current.intensity = FILL[timeOfDay] * MathUtils.clamp(p, 0, 1)
+    // Eased like the room's light, which it makes up for.
+    fillLevel.current = reducedMotion ? FILL[timeOfDay] : MathUtils.damp(fillLevel.current, FILL[timeOfDay], 1.1, delta)
+    if (fill.current) fill.current.intensity = fillLevel.current * MathUtils.clamp(p, 0, 1)
 
     if (focused) pollGamepads()
     handheld.update(delta)
@@ -436,6 +445,7 @@ export function HandheldConsole() {
     <group name={deskObjectName('console:held')} ref={holder}>
       {/* Above and to the left, so the glass does not mirror it. Always present: a changing light count recompiles shaders. */}
       <pointLight color="#ffdcb4" decay={2} distance={0.6} intensity={0} position={[-0.08, 0.17, -0.15]} ref={fill} />
+      <pointLight color={GLOW.color} decay={2} distance={GLOW.range} intensity={GLOW.intensity} position={[0, FACE_Y + GLOW.height, LCD.z + GLOW.back]} />
       <mesh castShadow geometry={body} receiveShadow>
         <DeskMaterial surface="plastic" color={palette.cream} roughness={0.46} />
       </mesh>

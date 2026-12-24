@@ -2,6 +2,8 @@ import { z } from 'zod'
 
 export const timesOfDay = ['day', 'dusk', 'night'] as const
 export type TimeOfDay = (typeof timesOfDay)[number]
+/** What the visitor asked for: a fixed light, or the one their clock says. */
+export type TimeChoice = TimeOfDay | 'auto'
 
 const DAY_STARTS = 6 * 60
 const DUSK_STARTS = 16 * 60 + 30
@@ -21,4 +23,9 @@ const timeSchema = z.enum(timesOfDay)
 export function parseTimeOverride(value: string | null): TimeOfDay | null {
   const parsed = timeSchema.safeParse(value)
   return parsed.success ? parsed.data : null
+}
+
+/** Only a fixed time is ever stored; anything else follows the clock. */
+export function parseStoredTime(value: string | null): TimeChoice {
+  return timeSchema.safeParse(value).data ?? 'auto'
 }

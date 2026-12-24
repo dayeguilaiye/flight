@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { DoubleSide, LatheGeometry, MathUtils, PlaneGeometry, ShaderMaterial, Vector2, type Group, type Mesh } from 'three'
+import { DoubleSide, MathUtils, PlaneGeometry, ShaderMaterial, type Group, type InstancedMesh, type Mesh } from 'three'
 import { useI18n } from '../../../../../shared/i18n/I18nProvider'
 import { useDesk } from '../../DeskContext'
 import { palette } from '../../palette'
@@ -9,32 +9,29 @@ import { useDeskStage } from '../../stage'
 import { createNoiseTexture } from '../../textures'
 import { A11yProxy, isTap, useHoverCursor } from '../interaction'
 import { DeskMaterial } from '../../materials/DeskMaterial'
+import { createCoffeeGeometry, createCoffeeMaterial } from './coffee'
+import {
+  BOTTOM,
+  COASTER_HEIGHT,
+  createBodyGeometry,
+  createCoasterGeometry,
+  createFootGeometry,
+  createHandleGeometry,
+  createStitchGeometry,
+  HEIGHT,
+  INNER_RADIUS,
+  layStitches,
+  STITCHES,
+} from './geometry'
 
-const HEIGHT = 0.095
-const RADIUS = 0.04
-const WALL = 0.0045
-const BOTTOM = 0.008
 const SIPS = 4
 /** The coffee's surface when full and when one sip is left, above the mug's floor. */
 const LEVEL = { full: HEIGHT - 0.012, empty: BOTTOM + 0.002 }
 
-function createMugGeometry() {
-  // Outside up to the rim, over it, and down the inside to the floor: one closed profile.
-  const profile = [
-    [0, 0],
-    [RADIUS - 0.004, 0],
-    [RADIUS - 0.0005, 0.002],
-    [RADIUS, 0.008],
-    [RADIUS + 0.0006, HEIGHT * 0.55],
-    [RADIUS + 0.0012, HEIGHT - 0.002],
-    [RADIUS - WALL / 2, HEIGHT],
-    [RADIUS - WALL, HEIGHT - 0.002],
-    [RADIUS - WALL - 0.0004, BOTTOM + 0.004],
-    [RADIUS - WALL - 0.004, BOTTOM],
-    [0, BOTTOM],
-  ].map(([x, y]) => new Vector2(x, y))
-  return new LatheGeometry(profile, 56)
-}
+/** Bare stoneware, where the glaze stops. */
+const CLAY = '#cbb497'
+/** Waxed thread, a shade paler than the leather. */
+const STITCH = '#e3a585'
 
 /** Steam: a twisting, rising wisp drawn from scrolling noise (after Bruno Simon's coffee smoke). */
 function createSteamMaterial() {
@@ -77,7 +74,7 @@ function createSteamMaterial() {
       varying vec2 vUv;
       void main() {
         vec2 uv = vec2(vUv.x * 0.5, vUv.y * 0.3 - time * 0.03);
-        float smoke = smoothstep(0.42, 1.0, texture2D(noise, uv).r);
+        float smoke = smoothstep(0.38, 0.92, texture2D(noise, uv).r);
         smoke *= smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
         smoke *= smoothstep(0.0, 0.12, vUv.y) * smoothstep(1.0, 0.45, vUv.y);
         gl_FragColor = vec4(color, smoke * strength);
@@ -86,7 +83,7 @@ function createSteamMaterial() {
 }
 
 /** How much light the steam catches: daylight from the window, or the lamp at night. */
-const STEAM_LIGHT = { day: 0.85, dusk: 0.7, night: 0.22 } as const
+const STEAM_LIGHT = { day: 1.2, dusk: 0.9, night: 0.32 } as const
 
 /** Where the coffee stands, kept for the visit. */
 let sipsLeft = SIPS
@@ -96,22 +93,39 @@ export function Mug() {
   const { look, leaving, reducedMotion, time } = useDesk()
   const sound = useDeskSound()
   const stage = useDeskStage()
-  const body = useMemo(createMugGeometry, [])
+  const parts = useMemo(
+    () => ({
+      body: createBodyGeometry(),
+      foot: createFootGeometry(),
+      handle: createHandleGeometry(),
+      coaster: createCoasterGeometry(),
+      stitch: createStitchGeometry(),
+      coffee: createCoffeeGeometry(),
+    }),
+    [],
+  )
+  const brew = useMemo(createCoffeeMaterial, [])
   const steamGeometry = useMemo(() => {
-    const geometry = new PlaneGeometry(0.05, 0.15, 16, 64)
+    const geometry = new PlaneGeometry(0.056, 0.15, 16, 64)
     geometry.translate(0, 0.075, 0)
     return geometry
   }, [])
   const steam = useMemo(createSteamMaterial, [])
   useEffect(
     () => () => {
-      body.dispose()
+      for (const geometry of Object.values(parts)) geometry.dispose()
+      brew.map.dispose()
+      brew.material.dispose()
       steamGeometry.dispose()
       steam.uniforms.noise.value.dispose()
       steam.dispose()
     },
-    [body, steam, steamGeometry],
+    [brew, parts, steam, steamGeometry],
   )
+  const stitches = useRef<InstancedMesh>(null)
+  useLayoutEffect(() => {
+    if (stitches.current) layStitches(stitches.current)
+  }, [])
 
   const [left, setLeft] = useState(sipsLeft)
   const [hovered, setHovered] = useState(false)
@@ -158,8 +172,15 @@ export function Mug() {
       const full = level.current / SIPS
       coffee.current.visible = level.current > 0.04
       coffee.current.position.y = LEVEL.empty + (LEVEL.full - LEVEL.empty) * full
-      const radius = RADIUS - WALL - 0.0004 - (1 - full) * 0.003
-      coffee.current.scale.set(radius, radius, 1)
+      // The surface hangs back as the mug tips, and stretches to reach the wall all around.
+      const lag = -0.6 * 0.32 * sipping
+      coffee.current.rotation.x = lag
+      coffee.current.scale.set(INNER_RADIUS, 1, INNER_RADIUS / Math.cos(lag))
+      const { cup, ripple } = brew.uniforms
+      coffee.current.parent?.getWorldPosition(cup.value)
+      cup.value.y += HEIGHT
+      ripple.value.x = MathUtils.damp(ripple.value.x, current && !reducedMotion ? 0.09 : 0, current ? 6 : 2.2, delta)
+      ripple.value.y = clock.elapsedTime * 13
     }
 
     puff.current = Math.max(0, puff.current - delta / 2.4)
@@ -169,7 +190,7 @@ export function Mug() {
     // The room's light eases between times of day, and so does the steam's.
     daylight.current = MathUtils.damp(daylight.current, STEAM_LIGHT[time], 1.1, delta)
     const light = daylight.current + stage.lamp.level * 0.35
-    uniforms.strength.value = MathUtils.damp(uniforms.strength.value, reducedMotion ? 0 : hot * (0.32 + 0.45 * puff.current) * Math.min(1, light * 1.4), 3, delta)
+    uniforms.strength.value = MathUtils.damp(uniforms.strength.value, reducedMotion ? 0 : hot * (0.5 + 0.35 * puff.current) * Math.min(1, light * 1.4), 3, delta)
     const warm = stage.sun.color
     uniforms.color.value = [MathUtils.lerp(1, warm.r, 0.35) * light, MathUtils.lerp(1, warm.g, 0.35) * light, MathUtils.lerp(1, warm.b, 0.35) * light]
   })
@@ -183,22 +204,23 @@ export function Mug() {
         setHovered(true)
       }}
     >
-      <mesh position={[0, 0.003, 0]} receiveShadow>
-        <cylinderGeometry args={[0.055, 0.056, 0.006, 48]} />
-        <DeskMaterial surface="terracotta" color={palette.terracotta} roughness={0.75} />
+      <mesh castShadow geometry={parts.coaster} receiveShadow>
+        <DeskMaterial surface="rubber" color={palette.terracotta} roughness={0.62} vertexColors />
       </mesh>
-      <group position={[0, 0.006, 0]} ref={mug}>
-        <mesh castShadow geometry={body} receiveShadow>
-          <DeskMaterial surface="glaze" color={palette.cream} roughness={0.32} side={DoubleSide} />
+      <instancedMesh args={[parts.stitch, undefined, STITCHES]} raycast={() => {}} receiveShadow ref={stitches}>
+        <DeskMaterial surface="foam" color={STITCH} roughness={0.9} />
+      </instancedMesh>
+      <group position={[0, COASTER_HEIGHT, 0]} ref={mug}>
+        <mesh castShadow geometry={parts.body} receiveShadow>
+          <DeskMaterial surface="glaze" color={palette.cream} roughness={0.32} vertexColors />
         </mesh>
-        <mesh castShadow position={[RADIUS + 0.0015, 0.05, 0]} rotation={[0, 0, -Math.PI / 2]}>
-          <torusGeometry args={[0.021, 0.0062, 16, 32, Math.PI]} />
+        <mesh castShadow geometry={parts.foot} receiveShadow>
+          <DeskMaterial surface="terracotta" color={CLAY} roughness={0.95} />
+        </mesh>
+        <mesh castShadow geometry={parts.handle} receiveShadow>
           <DeskMaterial surface="glaze" color={palette.cream} roughness={0.32} />
         </mesh>
-        <mesh ref={coffee} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[1, 40]} />
-          <meshStandardMaterial color={palette.coffee} roughness={0.12} />
-        </mesh>
+        <mesh geometry={parts.coffee} material={brew.material} ref={coffee} />
         <mesh geometry={steamGeometry} material={steam} position={[0, HEIGHT - 0.004, 0]} raycast={() => {}} renderOrder={2} />
       </group>
       <A11yProxy label={t(left === 0 ? 'home.desk.mug.refill' : 'home.desk.mug.sip')} onActivate={drink} position={[0, 0.05, 0]} tabbable={look === null && leaving === null} />

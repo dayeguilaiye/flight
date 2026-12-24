@@ -6,16 +6,21 @@ import {
   Color,
   CubeCamera,
   HalfFloatType,
+  LinearMipmapLinearFilter,
+  LinearSRGBColorSpace,
+  MathUtils,
+  Mesh,
   MeshBasicMaterial,
   PMREMGenerator,
+  ShaderChunk,
   ShaderMaterial,
   WebGLCubeRenderTarget,
   type Camera,
   type Scene,
   type WebGLRenderer,
-
 } from 'three'
 import { palette } from '../palette'
+import { useDesk } from '../DeskContext'
 import { useDeskStage, type DeskStage } from '../stage'
 import { WALL_Z } from './roomLayout'
 
@@ -23,12 +28,16 @@ import { WALL_Z } from './roomLayout'
 export const PROBE_LAYER = 1
 
 /** Above the middle of the desk, clear of everything on it. */
-const PROBE_POSITION = [-0.08, 0.44, 0.06] as const
+export const PROBE_POSITION = [-0.08, 0.44, 0.06] as const
 const PROBE_SIZE = 128
 /** While the light changes, the room is captured again at most this often (seconds). */
 const MIN_INTERVAL = 0.15
 /** How far the light may drift from the last capture before it is captured again. */
 const TOLERANCE = 0.02
+/** A new capture fades in for as long as the last one took to arrive, within these bounds (seconds). */
+const FADE = { min: 0.1, max: 0.5, first: 0.3 }
+/** Captures further apart than this belong to different changes of the light. */
+const SAME_CHANGE = 1
 
 /** Draws one face of the cube camera, as `CubeCamera.update` does for all six. */
 function renderFace(gl: WebGLRenderer, scene: Scene, cube: CubeCamera, face: number) {
@@ -92,13 +101,83 @@ function createShell() {
 }
 
 /**
+ * Fades prefiltered captures into one environment that lives as long as the scene:
+ * swapping textures would show as a step in brightness, and would make three look up
+ * every material's program again. Prefiltering is linear, so a mix of two prefiltered
+ * rooms is the prefiltered mix of the rooms.
+ *
+ * three's prefiltered environment is a cube with a mip level per roughness; each face
+ * of each level is drawn over what it holds, so no copy of the previous mix is needed.
+ */
+function createEnvironment(source: WebGLCubeRenderTarget) {
+  const target = new WebGLCubeRenderTarget(source.width, {
+    type: HalfFloatType,
+    minFilter: LinearMipmapLinearFilter,
+    generateMipmaps: false,
+    colorSpace: LinearSRGBColorSpace,
+    depthBuffer: false,
+  })
+  const levels = source.texture.mipmaps.length
+  // Like the generator's own target: levels filled by hand, and marked as already prefiltered.
+  target.texture.mipmaps = source.texture.mipmaps
+  target.texture.isPMREMTexture = true
+
+  const uniforms = { source: { value: source.texture }, level: { value: 0 }, opacity: { value: 1 } }
+  const material = new ShaderMaterial({
+    side: BackSide,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    uniforms,
+    vertexShader: ShaderChunk.cube_vert,
+    fragmentShader: /* glsl */ `
+      uniform samplerCube source;
+      uniform float level;
+      uniform float opacity;
+      varying vec3 vWorldDirection;
+      void main() {
+        gl_FragColor = vec4(textureLod(source, vWorldDirection, level).rgb, opacity);
+      }`,
+  })
+  const geometry = new BoxGeometry(5, 5, 5)
+  const box = new Mesh(geometry, material)
+  const camera = new CubeCamera(1, 10, target)
+
+  return {
+    texture: target.texture,
+    /** Moves the environment toward the source: 1 replaces it. */
+    draw(gl: WebGLRenderer, opacity: number) {
+      const autoClear = gl.autoClear
+      gl.autoClear = false
+      uniforms.opacity.value = opacity
+      for (let level = 0; level < levels; level += 1) {
+        const size = source.width >> level
+        uniforms.level.value = level
+        camera.activeMipmapLevel = level
+        // The renderer does not scale a target's viewport to the level drawn.
+        target.viewport.set(0, 0, size, size)
+        camera.update(gl, box)
+      }
+      target.viewport.set(0, 0, target.width, target.height)
+      gl.autoClear = autoClear
+    },
+    dispose() {
+      target.dispose()
+      material.dispose()
+      geometry.dispose()
+    },
+  }
+}
+
+/**
  * Reflections and ambient light from the room itself: a cube camera above the desk
  * renders the scene (and the walls only it can see), and PMREM turns it into
- * `scene.environment`. Captured again whenever the light changes.
+ * `scene.environment`. Captured again whenever the light changes, each capture fading into the last.
  */
 export function RoomProbe() {
   const { gl, scene } = useThree()
   const stage = useDeskStage()
+  const { reducedMotion } = useDesk()
   const shell = useMemo(createShell, [])
   const probe = useMemo(() => {
     const target = new WebGLCubeRenderTarget(PROBE_SIZE, { type: HalfFloatType })
@@ -107,11 +186,13 @@ export function RoomProbe() {
     camera.layers.enable(PROBE_LAYER)
     const pmrem = new PMREMGenerator(gl)
     pmrem.compileCubemapShader()
-    return { target, camera, pmrem, environment: null as WebGLCubeRenderTarget | null }
+    return { target, camera, pmrem, prefiltered: null as WebGLCubeRenderTarget | null, environment: null as ReturnType<typeof createEnvironment> | null }
   }, [gl])
   const captured = useRef<{ state: number[]; at: number } | null>(null)
   /** A capture in progress: the next cube face to draw, and the light it captures. */
   const pending = useRef<{ face: number; state: number[] } | null>(null)
+  /** How far the latest capture has faded in, and how long that takes. */
+  const fade = useRef({ progress: 1, duration: FADE.first })
   const frames = useRef(0)
 
   // An environment of the final size from the start (black until the first capture):
@@ -123,7 +204,9 @@ export function RoomProbe() {
       gl.clear()
     }
     gl.setRenderTarget(previous)
-    probe.environment = probe.pmrem.fromCubemap(probe.target.texture, probe.environment)
+    probe.prefiltered = probe.pmrem.fromCubemap(probe.target.texture, probe.prefiltered)
+    probe.environment ??= createEnvironment(probe.prefiltered)
+    probe.environment.draw(gl, 1)
     scene.environment = probe.environment.texture
   }, [gl, probe, scene])
 
@@ -131,6 +214,7 @@ export function RoomProbe() {
     () => () => {
       if (scene.environment === probe.environment?.texture) scene.environment = null
       probe.environment?.dispose()
+      probe.prefiltered?.dispose()
       probe.target.dispose()
       probe.pmrem.dispose()
       shell.geometry.dispose()
@@ -140,7 +224,7 @@ export function RoomProbe() {
     [probe, scene, shell],
   )
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const { sky, ground, bounce } = shell.material.uniforms
     sky.value.copy(stage.ambient.sky).multiplyScalar(stage.ambient.intensity)
     ground.value.copy(stage.ambient.ground).multiplyScalar(stage.ambient.intensity)
@@ -158,6 +242,7 @@ export function RoomProbe() {
     gl.shadowMap.autoUpdate = false
     gl.autoClear = true
     try {
+      advanceFade(delta)
       const capture = pending.current
       if (capture) {
         // One face per frame keeps a re-capture from stalling a frame; the faces are blurred together anyway.
@@ -165,7 +250,7 @@ export function RoomProbe() {
           renderFace(gl, scene, probe.camera, capture.face)
           capture.face += 1
         } else {
-          publish(capture.state, clock.elapsedTime)
+          publish(capture.state, clock.elapsedTime, reducedMotion)
           pending.current = null
         }
         return
@@ -177,7 +262,7 @@ export function RoomProbe() {
         // reflects its own reflections, and the second pass brings it to its usual brightness.
         for (let pass = 0; pass < 2; pass += 1) {
           probe.camera.update(gl, scene)
-          publish(state, clock.elapsedTime)
+          publish(state, clock.elapsedTime, true)
         }
         return
       }
@@ -190,10 +275,22 @@ export function RoomProbe() {
     }
   })
 
-  function publish(state: number[], at: number) {
-    probe.environment = probe.pmrem.fromCubemap(probe.target.texture, probe.environment)
-    scene.environment = probe.environment.texture
+  /** Drawn over the running mix, this share of the capture brings the whole fade to a linear `progress`. */
+  function advanceFade(delta: number) {
+    const { progress, duration } = fade.current
+    if (progress >= 1) return
+    const next = Math.min(1, progress + delta / duration)
+    probe.environment?.draw(gl, (next - progress) / (1 - progress))
+    fade.current.progress = next
+  }
+
+  function publish(state: number[], at: number, immediately: boolean) {
+    const sinceLast = captured.current ? at - captured.current.at : Infinity
+    probe.prefiltered = probe.pmrem.fromCubemap(probe.target.texture, probe.prefiltered)
     captured.current = { state, at }
+    fade.current.progress = immediately ? 1 : 0
+    fade.current.duration = sinceLast > SAME_CHANGE ? FADE.first : MathUtils.clamp(sinceLast, FADE.min, FADE.max)
+    if (immediately) probe.environment?.draw(gl, 1)
   }
 
   return <mesh geometry={shell.geometry} layers={PROBE_LAYER} material={shell.materials} />

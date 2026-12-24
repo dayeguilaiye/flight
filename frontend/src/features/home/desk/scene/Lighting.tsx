@@ -125,7 +125,10 @@ export function Lighting({ shadowMapSize }: { shadowMapSize: number }) {
         ref={sun}
         shadow-bias={-0.0004}
         shadow-mapSize={[shadowMapSize, shadowMapSize]}
-        shadow-normalBias={0.02}
+        // Shadows are looked up this far off the surface, in meters. Less, and the soft filter
+        // speckles where a key shades its neighbour at dusk; more, and whatever lies lower than
+        // this (a pencil, a folded wing, a card) casts no shadow and seems to float.
+        shadow-normalBias={0.004}
         shadow-radius={SUN_PENUMBRA}
       >
         <orthographicCamera

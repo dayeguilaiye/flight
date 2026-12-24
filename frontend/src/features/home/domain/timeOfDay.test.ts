@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseTimeOverride, timeOfDay } from './timeOfDay'
+import { parseStoredTime, parseTimeOverride, timeOfDay } from './timeOfDay'
 
 describe('timeOfDay', () => {
   it.each([
@@ -22,5 +22,15 @@ describe('parseTimeOverride', () => {
 
   it.each([null, '', 'morning', 'Night', ' night '])('ignores %s', (value) => {
     expect(parseTimeOverride(value)).toBeNull()
+  })
+})
+
+describe('parseStoredTime', () => {
+  it.each(['day', 'dusk', 'night'])('restores %s', (value) => {
+    expect(parseStoredTime(value)).toBe(value)
+  })
+
+  it.each([null, '', 'noon', 'auto'])('follows the clock for %s', (value) => {
+    expect(parseStoredTime(value)).toBe('auto')
   })
 })
