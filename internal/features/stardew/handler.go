@@ -44,7 +44,10 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if path == "tasks/tree" && r.Method == http.MethodPost {
 		var request TaskNode
 		if decodeJSON(w, r, &request) {
-			h.respond(w, r, true, http.StatusCreated, func() (State, error) { return h.service.AddTaskTree(r.Context(), request) })
+			h.respond(w, r, true, http.StatusCreated, func() (State, error) {
+				_, state, err := h.service.AddTaskTree(r.Context(), nil, request)
+				return state, err
+			})
 		}
 		return
 	}

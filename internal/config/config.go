@@ -7,6 +7,10 @@ import (
 	"strconv"
 )
 
+// minMCPTokenLength keeps the token out of guessing range: it is the only thing
+// protecting an endpoint that is reachable from the internet.
+const minMCPTokenLength = 32
+
 // Config contains process-wide runtime configuration.
 type Config struct {
 	DataDir        string
@@ -14,6 +18,8 @@ type Config struct {
 	MasterKey      string
 	HTTPListenAddr string
 	SecureCookies  bool
+	// MCPToken opens the Stardew MCP endpoint; the endpoint is off when it is empty.
+	MCPToken string
 }
 
 // Load reads configuration from the environment. Secrets are validated here
@@ -44,6 +50,7 @@ func Load() (Config, error) {
 		MasterKey:      os.Getenv("FLIGHT_MASTER_KEY"),
 		HTTPListenAddr: listenAddr,
 		SecureCookies:  secureCookies,
+		MCPToken:       os.Getenv("FLIGHT_MCP_TOKEN"),
 	}
 	if err := cfg.Validate(); err != nil {
 		return Config{}, err
@@ -64,6 +71,9 @@ func (c Config) Validate() error {
 	}
 	if c.HTTPListenAddr == "" {
 		return errors.New("FLIGHT_HTTP_ADDR must not be empty")
+	}
+	if c.MCPToken != "" && len(c.MCPToken) < minMCPTokenLength {
+		return fmt.Errorf("FLIGHT_MCP_TOKEN must be at least %d characters", minMCPTokenLength)
 	}
 	return nil
 }

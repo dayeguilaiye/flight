@@ -7,6 +7,11 @@ import cropsJson from './crops.json'
  * Game reference data for Stardew Valley 1.6 (standard bundles), with the
  * official zh-CN names. Checked against the game's Data/Bundles, Data/Crops
  * and Strings/Objects.zh-CN; `source` and `tips` are our own wording.
+ *
+ * bundles.json is mirrored byte for byte at internal/features/stardew/bundles.json
+ * for the backend's MCP tools, and a Go test fails when the two differ. After
+ * editing it, run from the repository root:
+ *   cp frontend/src/features/stardew/data/bundles.json internal/features/stardew/bundles.json
  */
 
 const bundleItemSchema = z.object({

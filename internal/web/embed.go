@@ -40,6 +40,12 @@ func handler(staticFS fs.FS) http.Handler {
 			files.ServeHTTP(w, r)
 			return
 		}
+		// Clients probe /.well-known/ for machine-readable metadata; the HTML shell
+		// would look like a malformed document instead of an absent one.
+		if strings.HasPrefix(path, ".well-known/") {
+			http.NotFound(w, r)
+			return
+		}
 		if index, err := fs.ReadFile(staticFS, "index.html"); err == nil {
 			w.Header().Set("Cache-Control", "no-cache")
 			http.ServeContent(w, r, "index.html", time.Time{}, bytes.NewReader(index))

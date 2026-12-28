@@ -12,6 +12,9 @@ export type StardewPhase = 'checking' | 'gate' | 'ready' | 'unavailable'
 
 const viewOnlyKey = 'flight.stardew.viewOnly'
 
+/** Coming back often fires focus and visibilitychange together; within this time they count as one return. */
+const quietRefreshGapMs = 2000
+
 function readViewOnly(): boolean {
   try {
     return window.sessionStorage.getItem(viewOnlyKey) === '1'
@@ -39,6 +42,9 @@ export function useStardew() {
   // Only the newest change may replace the state, so quick taps cannot be
   // overwritten by an older response that arrives late.
   const latest = useRef(0)
+  // Changes made here (edits, sign-in, sign-out), so a quiet refresh never
+  // competes with them. A ref, because the listeners need the current value.
+  const changes = useRef({ started: 0, running: 0 })
 
   const load = useCallback(async () => {
     setPhase('checking')
@@ -57,9 +63,39 @@ export function useStardew() {
     void load()
   }, [load])
 
+  // Someone else (another tab, an AI agent) may have changed the data meanwhile,
+  // so look again when the user comes back. Focus covers windows side by side,
+  // where visibility never changes.
+  useEffect(() => {
+    if (phase !== 'ready') return
+    let refreshing = false
+    let finishedAt = -Infinity
+    const refresh = async () => {
+      if (document.visibilityState !== 'visible') return
+      if (refreshing || changes.current.running > 0 || Date.now() - finishedAt < quietRefreshGapMs) return
+      refreshing = true
+      const { started } = changes.current
+      // Nobody asked for this refresh, so a failure stays silent and the old state stays.
+      const next = await api.getState().catch(() => null)
+      // A change that started meanwhile brings its own, newer state.
+      if (next && started === changes.current.started) setState(next)
+      refreshing = false
+      finishedAt = Date.now()
+    }
+    const onReturn = () => void refresh()
+    document.addEventListener('visibilitychange', onReturn)
+    window.addEventListener('focus', onReturn)
+    return () => {
+      document.removeEventListener('visibilitychange', onReturn)
+      window.removeEventListener('focus', onReturn)
+    }
+  }, [phase])
+
   const mutate = useCallback(async (name: string, run: () => Promise<StardewState>, optimistic?: (current: StardewState) => StardewState) => {
     latest.current += 1
     const ticket = latest.current
+    changes.current.started += 1
+    changes.current.running += 1
     setPending(name)
     setError(null)
     if (optimistic) setState((current) => (current ? optimistic(current) : current))
@@ -76,11 +112,14 @@ export function useStardew() {
       if (expired) setUnlocking(true)
       return false
     } finally {
+      changes.current.running -= 1
       if (ticket === latest.current) setPending(null)
     }
   }, [])
 
   const signIn = useCallback(async (password: string) => {
+    changes.current.started += 1
+    changes.current.running += 1
     setPending('login')
     setLoginError(null)
     try {
@@ -94,6 +133,7 @@ export function useStardew() {
     } catch (cause) {
       setLoginError(toDisplayError(cause, 'login_failed'))
     } finally {
+      changes.current.running -= 1
       setPending(null)
     }
   }, [])
@@ -106,7 +146,10 @@ export function useStardew() {
   }, [])
 
   const signOut = useCallback(async () => {
+    changes.current.started += 1
+    changes.current.running += 1
     await api.logout().catch(() => undefined)
+    changes.current.running -= 1
     writeViewOnly(true)
     setState((current) => (current ? { ...current, canEdit: false } : current))
   }, [])

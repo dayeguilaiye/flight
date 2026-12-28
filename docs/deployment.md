@@ -83,6 +83,28 @@ Retrieve the owner password when needed without committing it:
 ssh tengxun 'kubectl -n flight get secret flight-runtime -o jsonpath="{.data.FLIGHT_ADMIN_PASSWORD}" | base64 -d'
 ```
 
+### Access for AI agents (MCP)
+
+`/api/v1/stardew/mcp` lets an AI agent read and change the Stardew helper's data. It answers 404 until `FLIGHT_MCP_TOKEN` (at least 32 characters) is set in the `flight-runtime` Secret. Generate it on the server, so the value is never printed, then restart the deployment to load it:
+
+```bash
+ssh tengxun 'kubectl -n flight patch secret flight-runtime --type merge -p "{\"stringData\":{\"FLIGHT_MCP_TOKEN\":\"$(openssl rand -hex 32)\"}}"'
+ssh tengxun 'kubectl -n flight rollout restart deploy/flight'
+```
+
+Read it when adding the connector:
+
+```bash
+ssh tengxun 'kubectl -n flight get secret flight-runtime -o jsonpath="{.data.FLIGHT_MCP_TOKEN}" | base64 -d'
+```
+
+Connect with the server URL `https://www.hitnrun.cn/api/v1/stardew/mcp`:
+
+- **Claude** (web, desktop and phone share the connector): Connectors → **Add** → **Add custom connector**, sign-in method **API key**, sent as **Authorization: Bearer**, and paste the token. Claude cannot change a connector's credentials afterwards; remove and add it again.
+- **ChatGPT** (web only): add a custom MCP server, authentication **API key** with the **Bearer** header.
+
+The token opens only this endpoint and is separate from the owner password. To revoke or rotate it, run the two commands above again and re-enter the new value in each agent; removing the key from the Secret turns the endpoint off. It is part of the runtime Secret, so backups contain it.
+
 Keep the master key with the database backup: saved provider API keys depend on it for decryption. Changing the administrator password requires restarting the deployment; existing sessions remain valid until expiration unless the signing key changes. Changing the master key also affects encrypted provider credentials and requires an explicit data migration.
 
 ## Backups

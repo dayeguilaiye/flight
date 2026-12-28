@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -122,7 +122,15 @@ function stubBackend(options: { authenticated: boolean; state?: Partial<StardewS
       return json({ error: { code: 'not_found', message: 'x' } }, 404)
     }),
   )
-  return { calls }
+  return {
+    calls,
+    /** A change made elsewhere, for example by an AI agent. */
+    changeElsewhere: (patch: Partial<StardewState>) => {
+      state = { ...state, ...patch }
+    },
+    /** Number of times the whole state was fetched. */
+    stateFetches: () => calls.filter((call) => call.url === '/api/v1/stardew/state').length,
+  }
 }
 
 function renderPage(path = '/stardew') {
@@ -549,5 +557,114 @@ describe('StardewPage', () => {
     const day = screen.getByRole('dialog', { name: /春季 13 日/ })
     await user.click(within(day).getByRole('button', { name: /复活节 · 9:00–14:00/ }))
     expect(within(screen.getByRole('dialog', { name: '复活节' })).getByText('找彩蛋，能买草莓种子。')).toBeTruthy()
+  })
+
+  describe('quiet refresh on return', () => {
+    const task = (id: number, title: string) => ({ id, parentId: null, title, done: false, assignee: 0 })
+
+    it.each([
+      ['window focus', () => fireEvent.focus(window)],
+      ['the page becoming visible', () => fireEvent(document, new Event('visibilitychange'))],
+    ])('picks up changes made elsewhere on %s', async (_name, comeBack) => {
+      const { changeElsewhere, stateFetches } = stubBackend({ authenticated: true, state: { tasks: [task(1, '旧任务')] } })
+      renderPage('/stardew?tab=tasks')
+      expect(await screen.findByRole('checkbox', { name: '完成“旧任务”' })).toBeTruthy()
+
+      changeElsewhere({ tasks: [task(1, '旧任务'), task(2, '别处加的任务')] })
+      comeBack()
+
+      expect(await screen.findByRole('checkbox', { name: '完成“别处加的任务”' })).toBeTruthy()
+      expect(stateFetches()).toBe(2)
+    })
+
+    it('ignores the page being hidden', async () => {
+      const { stateFetches } = stubBackend({ authenticated: true, state: { tasks: [task(1, '旧任务')] } })
+      renderPage('/stardew?tab=tasks')
+      await screen.findByRole('checkbox', { name: '完成“旧任务”' })
+
+      const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+      fireEvent(document, new Event('visibilitychange'))
+      visibility.mockRestore()
+
+      expect(stateFetches()).toBe(1)
+    })
+
+    it('keeps the page as it was when the refresh fails', async () => {
+      stubBackend({ authenticated: true, state: { tasks: [task(1, '旧任务')] } })
+      renderPage('/stardew?tab=tasks')
+      await screen.findByRole('checkbox', { name: '完成“旧任务”' })
+
+      const failing = vi.fn(async () => json({ error: { code: 'internal_error', message: 'x' } }, 500))
+      vi.stubGlobal('fetch', failing)
+      await act(async () => {
+        fireEvent.focus(window)
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      })
+
+      expect(failing).toHaveBeenCalledTimes(1)
+      expect(screen.getByRole('checkbox', { name: '完成“旧任务”' })).toBeTruthy()
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('fetches once when focus and visibility arrive together or shortly after each other', async () => {
+      const { changeElsewhere, stateFetches } = stubBackend({ authenticated: true, state: { tasks: [task(1, '旧任务')] } })
+      renderPage('/stardew?tab=tasks')
+      await screen.findByRole('checkbox', { name: '完成“旧任务”' })
+
+      changeElsewhere({ tasks: [task(2, '别处加的任务')] })
+      fireEvent(document, new Event('visibilitychange'))
+      fireEvent.focus(window)
+      await screen.findByRole('checkbox', { name: '完成“别处加的任务”' })
+      fireEvent.focus(window)
+
+      expect(stateFetches()).toBe(2)
+    })
+
+    it('does not refresh while loading or at the password gate', async () => {
+      const { stateFetches } = stubBackend({ authenticated: false })
+      renderPage()
+      fireEvent.focus(window)
+      await screen.findByRole('heading', { name: '输入密码' })
+      fireEvent.focus(window)
+      fireEvent(document, new Event('visibilitychange'))
+
+      expect(stateFetches()).toBe(1)
+    })
+
+    it('drops a refresh that a change overtook, and starts none while a change is in flight', async () => {
+      const user = userEvent.setup()
+      stubBackend({ authenticated: true, state: { tasks: [task(1, '旧任务')] } })
+      renderPage('/stardew?tab=tasks')
+      const checkbox = await screen.findByRole('checkbox', { name: '完成“旧任务”' })
+
+      const answers: Record<string, (response: Response) => void> = {}
+      const held = vi.fn((_url: RequestInfo, init?: RequestInit) => new Promise<Response>((resolve) => (answers[init?.method ?? 'GET'] = resolve)))
+      vi.stubGlobal('fetch', held)
+      const answer = (method: string, state: Partial<StardewState>) =>
+        act(async () => {
+          answers[method]?.(json(baseState({ canEdit: true, ...state })))
+          await new Promise((resolve) => setTimeout(resolve, 0))
+        })
+
+      fireEvent.focus(window)
+      await user.click(checkbox)
+      expect(held.mock.calls.map(([, init]) => init?.method)).toEqual(['GET', 'PATCH'])
+
+      await answer('GET', { tasks: [task(1, '过时的任务')] })
+      expect(screen.queryByText('过时的任务')).toBeNull()
+
+      // Past the gap, so only the change in flight holds the refresh back.
+      const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000)
+      fireEvent.focus(window)
+      expect(held).toHaveBeenCalledTimes(2)
+
+      await answer('PATCH', { tasks: [task(1, '改完的任务')] })
+      expect(screen.getByText('改完的任务')).toBeTruthy()
+
+      // With the change settled, coming back refreshes again.
+      fireEvent.focus(window)
+      expect(held).toHaveBeenCalledTimes(3)
+      now.mockRestore()
+    })
   })
 })

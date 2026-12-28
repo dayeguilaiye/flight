@@ -46,13 +46,16 @@ func (s *Service) AddTask(ctx context.Context, parentID *int64, title string) (S
 	return s.after(ctx, s.repository.CreateTask(ctx, parentID, title, s.now()))
 }
 
-// AddTaskTree creates a root task with all its subtasks at once.
-func (s *Service) AddTaskTree(ctx context.Context, root TaskNode) (State, error) {
+// AddTaskTree creates a task with all its subtasks at once, under parentID when
+// it is set, and also returns the id of the task at the top of the new tree.
+func (s *Service) AddTaskTree(ctx context.Context, parentID *int64, root TaskNode) (int64, State, error) {
 	root, err := cleanTree(root)
 	if err != nil {
-		return State{}, err
+		return 0, State{}, err
 	}
-	return s.after(ctx, s.repository.CreateTaskTree(ctx, root, s.now()))
+	id, err := s.repository.CreateTaskTree(ctx, parentID, root, s.now())
+	state, err := s.after(ctx, err)
+	return id, state, err
 }
 
 // UpdateTask renames a task, changes its completion and/or gives it to a player.

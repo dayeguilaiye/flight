@@ -105,6 +105,15 @@ Feature code may depend on `httpapi`, `platform` or `shared` interfaces, but one
 
 For a small feature, define the request/response types next to the feature API client and Go handler. Introduce OpenAPI or generated clients only when multiple consumers or contract drift justify the cost.
 
+### MCP endpoints for AI agents
+
+A feature may also serve its data to AI agents (Claude, ChatGPT) as a remote MCP server at `/api/v1/<feature>/mcp`. Stardew is the first: `internal/features/stardew/mcp*.go` is a second adapter over the same `Service` the browser API uses, so the rules and limits are shared.
+
+- The endpoint is stateless streamable HTTP with plain JSON responses: a release restarts the process, and nothing here needs server-sent events.
+- It is opened by `FLIGHT_MCP_TOKEN`, sent as `Authorization: Bearer <token>` or `X-API-Key`, never by the owner session, and it is off (404) while the token is unset. The token reaches one feature's tools only, so losing it does not expose the rest of the instance.
+- Tool names and parameters are English `snake_case`; descriptions and results are written for a model in the language of the data. A tool takes a list where a person would name several things at once, so one approval in the agent covers them.
+- Reference data a tool needs but the frontend owns is mirrored into the feature package and compared by a test (`bundles.json` for Stardew), rather than imported across the frontend/backend boundary.
+
 ## 6. Persistence and SQLite
 
 SQLite is the default and only supported database for the initial project. The platform/application composition layer opens one shared Go `*sql.DB` instance at `<FLIGHT_DATA_DIR>/flight.sqlite3` and injects it into feature-owned repositories. Features own their tables and SQL, but never open or close their own SQLite connection. Migration SQL remains source code under the owning feature's `migrations/` directory and is applied by one application-level coordinator.

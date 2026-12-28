@@ -1,0 +1,2482 @@
+{
+ "rooms": [
+  {
+   "id": "crafts-room",
+   "name": "工艺室",
+   "reward": "修好山区通往采石场的桥",
+   "bundles": [
+    {
+     "id": "spring-foraging",
+     "name": "春季采集收集包",
+     "slots": 4,
+     "reward": "春季种子 ×30",
+     "items": [
+      {
+       "id": "wild-horseradish",
+       "name": "野山葵",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring"
+       ],
+       "source": "春季地面采集",
+       "tips": [
+        "春季在鹈鹕镇、煤矿森林、山区地面随机刷新",
+        "春季种子种出的作物里也可能有"
+       ]
+      },
+      {
+       "id": "daffodil",
+       "name": "黄水仙",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring"
+       ],
+       "source": "春季地面采集",
+       "tips": [
+        "春季在镇上、森林、巴士站附近地面刷新",
+        "春季种子也能种出"
+       ]
+      },
+      {
+       "id": "leek",
+       "name": "韭葱",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring"
+       ],
+       "source": "春季地面采集",
+       "tips": [
+        "春季多见于山区和煤矿森林",
+        "春季种子也能种出"
+       ]
+      },
+      {
+       "id": "dandelion",
+       "name": "蒲公英",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring"
+       ],
+       "source": "春季地面采集",
+       "tips": [
+        "春季在森林、巴士站、山区地面刷新",
+        "春季种子也能种出"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "summer-foraging",
+     "name": "夏季采集收集包",
+     "slots": 3,
+     "reward": "夏季种子 ×30",
+     "items": [
+      {
+       "id": "grape",
+       "name": "葡萄",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer",
+        "fall"
+       ],
+       "source": "夏季采集或秋季种植",
+       "tips": [
+        "夏季在山区、煤矿森林地面采集",
+        "秋季可在皮埃尔商店买葡萄种子（60金），10 天成熟，需搭架，之后每 3 天再收",
+        "夏季种子也可能种出"
+       ]
+      },
+      {
+       "id": "spice-berry",
+       "name": "香味浆果",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer"
+       ],
+       "source": "夏季地面采集",
+       "tips": [
+        "夏季在煤矿森林、山区、巴士站刷新",
+        "夏季种子也能种出"
+       ]
+      },
+      {
+       "id": "sweet-pea",
+       "name": "甜豌豆",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer"
+       ],
+       "source": "夏季地面采集",
+       "tips": [
+        "夏季在镇上、森林地面刷新",
+        "夏季种子也能种出"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fall-foraging",
+     "name": "秋季采集收集包",
+     "slots": 4,
+     "reward": "秋季种子 ×30",
+     "items": [
+      {
+       "id": "common-mushroom",
+       "name": "普通蘑菇",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "fall"
+       ],
+       "source": "秋季地面采集",
+       "tips": [
+        "秋季在森林、山区地面刷新",
+        "秘密树林春季也有；农场山洞选蘑菇后全年可得"
+       ]
+      },
+      {
+       "id": "wild-plum",
+       "name": "野梅",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "fall"
+       ],
+       "source": "秋季地面采集",
+       "tips": [
+        "秋季在山区、镇上、森林刷新",
+        "秋季种子也能种出"
+       ]
+      },
+      {
+       "id": "hazelnut",
+       "name": "榛子",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "fall"
+       ],
+       "source": "秋季地面采集",
+       "tips": [
+        "秋季在山区、森林、巴士站刷新",
+        "秋季种子也能种出"
+       ]
+      },
+      {
+       "id": "blackberry",
+       "name": "黑莓",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "fall"
+       ],
+       "source": "秋季摘灌木丛",
+       "tips": [
+        "秋季 8–11 日黑莓季，各处灌木丛都能摘",
+        "平时秋季地面也偶有刷新"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "winter-foraging",
+     "name": "冬季采集收集包",
+     "slots": 4,
+     "reward": "冬季种子 ×30",
+     "items": [
+      {
+       "id": "winter-root",
+       "name": "冬根",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "winter"
+       ],
+       "source": "冬季用锄头挖",
+       "tips": [
+        "冬季锄地或挖远古斑点时可挖出",
+        "冬季种子也能种出"
+       ]
+      },
+      {
+       "id": "crystal-fruit",
+       "name": "水晶果",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "winter"
+       ],
+       "source": "冬季地面采集",
+       "tips": [
+        "冬季在山区、森林、镇上刷新",
+        "冬季种子也能种出"
+       ]
+      },
+      {
+       "id": "snow-yam",
+       "name": "雪山药",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "winter"
+       ],
+       "source": "冬季用锄头挖",
+       "tips": [
+        "冬季锄地或挖远古斑点时可挖出",
+        "冬季种子也能种出"
+       ]
+      },
+      {
+       "id": "crocus",
+       "name": "番红花",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "winter"
+       ],
+       "source": "冬季地面采集",
+       "tips": [
+        "冬季在森林、海滩、镇上刷新",
+        "冬季种子也能种出"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "construction",
+     "name": "建筑收集包",
+     "slots": 4,
+     "reward": "煤炭窑",
+     "items": [
+      {
+       "id": "wood",
+       "name": "木材",
+       "quantity": 99,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "用斧头砍树",
+       "tips": [
+        "需要交两组 99 个木材（两个格子）",
+        "也可在罗宾处购买"
+       ]
+      },
+      {
+       "id": "wood-2",
+       "name": "木材",
+       "quantity": 99,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "用斧头砍树",
+       "tips": [
+        "第二组 99 个木材",
+        "砍树和清理农场树枝都会掉落"
+       ]
+      },
+      {
+       "id": "stone",
+       "name": "石头",
+       "quantity": 99,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "用十字镐敲石头",
+       "tips": [
+        "农场、矿井里的石头都能敲",
+        "也可在罗宾处购买"
+       ]
+      },
+      {
+       "id": "hardwood",
+       "name": "硬木",
+       "quantity": 10,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "砍大树桩或大木头",
+       "tips": [
+        "农场上的大树桩用铜斧头即可砍，但砍掉后不会再生（森林农场除外）",
+        "秘密树林有 6 个大树桩，每天刷新；入口的大木头需钢斧头才能砍开",
+        "桃花心木树砍倒也会掉落硬木"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "exotic-foraging",
+     "name": "异国情调采集收集包",
+     "slots": 5,
+     "reward": "秋日恩赐 ×5",
+     "items": [
+      {
+       "id": "coconut",
+       "name": "椰子",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "沙漠地面采集",
+       "tips": [
+        "卡利科沙漠全年刷新，需先修好巴士",
+        "沙漠的绿洲商店也有卖"
+       ]
+      },
+      {
+       "id": "cactus-fruit",
+       "name": "仙人掌果子",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "沙漠地面采集",
+       "tips": [
+        "卡利科沙漠全年刷新，需先修好巴士",
+        "绿洲商店也有卖仙人掌种子"
+       ]
+      },
+      {
+       "id": "cave-carrot",
+       "name": "山洞萝卜",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "矿井地面采集",
+       "tips": [
+        "矿井 1–29 层左右地面常见",
+        "砸矿井里的箱子、木桶也会掉"
+       ]
+      },
+      {
+       "id": "red-mushroom",
+       "name": "红蘑菇",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "秘密树林或矿井",
+       "tips": [
+        "秘密树林夏、秋季刷新（需钢斧头才能进入）",
+        "矿井中下层偶尔可见",
+        "农场山洞选蘑菇后全年可得"
+       ]
+      },
+      {
+       "id": "purple-mushroom",
+       "name": "紫蘑菇",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "矿井深层采集",
+       "tips": [
+        "矿井约 81 层以下的蘑菇层最常见",
+        "农场山洞选蘑菇后有几率产出"
+       ]
+      },
+      {
+       "id": "maple-syrup",
+       "name": "枫糖浆",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "枫树上放树液采集器",
+       "tips": [
+        "树液采集器装在枫树上约 9 天产出",
+        "树液采集器配方：采集 3 级，40 木材 + 2 铜锭"
+       ]
+      },
+      {
+       "id": "oak-resin",
+       "name": "橡树树脂",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "橡树上放树液采集器",
+       "tips": [
+        "树液采集器装在橡树上约 7–8 天产出",
+        "树液采集器配方：采集 3 级，40 木材 + 2 铜锭"
+       ]
+      },
+      {
+       "id": "pine-tar",
+       "name": "松焦油",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "松树上放树液采集器",
+       "tips": [
+        "树液采集器装在松树上约 5 天产出",
+        "树液采集器配方：采集 3 级，40 木材 + 2 铜锭"
+       ]
+      },
+      {
+       "id": "morel",
+       "name": "羊肚菌",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring"
+       ],
+       "source": "春季秘密树林采集",
+       "tips": [
+        "春季在秘密树林刷新，需钢斧头砍开入口大木头",
+        "农场山洞选蘑菇后也可能产出"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pantry",
+   "name": "茶水间",
+   "reward": "修复农场温室",
+   "bundles": [
+    {
+     "id": "spring-crops",
+     "name": "春季作物收集包",
+     "slots": 4,
+     "reward": "生长激素 ×20",
+     "items": [
+      {
+       "id": "parsnip",
+       "name": "防风草",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring"
+       ],
+       "source": "春季种植",
+       "tips": [
+        "皮埃尔商店种子 20 金，4 天成熟",
+        "开局赠送的种子就是防风草"
+       ]
+      },
+      {
+       "id": "green-bean",
+       "name": "青豆",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring"
+       ],
+       "source": "春季种植",
+       "tips": [
+        "皮埃尔商店青豆种子 60 金，10 天成熟",
+        "需搭架，之后每 3 天再收"
+       ]
+      },
+      {
+       "id": "cauliflower",
+       "name": "花椰菜",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring"
+       ],
+       "source": "春季种植",
+       "tips": [
+        "皮埃尔商店种子 80 金，12 天成熟",
+        "春季第 16 日前必须种下"
+       ]
+      },
+      {
+       "id": "potato",
+       "name": "土豆",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring"
+       ],
+       "source": "春季种植",
+       "tips": [
+        "皮埃尔商店种子 50 金，6 天成熟",
+        "收获时有几率多出一个"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "summer-crops",
+     "name": "夏季作物收集包",
+     "slots": 4,
+     "reward": "优质洒水器",
+     "items": [
+      {
+       "id": "tomato",
+       "name": "西红柿",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer"
+       ],
+       "source": "夏季种植",
+       "tips": [
+        "皮埃尔商店种子 50 金，11 天成熟",
+        "之后每 4 天再收"
+       ]
+      },
+      {
+       "id": "hot-pepper",
+       "name": "辣椒",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer"
+       ],
+       "source": "夏季种植",
+       "tips": [
+        "皮埃尔商店种子 40 金，5 天成熟",
+        "之后每 3 天再收"
+       ]
+      },
+      {
+       "id": "blueberry",
+       "name": "蓝莓",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer"
+       ],
+       "source": "夏季种植",
+       "tips": [
+        "皮埃尔商店种子 80 金，13 天成熟",
+        "之后每 4 天再收"
+       ]
+      },
+      {
+       "id": "melon",
+       "name": "甜瓜",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer"
+       ],
+       "source": "夏季种植",
+       "tips": [
+        "皮埃尔商店种子 80 金，12 天成熟",
+        "高品质作物收集包还要 5 个金星甜瓜，可一起种"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fall-crops",
+     "name": "秋季作物收集包",
+     "slots": 4,
+     "reward": "蜂房",
+     "items": [
+      {
+       "id": "corn",
+       "name": "玉米",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer",
+        "fall"
+       ],
+       "source": "夏秋季种植",
+       "tips": [
+        "皮埃尔商店种子 150 金，14 天成熟，之后每 4 天再收",
+        "夏季种下可一直收到秋季末"
+       ]
+      },
+      {
+       "id": "eggplant",
+       "name": "茄子",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "fall"
+       ],
+       "source": "秋季种植",
+       "tips": [
+        "皮埃尔商店种子 20 金，5 天成熟",
+        "之后每 5 天再收"
+       ]
+      },
+      {
+       "id": "pumpkin",
+       "name": "南瓜",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "fall"
+       ],
+       "source": "秋季种植",
+       "tips": [
+        "皮埃尔商店种子 100 金，13 天成熟",
+        "高品质作物收集包还要 5 个金星南瓜"
+       ]
+      },
+      {
+       "id": "yam",
+       "name": "山药",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "fall"
+       ],
+       "source": "秋季种植",
+       "tips": [
+        "皮埃尔商店种子 60 金，10 天成熟"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "quality-crops",
+     "name": "高品质作物收集包",
+     "slots": 3,
+     "reward": "罐头瓶",
+     "items": [
+      {
+       "id": "parsnip",
+       "name": "防风草",
+       "quantity": 5,
+       "quality": "gold",
+       "seasons": [
+        "spring"
+       ],
+       "source": "春季种植（金星）",
+       "tips": [
+        "需 5 个金星品质",
+        "多种几排并施肥料，提高耕种等级更容易出金星",
+        "防风草只要 4 天，可连种多茬"
+       ]
+      },
+      {
+       "id": "melon",
+       "name": "甜瓜",
+       "quantity": 5,
+       "quality": "gold",
+       "seasons": [
+        "summer"
+       ],
+       "source": "夏季种植（金星）",
+       "tips": [
+        "需 5 个金星品质",
+        "种子 80 金，12 天成熟，一季约能种两茬",
+        "施初级或高级肥料提高金星几率"
+       ]
+      },
+      {
+       "id": "pumpkin",
+       "name": "南瓜",
+       "quantity": 5,
+       "quality": "gold",
+       "seasons": [
+        "fall"
+       ],
+       "source": "秋季种植（金星）",
+       "tips": [
+        "需 5 个金星品质",
+        "种子 100 金，13 天成熟，一季约两茬",
+        "施初级或高级肥料提高金星几率"
+       ]
+      },
+      {
+       "id": "corn",
+       "name": "玉米",
+       "quantity": 5,
+       "quality": "gold",
+       "seasons": [
+        "summer",
+        "fall"
+       ],
+       "source": "夏秋季种植（金星）",
+       "tips": [
+        "需 5 个金星品质",
+        "可多次收获，收获次数多，攒金星最省心"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "animal",
+     "name": "动物收集包",
+     "slots": 5,
+     "reward": "压酪机",
+     "items": [
+      {
+       "id": "large-milk",
+       "name": "大壶牛奶",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "奶牛（好感高时）",
+       "tips": [
+        "畜棚养奶牛，每天抚摸喂食提升好感",
+        "好感越高越容易产大壶牛奶，需挤奶桶"
+       ]
+      },
+      {
+       "id": "large-egg-brown",
+       "name": "大鸡蛋（棕色）",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "棕鸡（好感高时）",
+       "tips": [
+        "鸡舍养棕色的鸡，好感高时产大蛋",
+        "买到的鸡颜色不定，也可用孵化器孵棕色鸡蛋"
+       ]
+      },
+      {
+       "id": "large-egg",
+       "name": "大鸡蛋（白色）",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "白鸡（好感高时）",
+       "tips": [
+        "鸡舍养白色的鸡，好感高时产大蛋",
+        "也可用孵化器孵白色鸡蛋"
+       ]
+      },
+      {
+       "id": "large-goat-milk",
+       "name": "大瓶羊奶",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "山羊（好感高时）",
+       "tips": [
+        "山羊需要大畜棚",
+        "山羊每两天产一次奶，好感高时出大瓶"
+       ]
+      },
+      {
+       "id": "wool",
+       "name": "动物毛",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "绵羊或兔子",
+       "tips": [
+        "绵羊需高级畜棚，用剪刀剪毛",
+        "兔子需高级鸡舍，掉在地上直接捡"
+       ]
+      },
+      {
+       "id": "duck-egg",
+       "name": "鸭蛋",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "鸭子",
+       "tips": [
+        "鸭子需要大鸡舍",
+        "鸭子每两天产一次蛋"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "artisan",
+     "name": "工匠收集包",
+     "slots": 6,
+     "reward": "小桶",
+     "items": [
+      {
+       "id": "truffle-oil",
+       "name": "松露油",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall"
+       ],
+       "source": "产油机加工松露",
+       "tips": [
+        "松露放入产油机约 6 小时出油",
+        "产油机配方：耕种 8 级",
+        "松露需猪（高级畜棚），冬季不拱"
+       ]
+      },
+      {
+       "id": "cloth",
+       "name": "布料",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "织布机加工动物毛",
+       "tips": [
+        "动物毛放入织布机约 4 小时",
+        "织布机配方：耕种 7 级"
+       ]
+      },
+      {
+       "id": "goat-cheese",
+       "name": "山羊奶酪",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "压酪机加工羊奶",
+       "tips": [
+        "羊奶放入压酪机约 3 小时 20 分",
+        "压酪机：动物收集包奖励，或耕种 6 级配方"
+       ]
+      },
+      {
+       "id": "cheese",
+       "name": "奶酪",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "压酪机加工牛奶",
+       "tips": [
+        "牛奶放入压酪机约 3 小时 20 分",
+        "压酪机：动物收集包奖励，或耕种 6 级配方"
+       ]
+      },
+      {
+       "id": "honey",
+       "name": "蜂蜜",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall"
+       ],
+       "source": "蜂房产出",
+       "tips": [
+        "蜂房约 4 天产一次，冬季不产",
+        "蜂房：秋季作物收集包奖励，或耕种 3 级配方",
+        "任意种类蜂蜜都可以"
+       ]
+      },
+      {
+       "id": "jelly",
+       "name": "果酱",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "罐头瓶加工水果",
+       "tips": [
+        "任意水果放入罐头瓶约 2–3 天",
+        "罐头瓶：高品质作物收集包奖励，或耕种 4 级配方",
+        "秋季黑莓、夏季香味浆果都便宜好用"
+       ]
+      },
+      {
+       "id": "apple",
+       "name": "苹果",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "fall"
+       ],
+       "source": "苹果树（秋季结果）",
+       "tips": [
+        "皮埃尔商店苹果树苗 4000 金，28 天成熟",
+        "旅行货车偶尔有卖"
+       ]
+      },
+      {
+       "id": "apricot",
+       "name": "杏子",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring"
+       ],
+       "source": "杏树（春季结果）",
+       "tips": [
+        "皮埃尔商店杏子树苗 2000 金，28 天成熟",
+        "旅行货车偶尔有卖"
+       ]
+      },
+      {
+       "id": "orange",
+       "name": "橙子",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer"
+       ],
+       "source": "橙子树（夏季结果）",
+       "tips": [
+        "皮埃尔商店橙子树苗 4000 金，28 天成熟",
+        "旅行货车偶尔有卖"
+       ]
+      },
+      {
+       "id": "peach",
+       "name": "桃子",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer"
+       ],
+       "source": "桃树（夏季结果）",
+       "tips": [
+        "皮埃尔商店桃子树苗 6000 金，28 天成熟",
+        "旅行货车偶尔有卖"
+       ]
+      },
+      {
+       "id": "pomegranate",
+       "name": "石榴",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "fall"
+       ],
+       "source": "石榴树（秋季结果）",
+       "tips": [
+        "皮埃尔商店石榴树苗 6000 金，28 天成熟",
+        "旅行货车偶尔有卖",
+        "魔法师收集包也要石榴"
+       ]
+      },
+      {
+       "id": "cherry",
+       "name": "樱桃",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring"
+       ],
+       "source": "樱桃树（春季结果）",
+       "tips": [
+        "皮埃尔商店樱桃树苗 3400 金，28 天成熟",
+        "旅行货车偶尔有卖"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fish-tank",
+   "name": "鱼缸",
+   "reward": "移除山区的闪光巨石",
+   "bundles": [
+    {
+     "id": "river-fish",
+     "name": "河鱼收集包",
+     "slots": 4,
+     "reward": "高级鱼饵 ×30",
+     "items": [
+      {
+       "id": "sunfish",
+       "name": "太阳鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer"
+       ],
+       "source": "春夏晴天钓河鱼",
+       "tips": [
+        "地点：镇上河流、煤矿森林河流",
+        "季节：春、夏",
+        "时间：6:00–19:00",
+        "天气：晴天"
+       ]
+      },
+      {
+       "id": "catfish",
+       "name": "鲶鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "fall"
+       ],
+       "source": "春秋雨天钓河鱼",
+       "tips": [
+        "地点：镇上河流、煤矿森林河流",
+        "季节：春、秋；夏季只能在秘密树林池塘钓",
+        "时间：6:00–24:00",
+        "天气：仅雨天"
+       ]
+      },
+      {
+       "id": "shad",
+       "name": "西鲱",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall"
+       ],
+       "source": "雨天钓河鱼",
+       "tips": [
+        "地点：镇上河流、煤矿森林河流",
+        "季节：春、夏、秋",
+        "时间：9:00–次日 2:00",
+        "天气：仅雨天"
+       ]
+      },
+      {
+       "id": "tiger-trout",
+       "name": "虎纹鳟鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "fall",
+        "winter"
+       ],
+       "source": "秋冬白天钓河鱼",
+       "tips": [
+        "地点：镇上河流、煤矿森林河流",
+        "季节：秋、冬",
+        "时间：6:00–19:00",
+        "天气：任意"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lake-fish",
+     "name": "湖鱼收集包",
+     "slots": 4,
+     "reward": "精装旋式鱼饵",
+     "items": [
+      {
+       "id": "largemouth-bass",
+       "name": "大嘴鲈鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "山区湖泊白天钓",
+       "tips": [
+        "地点：山区湖泊",
+        "季节：全年",
+        "时间：6:00–19:00",
+        "天气：任意"
+       ]
+      },
+      {
+       "id": "carp",
+       "name": "鲤鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall"
+       ],
+       "source": "山区湖泊钓",
+       "tips": [
+        "地点：山区湖泊（春、夏、秋）",
+        "冬季可去秘密树林池塘或下水道钓",
+        "时间：全天",
+        "天气：任意"
+       ]
+      },
+      {
+       "id": "bullhead",
+       "name": "大头鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "山区湖泊钓",
+       "tips": [
+        "地点：山区湖泊",
+        "季节：全年",
+        "时间：全天",
+        "天气：任意"
+       ]
+      },
+      {
+       "id": "sturgeon",
+       "name": "鲟鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer",
+        "winter"
+       ],
+       "source": "夏冬山区湖泊钓",
+       "tips": [
+        "地点：山区湖泊",
+        "季节：夏、冬",
+        "时间：6:00–19:00",
+        "天气：任意；难度较高，建议先升钓鱼等级"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ocean-fish",
+     "name": "海鱼收集包",
+     "slots": 4,
+     "reward": "传送图腾：海滩 ×5",
+     "items": [
+      {
+       "id": "sardine",
+       "name": "沙丁鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "fall",
+        "winter"
+       ],
+       "source": "海滩白天钓",
+       "tips": [
+        "地点：海滩",
+        "季节：春、秋、冬",
+        "时间：6:00–19:00",
+        "天气：任意"
+       ]
+      },
+      {
+       "id": "tuna",
+       "name": "金枪鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer",
+        "winter"
+       ],
+       "source": "夏冬海滩钓",
+       "tips": [
+        "地点：海滩",
+        "季节：夏、冬",
+        "时间：6:00–19:00",
+        "天气：任意"
+       ]
+      },
+      {
+       "id": "red-snapper",
+       "name": "红鲷鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer",
+        "fall"
+       ],
+       "source": "夏秋雨天海滩钓",
+       "tips": [
+        "地点：海滩",
+        "季节：夏、秋",
+        "时间：6:00–19:00",
+        "天气：仅雨天"
+       ]
+      },
+      {
+       "id": "tilapia",
+       "name": "罗非鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer",
+        "fall"
+       ],
+       "source": "夏秋海滩钓",
+       "tips": [
+        "地点：海滩",
+        "季节：夏、秋",
+        "时间：6:00–14:00",
+        "天气：任意"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "night-fishing",
+     "name": "夜间垂钓收集包",
+     "slots": 3,
+     "reward": "光辉戒指",
+     "items": [
+      {
+       "id": "walleye",
+       "name": "大眼鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "fall"
+       ],
+       "source": "秋季雨夜钓",
+       "tips": [
+        "地点：镇上/森林河流、山区湖泊、森林池塘",
+        "季节：秋",
+        "时间：12:00–次日 2:00",
+        "天气：仅雨天"
+       ]
+      },
+      {
+       "id": "bream",
+       "name": "鲷鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "晚上钓河鱼",
+       "tips": [
+        "地点：镇上河流、煤矿森林河流",
+        "季节：全年",
+        "时间：18:00–次日 2:00",
+        "天气：任意"
+       ]
+      },
+      {
+       "id": "eel",
+       "name": "鳗鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "fall"
+       ],
+       "source": "春秋雨夜海滩钓",
+       "tips": [
+        "地点：海滩",
+        "季节：春、秋",
+        "时间：16:00–次日 2:00",
+        "天气：仅雨天"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "crab-pot",
+     "name": "蟹笼收集包",
+     "slots": 5,
+     "reward": "蟹笼 ×3",
+     "items": [
+      {
+       "id": "lobster",
+       "name": "龙虾",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "海水蟹笼",
+       "tips": [
+        "蟹笼放在海里，放鱼饵后隔天收",
+        "蟹笼：钓鱼 3 级配方，或威利处 1500 金购买"
+       ]
+      },
+      {
+       "id": "crayfish",
+       "name": "小龙虾",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "淡水蟹笼",
+       "tips": [
+        "蟹笼放在河流或湖泊（淡水）中",
+        "蟹笼：钓鱼 3 级配方，或威利处 1500 金购买"
+       ]
+      },
+      {
+       "id": "crab",
+       "name": "螃蟹",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "海水蟹笼",
+       "tips": [
+        "蟹笼放在海里",
+        "矿井里打岩石蟹也会掉落"
+       ]
+      },
+      {
+       "id": "cockle",
+       "name": "鸟蛤",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "海水蟹笼或海滩捡",
+       "tips": [
+        "蟹笼放在海里",
+        "海滩沙滩上也常能捡到"
+       ]
+      },
+      {
+       "id": "mussel",
+       "name": "蚌",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "海水蟹笼或海滩捡",
+       "tips": [
+        "蟹笼放在海里",
+        "海滩沙滩上也能捡到"
+       ]
+      },
+      {
+       "id": "shrimp",
+       "name": "虾",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "海水蟹笼",
+       "tips": [
+        "蟹笼放在海里，放鱼饵后隔天收"
+       ]
+      },
+      {
+       "id": "snail",
+       "name": "蜗牛",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "淡水蟹笼",
+       "tips": [
+        "蟹笼放在河流或湖泊（淡水）中"
+       ]
+      },
+      {
+       "id": "periwinkle",
+       "name": "玉黍螺",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "淡水蟹笼",
+       "tips": [
+        "蟹笼放在河流或湖泊（淡水）中",
+        "淡水蟹笼里最常见"
+       ]
+      },
+      {
+       "id": "oyster",
+       "name": "牡蛎",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "海水蟹笼或海滩捡",
+       "tips": [
+        "蟹笼放在海里",
+        "海滩沙滩上也能捡到"
+       ]
+      },
+      {
+       "id": "clam",
+       "name": "蛤",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "海水蟹笼或海滩捡",
+       "tips": [
+        "蟹笼放在海里",
+        "海滩沙滩上最常见"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "specialty-fish",
+     "name": "特色鱼类收集包",
+     "slots": 4,
+     "reward": "海之菜肴 ×5",
+     "items": [
+      {
+       "id": "pufferfish",
+       "name": "河豚",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer"
+       ],
+       "source": "夏季晴天海滩钓",
+       "tips": [
+        "地点：海滩",
+        "季节：夏",
+        "时间：12:00–16:00",
+        "天气：仅晴天；难度高"
+       ]
+      },
+      {
+       "id": "ghostfish",
+       "name": "鬼鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "矿井 20/60 层钓",
+       "tips": [
+        "地点：矿井第 20 层、第 60 层的水域",
+        "季节：全年；时间、天气：任意",
+        "矿井中的幽灵也有几率掉落"
+       ]
+      },
+      {
+       "id": "sandfish",
+       "name": "沙鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "沙漠池塘钓",
+       "tips": [
+        "地点：卡利科沙漠的池塘（需修好巴士）",
+        "季节：全年",
+        "时间：6:00–20:00",
+        "天气：任意"
+       ]
+      },
+      {
+       "id": "woodskip",
+       "name": "木跃鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "秘密树林池塘钓",
+       "tips": [
+        "地点：秘密树林池塘（需钢斧头砍开入口大木头）",
+        "季节：全年；时间、天气：任意",
+        "森林农场的池塘也能钓到"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "boiler-room",
+   "name": "锅炉房",
+   "reward": "修复矿车",
+   "bundles": [
+    {
+     "id": "blacksmiths",
+     "name": "铁匠的收集包",
+     "slots": 3,
+     "reward": "熔炉",
+     "items": [
+      {
+       "id": "copper-bar",
+       "name": "铜锭",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "熔炉冶炼铜矿石",
+       "tips": [
+        "5 铜矿石 + 1 煤炭，熔炉约 30 分钟",
+        "熔炉配方：把铜矿石交给克林特后获得",
+        "铜矿石在矿井 1–39 层最多"
+       ]
+      },
+      {
+       "id": "iron-bar",
+       "name": "铁锭",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "熔炉冶炼铁矿石",
+       "tips": [
+        "5 铁矿石 + 1 煤炭，熔炉约 2 小时",
+        "铁矿石在矿井 40 层以下常见"
+       ]
+      },
+      {
+       "id": "gold-bar",
+       "name": "金锭",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "熔炉冶炼黄金矿石",
+       "tips": [
+        "5 黄金矿石 + 1 煤炭，熔炉约 5 小时",
+        "黄金矿石在矿井 80 层以下常见"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "geologists",
+     "name": "地理学家的收集包",
+     "slots": 4,
+     "reward": "万象晶球 ×5",
+     "items": [
+      {
+       "id": "quartz",
+       "name": "石英",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "矿井地面捡",
+       "tips": [
+        "矿井各层地面都可能捡到",
+        "开晶球也会出"
+       ]
+      },
+      {
+       "id": "earth-crystal",
+       "name": "地晶",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "矿井 1–39 层",
+       "tips": [
+        "矿井 1–39 层地面捡或敲石头",
+        "普通晶球也能开出"
+       ]
+      },
+      {
+       "id": "frozen-tear",
+       "name": "泪晶",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "矿井 40–79 层",
+       "tips": [
+        "矿井 40–79 层（冰层）地面捡或敲石头",
+        "冰封晶球也能开出；打灰尘精灵也会掉"
+       ]
+      },
+      {
+       "id": "fire-quartz",
+       "name": "火水晶",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "矿井 80–119 层",
+       "tips": [
+        "矿井 80–119 层（岩浆层）地面捡或敲石头",
+        "岩浆晶球也能开出"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "adventurers",
+     "name": "冒险家的收集包",
+     "slots": 2,
+     "reward": "小型磁铁戒指",
+     "items": [
+      {
+       "id": "slime",
+       "name": "史莱姆泥",
+       "quantity": 99,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "击杀史莱姆",
+       "tips": [
+        "矿井各层的史莱姆都会掉",
+        "数量要 99 个，平时下矿顺手攒"
+       ]
+      },
+      {
+       "id": "bat-wing",
+       "name": "蝙蝠翅膀",
+       "quantity": 10,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "击杀蝙蝠",
+       "tips": [
+        "矿井 31–39 层蝙蝠、40–79 层霜冻蝙蝠、80 层以下熔岩蝙蝠都会掉",
+        "要 10 个"
+       ]
+      },
+      {
+       "id": "solar-essence",
+       "name": "太阳精华",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "击杀幽灵等怪物",
+       "tips": [
+        "矿井中的幽灵、金属头、鱿鱼娃会掉",
+        "下水道的科罗布斯也有卖"
+       ]
+      },
+      {
+       "id": "void-essence",
+       "name": "虚空精华",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "击杀暗影怪物",
+       "tips": [
+        "矿井 80 层以下的暗影野兽、暗影萨满会掉",
+        "下水道的科罗布斯也有卖"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bulletin-board",
+   "name": "布告栏",
+   "reward": "不可结婚的村民好感 +2 心",
+   "bundles": [
+    {
+     "id": "chefs",
+     "name": "厨师收集包",
+     "slots": 6,
+     "reward": "粉红蛋糕 ×3",
+     "items": [
+      {
+       "id": "maple-syrup",
+       "name": "枫糖浆",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "枫树上放树液采集器",
+       "tips": [
+        "树液采集器装在枫树上约 9 天产出",
+        "异国情调采集收集包也要一份"
+       ]
+      },
+      {
+       "id": "fiddlehead-fern",
+       "name": "蕨菜",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer"
+       ],
+       "source": "夏季秘密树林采集",
+       "tips": [
+        "夏季在秘密树林刷新，需钢斧头砍开入口大木头"
+       ]
+      },
+      {
+       "id": "truffle",
+       "name": "松露",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall"
+       ],
+       "source": "猪在户外拱出",
+       "tips": [
+        "猪需高级畜棚，晴天放出去会在地上拱出松露",
+        "冬季和雨天不拱",
+        "工匠收集包的松露油也要用它"
+       ]
+      },
+      {
+       "id": "poppy",
+       "name": "虞美人花",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer"
+       ],
+       "source": "夏季种植",
+       "tips": [
+        "皮埃尔商店种子 100 金，7 天成熟"
+       ]
+      },
+      {
+       "id": "maki-roll",
+       "name": "生鱼寿司",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "厨房烹饪",
+       "tips": [
+        "配方：任意鱼 + 海草 + 大米",
+        "食谱在星之果实酒吧购买；需先升级房屋获得厨房",
+        "海草在海边钓鱼可钓到，大米可在皮埃尔商店买"
+       ]
+      },
+      {
+       "id": "fried-egg",
+       "name": "煎鸡蛋",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "厨房烹饪",
+       "tips": [
+        "配方：1 个鸡蛋，有厨房即会做",
+        "需先升级房屋获得厨房"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dye",
+     "name": "染料收集包",
+     "slots": 6,
+     "reward": "种子生产器",
+     "items": [
+      {
+       "id": "red-mushroom",
+       "name": "红蘑菇",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "秘密树林或矿井",
+       "tips": [
+        "秘密树林夏、秋季刷新",
+        "矿井中下层偶尔可见；农场山洞选蘑菇后全年可得",
+        "异国情调采集收集包也要一份"
+       ]
+      },
+      {
+       "id": "sea-urchin",
+       "name": "海胆",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "海滩东侧潮池捡",
+       "tips": [
+        "需先花 300 木材修好海滩上的桥",
+        "桥东侧潮池全年刷新"
+       ]
+      },
+      {
+       "id": "sunflower",
+       "name": "向日葵",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer",
+        "fall"
+       ],
+       "source": "夏秋季种植",
+       "tips": [
+        "皮埃尔商店种子 200 金（Joja 更便宜），8 天成熟",
+        "夏秋两季都能种"
+       ]
+      },
+      {
+       "id": "duck-feather",
+       "name": "鸭毛",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "鸭子（好感高时）",
+       "tips": [
+        "鸭子需大鸡舍",
+        "好感越高，越容易掉鸭毛"
+       ]
+      },
+      {
+       "id": "aquamarine",
+       "name": "海蓝宝石",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "矿井宝石矿点",
+       "tips": [
+        "矿井中层（冰层附近）的宝石矿点敲出",
+        "冰封晶球、万象晶球、钓鱼宝箱也能出"
+       ]
+      },
+      {
+       "id": "red-cabbage",
+       "name": "红叶卷心菜",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "summer"
+       ],
+       "source": "夏季种植",
+       "tips": [
+        "种子第二年起才在皮埃尔商店出售（100 金），9 天成熟",
+        "第一年只能靠旅行货车买种子或碰运气"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "field-research",
+     "name": "土地研究收集包",
+     "slots": 4,
+     "reward": "回收机",
+     "items": [
+      {
+       "id": "purple-mushroom",
+       "name": "紫蘑菇",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "矿井深层采集",
+       "tips": [
+        "矿井约 81 层以下的蘑菇层最常见",
+        "异国情调采集收集包也要一份"
+       ]
+      },
+      {
+       "id": "nautilus-shell",
+       "name": "鹦鹉螺",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "winter"
+       ],
+       "source": "冬季海滩捡",
+       "tips": [
+        "冬季在海滩沙滩上刷新"
+       ]
+      },
+      {
+       "id": "chub",
+       "name": "鲢鱼",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "山区湖泊或森林河钓",
+       "tips": [
+        "地点：山区湖泊、煤矿森林河流",
+        "季节：全年",
+        "时间：全天",
+        "天气：任意"
+       ]
+      },
+      {
+       "id": "frozen-geode",
+       "name": "冰封晶球",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "矿井 40–79 层",
+       "tips": [
+        "矿井 40–79 层（冰层）敲石头掉落"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fodder",
+     "name": "饲料收集包",
+     "slots": 3,
+     "reward": "加热器",
+     "items": [
+      {
+       "id": "wheat",
+       "name": "小麦",
+       "quantity": 10,
+       "quality": null,
+       "seasons": [
+        "summer",
+        "fall"
+       ],
+       "source": "夏秋季种植",
+       "tips": [
+        "皮埃尔商店种子 10 金，4 天成熟",
+        "要 10 个"
+       ]
+      },
+      {
+       "id": "hay",
+       "name": "干草",
+       "quantity": 10,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "割草存入筒仓",
+       "tips": [
+        "建好筒仓后用镰刀割草自动存入",
+        "玛妮的牧场也有卖（每个 50 金）",
+        "要 10 个"
+       ]
+      },
+      {
+       "id": "apple",
+       "name": "苹果",
+       "quantity": 3,
+       "quality": null,
+       "seasons": [
+        "fall"
+       ],
+       "source": "苹果树（秋季结果）",
+       "tips": [
+        "要 3 个",
+        "皮埃尔商店苹果树苗 4000 金，28 天成熟",
+        "旅行货车偶尔有卖"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "enchanters",
+     "name": "魔法师收集包",
+     "slots": 4,
+     "reward": "金锭 ×5",
+     "items": [
+      {
+       "id": "oak-resin",
+       "name": "橡树树脂",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "橡树上放树液采集器",
+       "tips": [
+        "树液采集器装在橡树上约 7–8 天产出",
+        "异国情调采集收集包也要一份"
+       ]
+      },
+      {
+       "id": "wine",
+       "name": "果酒",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "小桶加工水果",
+       "tips": [
+        "任意水果放入小桶约 7 天",
+        "小桶：工匠收集包奖励，或耕种 8 级配方"
+       ]
+      },
+      {
+       "id": "rabbits-foot",
+       "name": "兔子的脚",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "兔子（好感高时）",
+       "tips": [
+        "兔子需高级鸡舍，好感高且运气好时掉落",
+        "旅行货车偶尔有卖"
+       ]
+      },
+      {
+       "id": "pomegranate",
+       "name": "石榴",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "fall"
+       ],
+       "source": "石榴树（秋季结果）",
+       "tips": [
+        "皮埃尔商店石榴树苗 6000 金，28 天成熟",
+        "旅行货车偶尔有卖",
+        "工匠收集包也可用石榴"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vault",
+   "name": "金库",
+   "reward": "修好去沙漠的巴士",
+   "bundles": [
+    {
+     "id": "vault-2500",
+     "name": "2,500金收集包",
+     "slots": 1,
+     "reward": "巧克力蛋糕 ×3",
+     "items": [
+      {
+       "id": "gold-2500",
+       "name": "金币",
+       "quantity": 2500,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "直接支付金币",
+       "tips": [
+        "在金库直接支付 2500 金"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vault-5000",
+     "name": "5,000金收集包",
+     "slots": 1,
+     "reward": "高级肥料 ×30",
+     "items": [
+      {
+       "id": "gold-5000",
+       "name": "金币",
+       "quantity": 5000,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "直接支付金币",
+       "tips": [
+        "在金库直接支付 5000 金"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vault-10000",
+     "name": "10,000金收集包",
+     "slots": 1,
+     "reward": "避雷针",
+     "items": [
+      {
+       "id": "gold-10000",
+       "name": "金币",
+       "quantity": 10000,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "直接支付金币",
+       "tips": [
+        "在金库直接支付 10000 金"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vault-25000",
+     "name": "25,000金收集包",
+     "slots": 1,
+     "reward": "宝石复制机",
+     "items": [
+      {
+       "id": "gold-25000",
+       "name": "金币",
+       "quantity": 25000,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "直接支付金币",
+       "tips": [
+        "在金库直接支付 25000 金",
+        "四个金库收集包合计 42500 金"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "abandoned-jojamart",
+   "name": "废弃 Joja 超市",
+   "reward": "建成电影院",
+   "bundles": [
+    {
+     "id": "missing",
+     "name": "失踪的收集包",
+     "slots": 5,
+     "reward": "电影院",
+     "items": [
+      {
+       "id": "wine",
+       "name": "果酒",
+       "quantity": 1,
+       "quality": "silver",
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "小桶酿酒后陈酿",
+       "tips": [
+        "需银星及以上品质，任意水果酒均可",
+        "普通果酒放进地窖的木桶陈酿约 2 周升到银星",
+        "木桶需房屋升到最高级（有地窖）"
+       ]
+      },
+      {
+       "id": "dinosaur-mayonnaise",
+       "name": "恐龙蛋黄酱",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "蛋黄酱机加工恐龙蛋",
+       "tips": [
+        "恐龙蛋放入蛋黄酱机约 3 小时",
+        "恐龙蛋：挖远古斑点、钓鱼宝箱、矿井宝箱可得，孵化器孵出恐龙后可持续产蛋"
+       ]
+      },
+      {
+       "id": "prismatic-shard",
+       "name": "五彩碎片",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "矿井深层或晶球",
+       "tips": [
+        "矿井 80 层以下的宝石矿点、木乃伊、万象晶球有几率出",
+        "骷髅洞穴里几率更高"
+       ]
+      },
+      {
+       "id": "ancient-fruit",
+       "name": "上古水果",
+       "quantity": 5,
+       "quality": "gold",
+       "seasons": [
+        "spring",
+        "summer",
+        "fall"
+       ],
+       "source": "种植上古种子",
+       "tips": [
+        "需 5 个金星品质",
+        "向博物馆捐赠古代种子可获上古种子及其配方",
+        "春、夏、秋都能长，28 天成熟后每 7 天再收；施高级肥料提高金星几率"
+       ]
+      },
+      {
+       "id": "void-salmon",
+       "name": "虚空鲑鱼",
+       "quantity": 1,
+       "quality": "gold",
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "女巫沼泽钓",
+       "tips": [
+        "需金星品质",
+        "地点：女巫沼泽（完成“哥布林问题”任务后进入）",
+        "季节：全年；时间、天气：任意"
+       ]
+      },
+      {
+       "id": "caviar",
+       "name": "鱼籽酱",
+       "quantity": 1,
+       "quality": null,
+       "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+       ],
+       "source": "罐头瓶加工鲟鱼籽",
+       "tips": [
+        "鲟鱼放进鱼塘产鲟鱼鱼籽，再放入罐头瓶约 4 天",
+        "鲟鱼只在夏、冬季山区湖泊能钓"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

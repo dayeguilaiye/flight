@@ -123,6 +123,9 @@ Frontend decodes this object once at its API boundary, stores code/metadata, and
 | Stardew text field empty | 400 | `stardew_text_required` | the field (`title`, `label`, `content`) |
 | Stardew text field too long | 400 | `stardew_text_too_long` | the field, `{ "max": <limit> }` |
 | Stardew task, clip or event not found | 404 | `not_found` | none |
+| Stardew MCP endpoint called without a valid access token | 401 | `mcp_token_required` | none; sent with `WWW-Authenticate: Bearer` |
+
+The Stardew MCP endpoint (`/api/v1/stardew/mcp`) uses this JSON shape only for the rejected request above. Once a request is authenticated, failures are MCP tool errors: Chinese prose written for the calling model that says what to do next, not stable codes.
 | Unexpected internal failure | 500 | `internal_error` | optional `requestId` only |
 
 Add a row and matching frontend translations when a new condition needs distinct user recovery. Reuse a code only when status, recovery and safe presentation are genuinely the same.

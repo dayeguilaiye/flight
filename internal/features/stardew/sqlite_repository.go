@@ -144,19 +144,8 @@ WITH RECURSIVE subtree(id) AS (
 func (r *SQLiteRepository) CreateTask(ctx context.Context, parentID *int64, title string, at time.Time) error {
 	return r.inTx(ctx, func(tx *sql.Tx) error {
 		if parentID != nil {
-			var depth int
-			if err := tx.QueryRowContext(ctx, ancestorsOf+` SELECT COUNT(*) FROM chain`, *parentID).Scan(&depth); err != nil {
-				return fmt.Errorf("measure task depth: %w", err)
-			}
-			if depth == 0 {
-				return errParentMissing
-			}
-			if depth >= MaxTaskDepth {
-				return errTaskTooDeep
-			}
-			// A new open subtask means the tasks above it are open again.
-			if _, err := tx.ExecContext(ctx, ancestorsOf+` UPDATE stardew_tasks SET done = 0 WHERE id IN (SELECT id FROM chain)`, *parentID); err != nil {
-				return fmt.Errorf("reopen ancestors: %w", err)
+			if err := openParent(ctx, tx, *parentID, 1); err != nil {
+				return err
 			}
 		}
 		if _, err := tx.ExecContext(ctx, `INSERT INTO stardew_tasks (parent_id, title, created_at) VALUES (?, ?, ?)`, parentID, title, formatTime(at)); err != nil {
@@ -166,29 +155,61 @@ func (r *SQLiteRepository) CreateTask(ctx context.Context, parentID *int64, titl
 	})
 }
 
+// openParent checks that a tree of the given height fits under a task and
+// reopens that task and its ancestors: a new open subtask means the tasks above
+// it are open again.
+func openParent(ctx context.Context, tx *sql.Tx, parentID int64, height int) error {
+	var depth int
+	if err := tx.QueryRowContext(ctx, ancestorsOf+` SELECT COUNT(*) FROM chain`, parentID).Scan(&depth); err != nil {
+		return fmt.Errorf("measure task depth: %w", err)
+	}
+	if depth == 0 {
+		return errParentMissing
+	}
+	if depth+height > MaxTaskDepth {
+		return errTaskTooDeep
+	}
+	if _, err := tx.ExecContext(ctx, ancestorsOf+` UPDATE stardew_tasks SET done = 0 WHERE id IN (SELECT id FROM chain)`, parentID); err != nil {
+		return fmt.Errorf("reopen ancestors: %w", err)
+	}
+	return nil
+}
+
 // CreateTaskTree adds a whole task tree; ids increase in depth-first order.
-func (r *SQLiteRepository) CreateTaskTree(ctx context.Context, root TaskNode, at time.Time) error {
+func (r *SQLiteRepository) CreateTaskTree(ctx context.Context, parentID *int64, root TaskNode, at time.Time) (int64, error) {
 	created := formatTime(at)
-	return r.inTx(ctx, func(tx *sql.Tx) error {
-		var insert func(parentID *int64, node TaskNode) error
-		insert = func(parentID *int64, node TaskNode) error {
-			result, err := tx.ExecContext(ctx, `INSERT INTO stardew_tasks (parent_id, title, created_at) VALUES (?, ?, ?)`, parentID, node.Title, created)
+	var rootID int64
+	err := r.inTx(ctx, func(tx *sql.Tx) error {
+		if parentID != nil {
+			if err := openParent(ctx, tx, *parentID, root.height()); err != nil {
+				return err
+			}
+		}
+		var insert func(parentID *int64, node TaskNode) (int64, error)
+		insert = func(parentID *int64, node TaskNode) (int64, error) {
+			result, err := tx.ExecContext(ctx, `INSERT INTO stardew_tasks (parent_id, title, assignee, created_at) VALUES (?, ?, ?, ?)`, parentID, node.Title, node.Assignee, created)
 			if err != nil {
-				return fmt.Errorf("create task tree: %w", err)
+				return 0, fmt.Errorf("create task tree: %w", err)
 			}
 			id, err := result.LastInsertId()
 			if err != nil {
-				return fmt.Errorf("create task tree: %w", err)
+				return 0, fmt.Errorf("create task tree: %w", err)
 			}
 			for _, child := range node.Children {
-				if err := insert(&id, child); err != nil {
-					return err
+				if _, err := insert(&id, child); err != nil {
+					return 0, err
 				}
 			}
-			return nil
+			return id, nil
 		}
-		return insert(nil, root)
+		var err error
+		rootID, err = insert(parentID, root)
+		return err
 	})
+	if err != nil {
+		return 0, err
+	}
+	return rootID, nil
 }
 
 // RenameTask changes a task's title.

@@ -51,7 +51,13 @@ func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, err
 	featureHandler := llm.NewHandler(featureService, ownerAuth)
 	runHandler := llm.NewRunHandler(featureService, ownerAuth)
 	fitnessHandler := fitness.NewHandler(fitness.NewService(fitness.NewSQLiteRepository(db)), ownerAuth)
-	stardewHandler := stardew.NewHandler(stardew.NewService(stardew.NewSQLiteRepository(db)), ownerAuth)
+	stardewService := stardew.NewService(stardew.NewSQLiteRepository(db))
+	stardewHandler := stardew.NewHandler(stardewService, ownerAuth)
+	stardewMCPHandler, err := stardew.NewMCPHandler(stardewService, auth.NewAccessToken(cfg.MCPToken))
+	if err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("initialize stardew mcp: %w", err)
+	}
 	authHandler := auth.NewHandler(ownerAuth)
 	if cfg.SecureCookies {
 		authHandler.RequireSecureCookies()
@@ -62,6 +68,7 @@ func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, err
 	apiMux.Handle("/api/v1/llm-api-tester/", featureHandler)
 	apiMux.Handle("/api/v1/fitness/", fitnessHandler)
 	apiMux.Handle("/api/v1/stardew/", stardewHandler)
+	apiMux.Handle("/api/v1/stardew/mcp", stardewMCPHandler)
 
 	if logger == nil {
 		logger = slog.Default()

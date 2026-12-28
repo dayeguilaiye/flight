@@ -1,7 +1,9 @@
 // Package stardew implements the Stardew Valley companion: Community Center
 // progress, a task tree, a clipboard, calendar notes and the in-game date.
-// Anyone may read the state; only the instance owner may change it. Game
-// reference data (bundles, crops) lives in the frontend.
+// Anyone may read the state; only the instance owner may change it, through the
+// site or through the MCP endpoint, which has its own access token. Game
+// reference data (bundles, crops) lives in the frontend; the bundle catalog is
+// mirrored here for the MCP tools.
 package stardew
 
 import (
@@ -96,10 +98,21 @@ type State struct {
 	Events    []Event  `json:"events"`
 }
 
-// TaskNode is a task to create together with its subtasks, in order.
+// TaskNode is a task to create together with its subtasks, in order. Assignee
+// means the same as in Task.
 type TaskNode struct {
 	Title    string     `json:"title"`
+	Assignee int        `json:"assignee"`
 	Children []TaskNode `json:"children"`
+}
+
+// height is the number of levels in the tree, the node itself included.
+func (n TaskNode) height() int {
+	deepest := 0
+	for _, child := range n.Children {
+		deepest = max(deepest, child.height())
+	}
+	return deepest + 1
 }
 
 // TaskPatch changes a task; nil fields are left alone.
@@ -134,8 +147,8 @@ var (
 
 var itemKeyPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*){2}$`)
 
-// validItemKey reports whether key looks like "room/bundle/item". The catalog
-// itself is frontend data, so only the shape is checked here.
+// validItemKey reports whether key looks like "room/bundle/item". The site
+// owns the catalog, so only the shape is checked here.
 func validItemKey(key string) bool {
 	return len(key) <= maxItemKeyLength && itemKeyPattern.MatchString(key)
 }
@@ -185,7 +198,8 @@ func cleanEvent(event Event) (Event, error) {
 	return event, nil
 }
 
-// cleanTree trims every title in a task tree and checks that the tree fits:
+// cleanTree trims every title in a task tree, checks the assignees and checks
+// that the tree fits:
 // at most MaxTaskDepth levels including the root, and at most MaxTreeNodes tasks.
 func cleanTree(root TaskNode) (TaskNode, error) {
 	count := 0
@@ -199,7 +213,10 @@ func cleanTree(root TaskNode) (TaskNode, error) {
 		if err != nil {
 			return TaskNode{}, err
 		}
-		cleaned := TaskNode{Title: title, Children: make([]TaskNode, 0, len(node.Children))}
+		if node.Assignee < 0 || node.Assignee > MaxPlayers {
+			return TaskNode{}, errAssigneeInvalid
+		}
+		cleaned := TaskNode{Title: title, Assignee: node.Assignee, Children: make([]TaskNode, 0, len(node.Children))}
 		for _, child := range node.Children {
 			child, err := clean(child, depth+1)
 			if err != nil {

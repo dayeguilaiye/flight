@@ -444,7 +444,7 @@ func TestAddTaskTree(t *testing.T) {
 	ctx := context.Background()
 	service := newTestService(t)
 
-	state, err := service.AddTaskTree(ctx, TaskNode{Title: " 种杨桃 ", Children: []TaskNode{
+	id, state, err := service.AddTaskTree(ctx, nil, TaskNode{Title: " 种杨桃 ", Children: []TaskNode{
 		{Title: "解锁沙漠", Children: []TaskNode{{Title: "修好巴士"}}},
 		{Title: "买种子"},
 		{Title: "种下去"},
@@ -456,8 +456,8 @@ func TestAddTaskTree(t *testing.T) {
 		t.Fatalf("tasks = %+v", state.Tasks)
 	}
 	root := taskByTitle(t, state, "种杨桃")
-	if root.ParentID != nil {
-		t.Fatalf("root has a parent: %+v", root)
+	if root.ParentID != nil || root.ID != id {
+		t.Fatalf("returned id %d, root = %+v", id, root)
 	}
 	desert := taskByTitle(t, state, "解锁沙漠")
 	if *desert.ParentID != root.ID || *taskByTitle(t, state, "修好巴士").ParentID != desert.ID || *taskByTitle(t, state, "种下去").ParentID != root.ID {
@@ -479,10 +479,10 @@ func TestAddTaskTree(t *testing.T) {
 	for range MaxTaskDepth - 1 {
 		deep = TaskNode{Title: "层", Children: []TaskNode{deep}}
 	}
-	if _, err := service.AddTaskTree(ctx, deep); err != nil {
+	if _, _, err := service.AddTaskTree(ctx, nil, deep); err != nil {
 		t.Fatalf("depth %d: %v", MaxTaskDepth, err)
 	}
-	if _, err := service.AddTaskTree(ctx, TaskNode{Title: "太深", Children: []TaskNode{deep}}); !errors.Is(err, errTreeInvalid) {
+	if _, _, err := service.AddTaskTree(ctx, nil, TaskNode{Title: "太深", Children: []TaskNode{deep}}); !errors.Is(err, errTreeInvalid) {
 		t.Fatalf("too deep error = %v", err)
 	}
 
@@ -492,11 +492,11 @@ func TestAddTaskTree(t *testing.T) {
 		wide.Children = append(wide.Children, TaskNode{Title: "子"})
 	}
 	before := len(state.Tasks)
-	if state, err = service.AddTaskTree(ctx, wide); err != nil {
+	if _, state, err = service.AddTaskTree(ctx, nil, wide); err != nil {
 		t.Fatalf("%d nodes: %v", MaxTreeNodes, err)
 	}
 	wide.Children = append(wide.Children, TaskNode{Title: "多"})
-	if _, err := service.AddTaskTree(ctx, wide); !errors.Is(err, errTreeInvalid) {
+	if _, _, err := service.AddTaskTree(ctx, nil, wide); !errors.Is(err, errTreeInvalid) {
 		t.Fatalf("too many error = %v", err)
 	}
 
@@ -505,7 +505,7 @@ func TestAddTaskTree(t *testing.T) {
 	if count <= before {
 		t.Fatalf("wide tree was not stored")
 	}
-	if _, err := service.AddTaskTree(ctx, TaskNode{Title: "根", Children: []TaskNode{{Title: "  "}}}); !errors.Is(err, errTextRequired) {
+	if _, _, err := service.AddTaskTree(ctx, nil, TaskNode{Title: "根", Children: []TaskNode{{Title: "  "}}}); !errors.Is(err, errTextRequired) {
 		t.Fatalf("blank child error = %v", err)
 	}
 	if state, _ = service.State(ctx); len(state.Tasks) != count {
@@ -540,5 +540,66 @@ func TestHandlerTaskTree(t *testing.T) {
 	recorder = serve(handler, cookie, http.MethodPost, "/api/v1/stardew/tasks/tree", `{"title":"根","steps":[]}`)
 	if decodePublicError(t, recorder).Code != "invalid_json" {
 		t.Fatalf("unknown field: body = %s", recorder.Body)
+	}
+}
+
+func TestAddTaskTreeUnderParent(t *testing.T) {
+	ctx := context.Background()
+	service := newTestService(t)
+	yes := true
+
+	rootID, _, err := service.AddTaskTree(ctx, nil, TaskNode{Title: "种杨桃", Assignee: 2, Children: []TaskNode{{Title: "解锁沙漠"}, {Title: "买种子"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := service.UpdateTask(ctx, rootID, TaskPatch{Done: &yes})
+	if err != nil {
+		t.Fatal(err)
+	}
+	desert := taskByTitle(t, state, "解锁沙漠")
+
+	id, state, err := service.AddTaskTree(ctx, &desert.ID, TaskNode{Title: "修巴士", Children: []TaskNode{{Title: "攒钱", Assignee: 4}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	bus := taskByTitle(t, state, "修巴士")
+	if bus.ID != id || *bus.ParentID != desert.ID || bus.Assignee != 0 {
+		t.Fatalf("returned id %d, task = %+v", id, bus)
+	}
+	if money := taskByTitle(t, state, "攒钱"); *money.ParentID != bus.ID || money.Assignee != 4 || taskByTitle(t, state, "种杨桃").Assignee != 2 {
+		t.Fatalf("assignees or shape are wrong: %+v", state.Tasks)
+	}
+	// The tasks above the new subtask are open again; the sibling stays done.
+	if taskByTitle(t, state, "解锁沙漠").Done || taskByTitle(t, state, "种杨桃").Done || !taskByTitle(t, state, "买种子").Done {
+		t.Fatalf("ancestors were not reopened: %+v", state.Tasks)
+	}
+
+	// The parent is at depth 2: a tree of MaxTaskDepth-2 levels fits, one more does not.
+	fits := TaskNode{Title: "叶"}
+	for range MaxTaskDepth - 3 {
+		fits = TaskNode{Title: "层", Children: []TaskNode{fits}}
+	}
+	if _, _, err = service.AddTaskTree(ctx, &desert.ID, fits); err != nil {
+		t.Fatalf("tree at the depth limit: %v", err)
+	}
+	if state, err = service.UpdateTask(ctx, rootID, TaskPatch{Done: &yes}); err != nil {
+		t.Fatal(err)
+	}
+	count := len(state.Tasks)
+	if _, _, err := service.AddTaskTree(ctx, &desert.ID, TaskNode{Title: "多一层", Children: []TaskNode{fits}}); !errors.Is(err, errTaskTooDeep) {
+		t.Fatalf("too deep error = %v", err)
+	}
+	missing := int64(999)
+	if _, _, err := service.AddTaskTree(ctx, &missing, TaskNode{Title: "孤儿"}); !errors.Is(err, errParentMissing) {
+		t.Fatalf("missing parent error = %v", err)
+	}
+	for _, invalid := range []int{-1, MaxPlayers + 1} {
+		if _, _, err := service.AddTaskTree(ctx, nil, TaskNode{Title: "根", Children: []TaskNode{{Title: "子", Assignee: invalid}}}); !errors.Is(err, errAssigneeInvalid) {
+			t.Fatalf("assignee %d error = %v", invalid, err)
+		}
+	}
+	// Rejected trees change nothing, the finished parent included.
+	if state, err = service.State(ctx); err != nil || len(state.Tasks) != count || !taskByTitle(t, state, "解锁沙漠").Done {
+		t.Fatalf("a rejected tree left traces: %v %+v", err, state.Tasks)
 	}
 }
