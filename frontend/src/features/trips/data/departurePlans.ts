@@ -26,7 +26,7 @@ export const departurePlaces: DeparturePlace[] = [
         purpose: '坐飞机',
         input: '起飞时间',
         anchor: '起飞',
-        legs: [{ id: 'go', arrive: '到机场', options: [taxi] }, fixedLeg('airport', '值机、安检、登机', 120)],
+        legs: [{ id: 'go', arrive: '到机场', options: [taxi] }, fixedLeg('airport', '值机、安检、登机', 90)],
       },
       {
         id: 'ctu-pickup',
@@ -48,7 +48,7 @@ export const departurePlaces: DeparturePlace[] = [
         purpose: '坐飞机',
         input: '起飞时间',
         anchor: '起飞',
-        legs: [{ id: 'go', arrive: '到机场', options: [taxi, metro] }, fixedLeg('airport', '值机、安检、登机', 120)],
+        legs: [{ id: 'go', arrive: '到机场', options: [taxi, metro] }, fixedLeg('airport', '值机、安检、登机', 90)],
       },
       {
         id: 'tfu-pickup',

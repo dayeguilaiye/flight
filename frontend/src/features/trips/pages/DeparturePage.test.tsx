@@ -94,9 +94,9 @@ describe('DeparturePage', () => {
     renderPage()
 
     fireEvent.change(await screen.findByLabelText('起飞时间'), { target: { value: '14:00' } })
-    expect(leaveCard()).toContain('11:49')
-    expect(leaveCard()).toContain('共 2 小时 11 分')
-    expect(nodes()).toEqual(['12:00到机场', '14:00起飞'])
+    expect(leaveCard()).toContain('12:19')
+    expect(leaveCard()).toContain('共 1 小时 41 分')
+    expect(nodes()).toEqual(['12:30到机场', '14:00起飞'])
     await waitFor(() => expect(screen.getByTestId('search').textContent).toBe('?at=14%3A00'))
   })
 
@@ -112,10 +112,10 @@ describe('DeparturePage', () => {
     stubBackend({ minutes: { 'tfu-fly/go/taxi': 11, 'tfu-fly/go/metro': 33 } })
     renderPage('?plan=tfu-fly&at=14:00')
     await minutesField('打车')
-    expect(leaveCard()).toContain('11:49')
+    expect(leaveCard()).toContain('12:19')
     await userEvent.click(screen.getByRole('button', { name: '地铁' }))
     expect(screen.getByRole('button', { name: '地铁' }).getAttribute('aria-pressed')).toBe('true')
-    expect(leaveCard()).toContain('11:27')
+    expect(leaveCard()).toContain('11:57')
   })
 
   it('keeps the purpose when changing airport', async () => {
@@ -134,7 +134,7 @@ describe('DeparturePage', () => {
     expect(screen.queryByRole('button', { name: '存为默认' })).toBeNull()
 
     await user.click(screen.getByRole('button', { name: '打车加 5 分钟' }))
-    expect(leaveCard()).toContain('11:44')
+    expect(leaveCard()).toContain('12:14')
     await user.click(screen.getByRole('button', { name: '恢复默认' }))
     expect(field.value).toBe('11')
     expect(screen.queryByRole('button', { name: '恢复默认' })).toBeNull()
@@ -208,13 +208,13 @@ describe('DeparturePage', () => {
     expect(field.value).toBe('')
     expect(leaveCard()).toContain('--:--')
     expect(leaveCard()).toContain('先填上空着的时间')
-    expect(nodes()).toEqual(['12:00到机场', '14:00起飞'])
+    expect(nodes()).toEqual(['12:30到机场', '14:00起飞'])
     expect(screen.getByText('空着的时间填一次，点“存为默认”就会记住。')).toBeTruthy()
     expect(screen.getByRole('button', { name: '打车减 5 分钟' })).toHaveProperty('disabled', true)
 
     await userEvent.click(screen.getByRole('button', { name: '打车加 5 分钟' }))
     expect(field.value).toBe('5')
-    expect(leaveCard()).toContain('11:55')
+    expect(leaveCard()).toContain('12:25')
     expect(screen.queryByText('先填上空着的时间')).toBeNull()
   })
 
