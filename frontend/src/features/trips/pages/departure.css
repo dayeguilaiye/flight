@@ -1,0 +1,437 @@
+/*
+ * The departure calculator. Used inside `.trips`, whose tokens and shared pieces
+ * (pill, diamond, ring) come from trips.css.
+ */
+
+.trips-departure-title {
+  font-size: 2rem;
+}
+
+.trips-hint {
+  color: rgb(32 32 29 / 0.62);
+  font-size: 13px;
+}
+
+/* Buttons */
+
+.trips-primary-button,
+.trips-text-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.trips-primary-button {
+  padding: 0 20px;
+  color: var(--paper);
+  font-weight: 600;
+  background: var(--ink);
+  border-radius: 999px;
+}
+
+.trips-text-button {
+  color: rgb(32 32 29 / 0.7);
+}
+
+.trips-primary-button:disabled,
+.trips-text-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.trips-form-error {
+  color: var(--signal-accessible);
+  font-size: 13.5px;
+}
+
+/* Sign-in and failed load */
+
+.trips-login,
+.trips-unavailable {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid rgb(32 32 29 / 0.1);
+  border-radius: 16px;
+}
+
+.trips-unavailable {
+  justify-items: start;
+}
+
+.trips-unavailable-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.trips-login-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.trips-login-field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 17px;
+  background: rgb(255 255 255 / 0.5);
+  border: 1px solid rgb(32 32 29 / 0.2);
+  border-radius: 12px;
+}
+
+/* Destination and purpose */
+
+.trips-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trips-place-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  color: rgb(32 32 29 / 0.8);
+  background: var(--card);
+  border: 1px solid rgb(32 32 29 / 0.1);
+  border-radius: 12px;
+}
+
+.trips-place-chip[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.trips-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--paper-deep);
+  border-radius: 12px;
+}
+
+.trips-switch--wide {
+  display: flex;
+  margin-top: 12px;
+}
+
+.trips-switch-segment {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 8px;
+  color: rgb(32 32 29 / 0.7);
+  font-size: 14px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+
+.trips-switch-segment[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 600;
+  background: #fbf9f4;
+  border-color: rgb(32 32 29 / 0.14);
+}
+
+/* The entered time */
+
+.trips-time-entry {
+  margin: 20px 0 8px;
+}
+
+.trips-time-label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.trips-time-field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 76px;
+  padding: 0 16px;
+  font-size: 2.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  background: var(--card);
+  border: 1px solid rgb(32 32 29 / 0.1);
+  border-radius: 16px;
+  appearance: none;
+}
+
+/* Nothing entered yet: the browser's own placeholder dashes step back, except while typing into them. */
+.trips-time-field--empty:not(:focus) {
+  color: rgb(32 32 29 / 0.35);
+}
+
+/* Chromium sizes its picker button from the field's font, which makes it enormous here. */
+.trips-time-field::-webkit-calendar-picker-indicator {
+  width: 22px;
+  height: 22px;
+  margin-right: -6px;
+  padding: 11px;
+  cursor: pointer;
+  opacity: 0.45;
+}
+
+/* iOS centres the value and lets an empty field collapse. */
+.trips-time-field::-webkit-date-and-time-value {
+  min-height: 1.2em;
+  text-align: left;
+}
+
+/* A step and its minutes */
+
+.trips-minutes-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 6px;
+  min-height: 56px;
+}
+
+.trips-minutes-label {
+  color: rgb(32 32 29 / 0.8);
+}
+
+.trips-stepper {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.trips-stepper-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--paper-deep);
+  border-radius: 50%;
+}
+
+.trips-stepper-button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.trips-stepper-value {
+  width: 2.2em;
+  height: 32px;
+  margin-left: 2px;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  background: transparent;
+  border-bottom: 1.5px solid transparent;
+  border-radius: 0;
+}
+
+.trips-stepper-value--edited {
+  color: var(--signal-accessible);
+}
+
+.trips-stepper-value--unset {
+  border-bottom: 1.5px dashed var(--signal-accessible);
+}
+
+.trips-stepper-value--unset::placeholder {
+  color: var(--signal-accessible);
+  opacity: 1;
+}
+
+.trips-stepper-unit {
+  margin: 0 6px 0 2px;
+  color: rgb(32 32 29 / 0.6);
+  font-size: 13px;
+}
+
+/* When to leave */
+
+.trips-result {
+  margin-top: 12px;
+}
+
+.trips-leave {
+  padding: 14px 16px;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 16px;
+}
+
+.trips-leave-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trips-leave-label {
+  color: rgb(244 241 234 / 0.7);
+  font-size: 13px;
+}
+
+.trips-leave-total {
+  color: var(--signal);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.trips-leave-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.trips-leave-time {
+  font-size: 3.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.trips-leave-prompt {
+  color: rgb(244 241 234 / 0.75);
+  font-size: 13.5px;
+}
+
+.trips-time--unknown {
+  opacity: 0.45;
+}
+
+.trips-day-tag {
+  color: var(--moss-accessible);
+  background: rgb(32 32 29 / 0.06);
+}
+
+.trips-leave .trips-day-tag {
+  color: var(--paper);
+  background: rgb(255 255 255 / 0.18);
+}
+
+/*
+ * The way there. Each row draws its own piece of rail; the last piece stops at the diamond.
+ * The rail leaves the card where its bottom edge is straight, just past the corner's curve.
+ */
+
+.trips-route-leg,
+.trips-route-node {
+  position: relative;
+  padding-left: 34px;
+}
+
+.trips-route-leg::before,
+.trips-route-node::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 15px;
+  border-left: 2px dashed rgb(104 115 95 / 0.55);
+  content: '';
+}
+
+.trips-route-node:last-child::before {
+  bottom: 50%;
+}
+
+.trips-route-leg {
+  padding-block: 4px;
+}
+
+.trips-route-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.trips-route-mark {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translate(-50%, -50%);
+}
+
+.trips-route-mark.trips-ring {
+  width: 11px;
+  height: 11px;
+  background: var(--paper);
+}
+
+.trips-route-mark.trips-diamond {
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.trips-route-time {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.trips-route-label {
+  color: rgb(32 32 29 / 0.8);
+}
+
+/* The transport switch and the stepper share a row down to 360px wide; narrower, the icons give way. */
+@media (max-width: 339px) {
+  .trips-route .trips-switch svg {
+    display: none;
+  }
+}
+
+/* Below the result */
+
+.trips-edit-actions {
+  margin-top: 12px;
+}
+
+.trips-edit-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trips-edit-actions .trips-form-error {
+  margin-top: 8px;
+}
+
+.trips-saved {
+  color: var(--moss-accessible);
+  font-weight: 600;
+  text-align: center;
+}
+
+.trips-saved:not(:empty) {
+  margin-top: 12px;
+  line-height: 44px;
+}
+
+.trips-result ~ .trips-hint {
+  margin-top: 12px;
+}
+
+.trips-sign-out {
+  margin-top: 32px;
+  font-size: 13.5px;
+}

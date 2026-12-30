@@ -12,6 +12,7 @@ import (
 	llm "github.com/ziyuanhe/flight/internal/features/llm_api_tester"
 	"github.com/ziyuanhe/flight/internal/features/llm_api_tester/protocol"
 	"github.com/ziyuanhe/flight/internal/features/stardew"
+	"github.com/ziyuanhe/flight/internal/features/trips"
 	"github.com/ziyuanhe/flight/internal/httpapi"
 	"github.com/ziyuanhe/flight/internal/platform/auth"
 	"github.com/ziyuanhe/flight/internal/platform/database"
@@ -35,6 +36,7 @@ func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, err
 	}
 	migrations := append(llm.Migrations(), fitness.Migrations()...)
 	migrations = append(migrations, stardew.Migrations()...)
+	migrations = append(migrations, trips.Migrations()...)
 	if err := database.ApplyMigrations(ctx, db, migrations); err != nil {
 		_ = db.Close()
 		return nil, fmt.Errorf("apply migrations: %w", err)
@@ -58,6 +60,7 @@ func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, err
 		_ = db.Close()
 		return nil, fmt.Errorf("initialize stardew mcp: %w", err)
 	}
+	tripsHandler := trips.NewHandler(trips.NewSQLiteRepository(db), ownerAuth)
 	authHandler := auth.NewHandler(ownerAuth)
 	if cfg.SecureCookies {
 		authHandler.RequireSecureCookies()
@@ -69,6 +72,7 @@ func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, err
 	apiMux.Handle("/api/v1/fitness/", fitnessHandler)
 	apiMux.Handle("/api/v1/stardew/", stardewHandler)
 	apiMux.Handle("/api/v1/stardew/mcp", stardewMCPHandler)
+	apiMux.Handle("/api/v1/trips/", tripsHandler)
 
 	if logger == nil {
 		logger = slog.Default()

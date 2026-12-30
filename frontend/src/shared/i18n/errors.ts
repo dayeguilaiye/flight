@@ -52,6 +52,9 @@ const errorKeys: Record<string, TranslationKey> = {
   stardew_parent_missing: 'error.stardew_parent_missing',
   stardew_task_too_deep: 'error.stardew_task_too_deep',
   stardew_task_tree_invalid: 'error.stardew_task_tree_invalid',
+  departure_minutes_invalid: 'error.departure_minutes_invalid',
+  departure_load_failed: 'error.departure_load_failed',
+  departure_save_failed: 'error.departure_save_failed',
 }
 
 export function translateDisplayError(

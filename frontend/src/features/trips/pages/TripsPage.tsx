@@ -2,7 +2,7 @@ import '@fontsource/noto-serif-sc/chinese-simplified-600.css'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../../../shared/i18n/I18nProvider'
-import { IconBack } from '../components/icons'
+import { IconBack, IconClock, IconLock } from '../components/icons'
 import { SeaMark } from '../components/SeaMark'
 import { trips } from '../data/trips'
 import { dateRange } from '../domain/format'
@@ -23,9 +23,20 @@ export function TripsPage() {
       <div className="trips-column">
         <Link aria-label={t('common.home')} className="trips-back" to="/"><IconBack size={24} /></Link>
         <h1 className="trips-list-title">{t('trips.title')}</h1>
-        <ul className="trips-list">
-          {trips.map((trip) => <li key={trip.id}><TripLink trip={trip} /></li>)}
-        </ul>
+        <div className="trips-lists">
+          <section>
+            <h2>{t('trips.guides')}</h2>
+            <ul className="trips-list">
+              {trips.map((trip) => <li key={trip.id}><TripLink trip={trip} /></li>)}
+            </ul>
+          </section>
+          <section>
+            <h2>{t('trips.tools')}</h2>
+            <ul className="trips-list">
+              <li><DepartureToolLink /></li>
+            </ul>
+          </section>
+        </div>
       </div>
     </main>
   )
@@ -43,6 +54,20 @@ function TripLink({ trip }: { trip: Trip }) {
         <TripStatus phase={phase} />
       </span>
       <SeaMark width={96} />
+    </Link>
+  )
+}
+
+function DepartureToolLink() {
+  const { t } = useI18n()
+  return (
+    <Link className="trips-tool" to="/trips/tools/departure">
+      <IconClock size={24} />
+      <span className="trips-tool-text">
+        <span className="trips-tool-name">{t('trips.tools.departure')}</span>
+        <span className="trips-tool-line">{t('trips.tools.departure.summary')}</span>
+      </span>
+      <span aria-label={t('trips.tools.locked')} className="trips-tool-lock" role="img"><IconLock size={16} /></span>
     </Link>
   )
 }
