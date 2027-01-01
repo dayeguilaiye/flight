@@ -7,8 +7,9 @@ import { BundlesTab } from '../components/BundlesTab'
 import { ClipsTab } from '../components/ClipsTab'
 import { SeasonPicker } from '../components/controls'
 import { DateSheet, DaySheet } from '../components/DaySheet'
+import { FarmMapTab } from '../components/FarmMapTab'
 import { Gate } from '../components/Gate'
-import { IconBack, IconBook, IconBundle, IconChevron, IconClips, IconClose, IconLock, IconMoon, IconSprout, IconTasks, IconUnlock } from '../components/icons'
+import { IconBack, IconBook, IconBundle, IconChevron, IconClips, IconClose, IconLock, IconMap, IconMoon, IconSprout, IconTasks, IconUnlock } from '../components/icons'
 import { PlannerTab } from '../components/PlannerTab'
 import { SeasonCalendar, weekdayLongKeys } from '../components/SeasonCalendar'
 import { Sheet } from '../components/Sheet'
@@ -23,7 +24,7 @@ import { useStardew } from '../hooks/useStardew'
 import { tabs, type GameDate, type Season, type Tab } from '../types'
 import './stardew.css'
 
-const tabIcons = { bundles: IconBundle, tasks: IconTasks, wiki: IconBook, clips: IconClips, planner: IconSprout }
+const tabIcons = { bundles: IconBundle, tasks: IconTasks, wiki: IconBook, clips: IconClips, planner: IconSprout, map: IconMap }
 
 /** Something for today or tomorrow, shown as a chip under the calendar: a note, a festival or a birthday. */
 type Reminder = { key: string; title: string; when: 'today' | 'tomorrow'; season: Season; day: number }
@@ -50,7 +51,7 @@ export function StardewPage() {
   const [calendarOpen, setCalendarOpen] = useState(false)
   // The date before the last "sleep", kept briefly so a stray tap can be undone.
   const [slept, setSlept] = useState<GameDate | null>(null)
-  const scrolls = useRef<Record<Tab, number>>({ bundles: 0, tasks: 0, wiki: 0, clips: 0, planner: 0 })
+  const scrolls = useRef<Record<Tab, number>>({ bundles: 0, tasks: 0, wiki: 0, clips: 0, planner: 0, map: 0 })
   // Wiki entries opened in the bottom sheet; links inside it stack up.
   const [entries, setEntries] = useState<WikiTarget[]>([])
   // A route was just added to the tasks.
@@ -360,6 +361,9 @@ export function StardewPage() {
             </div>
             <div hidden={tab !== 'planner'}>
               <PlannerTab season={season} today={today} />
+            </div>
+            <div hidden={tab !== 'map'}>
+              <FarmMapTab active={tab === 'map'} />
             </div>
             <footer className="sdv-foot">
               <LanguageSwitcher />
